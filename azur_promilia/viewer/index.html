@@ -3,75 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>蓝色星原：旅谣 · 本地立绘画廊</title>
+<title>蓝色星原：旅谣 · 资源画廊</title>
 <link rel="stylesheet" href="../../shared/vendor/spine-player4.2.css">
 <style>
-  :root{color-scheme:dark;--bg:#0b1528;--panel:#172641;--line:#34516b;--text:#edf7fa;--muted:#a9c5d5;--accent:#92dfeb}
-  *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 75% 0%,#284b6a,var(--bg) 60%);color:var(--text);font-family:system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
-  header{display:flex;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--line)}
-  a{color:var(--accent)} .home{border:1px solid var(--accent);padding:.5rem;text-decoration:none} h1{font-size:1.15rem;margin:0} h1 small{display:block;color:var(--muted);font-size:.7rem;letter-spacing:.14em;margin-top:.3rem}
-  main{padding:2rem clamp(1rem,4vw,3rem)} .intro{color:var(--muted);line-height:1.7;max-width:70ch}
-  .controls{display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin:2rem 0 1rem} label{display:grid;gap:.4rem;color:var(--muted)} input{background:#101f36;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.7rem;font:inherit;width:min(22rem,80vw)}
-  :focus-visible{outline:3px solid var(--accent);outline-offset:3px} #status{color:var(--muted)}
-  .grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:1rem}
-  .card{border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden;height:100%} .card a{display:block;color:inherit;text-decoration:none}
-  .card img{display:block;width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#17263a 0 25%,#203149 0 50%) 50% / 20px 20px}
-  .card p{margin:0;padding:.8rem;overflow-wrap:anywhere;font-size:.8rem}.card small{display:block;margin-top:.35rem;color:var(--muted)}
-  .spine-placeholder{display:grid;place-items:center;width:100%;height:220px;color:var(--accent);font:600 .85rem ui-monospace,monospace;background:radial-gradient(ellipse at 50% 35%,#314f6b,#132138 75%)}
-  button{font:inherit;color:var(--text);background:#203b58;border:1px solid #456b88;border-radius:4px;padding:.55rem .8rem;cursor:pointer;min-height:40px}
-  button:hover{border-color:var(--accent)}
-  dialog{width:min(1000px,96vw);height:min(820px,94dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:10px;background:#0b1528;color:var(--text)}
-  dialog[open]{display:flex;flex-direction:column} dialog::backdrop{background:rgba(2,8,18,.82);backdrop-filter:blur(4px)}
-  dialog:modal{overscroll-behavior:contain} dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
-  .dialog-head{display:flex;align-items:center;gap:1rem;padding:1rem;border-bottom:1px solid var(--line)}
-  .dialog-head h2{font-size:1rem;margin:0 auto 0 0}.dialog-content{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;flex:1;padding:.8rem;gap:.8rem}
-  #spine-stage{min-height:240px;position:relative;background:radial-gradient(ellipse,#243951,#0b1528 70%);border-radius:6px;overflow:hidden}
-  #spine-stage .spine-player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important}
-  #spine-stage canvas{max-width:100%;max-height:100%} .motion-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-  #motion-list{display:flex;gap:.4rem;flex-wrap:wrap;max-height:100px;overflow:auto} #motion-status{color:var(--muted);font-size:.85rem}
-  @media(max-width:600px){dialog{width:100vw;height:100dvh;border-radius:0}.dialog-content{padding:.5rem}}
-  code{color:var(--accent);overflow-wrap:anywhere} footer{padding:2rem clamp(1rem,4vw,3rem);color:var(--muted);font-size:.8rem}
+  :root{color-scheme:dark;--void:#090d12;--deep:#101923;--panel:#151f29;--steel:#273745;--line:rgba(156,188,198,.17);--line-hot:rgba(156,188,198,.34);--ivory:#eef2ed;--mist:#9cabb0;--brass:#d8aa61;--signal:#e74e64;--cyan:#83c8d4;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:system-ui,"Microsoft YaHei",sans-serif;--page-x:clamp(1rem,4vw,3.8rem);--ease:cubic-bezier(.2,.7,.2,1)}
+  *{box-sizing:border-box} html{min-width:320px;scroll-behavior:smooth} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% -14%,rgba(36,74,95,.5),transparent 52%),radial-gradient(ellipse at 0% 50%,rgba(231,78,100,.07),transparent 46%),var(--void);color:var(--ivory);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  button,input{font:inherit} button{color:inherit} a{color:inherit}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;min-height:68px;padding:.65rem var(--page-x);border-bottom:1px solid var(--line);background:rgba(9,13,18,.9);backdrop-filter:blur(16px)}
+  .home{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line-hot);color:var(--brass);text-decoration:none;font: .85rem var(--mono);transition:border-color .2s,color .2s,background-color .2s}.home:hover{background:var(--brass);color:var(--void);border-color:var(--brass)}
+  .brand-title{margin:0;font-size:1rem;font-weight:650;letter-spacing:.04em}
+  main{width:min(1600px,100%);margin-inline:auto;padding:clamp(1.3rem,3vw,2.7rem) var(--page-x) 4rem}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.15rem 0}
+  .view-tabs{display:flex;flex-wrap:wrap;gap:.35rem;padding:.28rem;background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:4px}
+  .view-tab{position:relative;border:0;background:transparent;color:var(--mist);padding:.63rem .7rem;cursor:pointer;font: .75rem var(--sans);transition:color .18s,background-color .18s}
+  .view-tab[aria-pressed="true"]{background:linear-gradient(110deg,rgba(216,170,97,.18),rgba(216,170,97,.05));color:var(--brass)}.view-tab[aria-pressed="true"]::after{position:absolute;inset-inline:9px;bottom:0;height:2px;background:var(--brass);content:""}.view-tab:hover{color:var(--ivory)}
+  .search-box{display:flex;align-items:center;gap:.7rem;width:min(330px,100%);min-height:42px;padding:0 .8rem;border:1px solid var(--line);background:rgba(0,0,0,.23);color:var(--brass);transition:border-color .2s,box-shadow .2s}.search-box:focus-within{border-color:var(--brass);box-shadow:0 0 0 3px rgba(216,170,97,.1)}.search-box .search-icon{font:1.2rem var(--mono)}
+  .search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ivory);font: .74rem var(--mono);letter-spacing:.025em}.search-box input::placeholder{color:#77858b}.search-box input:focus-visible{outline:0}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .archive-section[hidden]{display:none}.texture-note{margin:0 0 1rem;padding:.7rem .85rem;border-left:2px solid var(--brass);color:var(--mist);font-size:.82rem;background:rgba(216,170,97,.06)}
+  .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:clamp(.65rem,1.35vw,1.15rem)}
+  .card{position:relative;isolation:isolate;min-width:0;overflow:hidden;border:1px solid var(--line);background:linear-gradient(165deg,rgba(24,38,49,.92),rgba(13,20,27,.96));transition:transform .24s var(--ease),border-color .24s,box-shadow .24s}
+  .card::before{position:absolute;z-index:2;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--signal),transparent 64%);opacity:.65;content:"";pointer-events:none}.card:hover{transform:translateY(-4px);border-color:var(--line-hot);box-shadow:0 16px 34px rgba(0,0,0,.34)}
+  .card a{display:grid;height:100%;grid-template-rows:auto 1fr;color:inherit;text-decoration:none}
+  .asset-thumb,.spine-thumb{position:relative;display:grid;place-items:center;aspect-ratio:4/5;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(48,75,91,.56),rgba(11,17,23,.9) 71%),repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 9px)}
+  .asset-thumb::after,.spine-thumb::after{position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(0deg,rgba(7,11,15,.8),transparent);content:"";pointer-events:none}
+  .asset-thumb img{display:block;width:100%;height:100%;padding:.55rem;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.47));transition:transform .35s var(--ease)}.card:hover .asset-thumb img{transform:scale(1.035)}
+  .asset-kind,.spine-version{position:absolute;z-index:3;top:.62rem;left:.62rem;max-width:calc(100% - 1.24rem);padding:.25rem .42rem;border:1px solid rgba(238,242,237,.18);background:rgba(9,13,18,.78);color:var(--brass);font: .55rem var(--mono);letter-spacing:.08em;backdrop-filter:blur(8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .asset-info{display:flex;flex-direction:column;gap:.35rem;min-width:0;padding:.72rem .78rem .82rem;border-top:1px solid var(--line)}.asset-name{overflow:hidden;color:var(--ivory);font-size:.73rem;font-weight:560;text-overflow:ellipsis;white-space:nowrap}.asset-id{color:var(--mist);font: .59rem var(--mono);letter-spacing:.08em}
+  .spine-thumb{background:radial-gradient(ellipse at 48% 42%,rgba(41,81,98,.62),rgba(8,15,21,.96) 68%),linear-gradient(135deg,transparent 45%,rgba(231,78,100,.1) 45% 46%,transparent 46%)}
+  .spine-thumb .spine-glyph{color:rgba(131,200,212,.86);font: .64rem var(--mono);letter-spacing:.2em;text-shadow:0 0 20px rgba(131,200,212,.32)}
+  .spine-thumb.has-cover img{display:block;width:100%;height:100%;padding:.6rem;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));transition:transform .35s var(--ease)}.card:hover .spine-thumb.has-cover img{transform:scale(1.04)}
+  .spine-info{display:flex;align-items:center;gap:.8rem;padding:.72rem .78rem .8rem;border-top:1px solid var(--line)}.spine-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:.72rem var(--mono);letter-spacing:.04em}.spine-title small{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--mist);font:.59rem var(--mono);margin-top:.35rem}.play-mark{display:grid;place-items:center;width:31px;height:31px;flex:none;border:1px solid rgba(231,78,100,.55);color:var(--signal);font-size:.8rem;transition:background-color .18s,color .18s}.card:hover .play-mark{background:var(--signal);color:var(--void)}
+  button{min-height:40px;cursor:pointer}.spine-card-button{position:absolute;z-index:4;inset:0;border:0;background:transparent;color:transparent;font-size:0}.spine-card-button:focus-visible{outline-offset:-3px}
+  dialog{width:min(1440px,96vw);height:min(900px,92dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line-hot);background:var(--void);color:var(--ivory);box-shadow:0 28px 100px rgba(0,0,0,.7)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(2,5,8,.86);backdrop-filter:blur(9px);overflow:hidden;overscroll-behavior:contain}dialog:modal{overscroll-behavior:contain}
+  .dialog-head{position:relative;z-index:2;display:flex;align-items:center;gap:1rem;min-height:64px;padding:.75rem 1.1rem;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(216,170,97,.08),transparent 55%),#0c1218}.dialog-head h2{min-width:0;margin:0 auto 0 0;overflow:hidden;font-size:.86rem;font-weight:560;letter-spacing:.1em;text-overflow:ellipsis;white-space:nowrap}.dialog-kicker{display:block;margin-bottom:.25rem;color:var(--brass);font: .55rem var(--mono);letter-spacing:.18em}.close-button{min-width:40px;border:1px solid var(--line-hot);background:transparent;color:var(--mist);font:.75rem var(--mono);transition:border-color .2s,color .2s}.close-button:hover{border-color:var(--signal);color:var(--signal)}
+  .dialog-content{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1px;min-height:0;flex:1;background:var(--line)}
+  #spine-stage{position:relative;min-width:0;min-height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(36,70,88,.52),transparent 55%),linear-gradient(145deg,#101922,#080c11 75%)}#spine-stage::before{position:absolute;inset:12px;border:1px solid rgba(156,188,198,.1);content:"";pointer-events:none}
+  #spine-stage .spine-player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important}#spine-stage canvas{max-width:100%;max-height:100%}
+  .motion-tools{display:flex;flex-direction:column;gap:.8rem;min-width:0;padding:1rem;background:#0d141b}.motion-heading{display:flex;align-items:center;justify-content:space-between;color:var(--brass);font:.62rem var(--mono);letter-spacing:.16em}.motion-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.motion-tools button,.motion-tools label{min-height:38px;padding:.45rem .65rem;border:1px solid var(--line-hot);background:rgba(255,255,255,.025);color:var(--mist);font:.63rem var(--mono);letter-spacing:.05em}.motion-tools label{display:flex;align-items:center;gap:.45rem;cursor:pointer}.motion-tools input{accent-color:var(--brass)}.motion-tools button:hover,.motion-tools button[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+  #motion-list{display:grid;grid-template-columns:1fr;align-content:start;gap:.45rem;max-height:100%;overflow:auto;overscroll-behavior:contain;padding-right:.15rem}#motion-status{min-height:2.5em;margin:auto 0 0;color:var(--mist);font:.63rem/1.6 var(--mono)}
+  .image-dialog{width:min(1200px,96vw);height:min(900px,92dvh)}.image-dialog[open]{display:flex;flex-direction:column}.image-viewer{display:flex;flex-direction:column;align-items:center;min-height:0;flex:1;margin:0;padding:clamp(.8rem,3vw,2rem);background:radial-gradient(ellipse at center,rgba(44,68,82,.35),transparent 68%),#090d12}.image-viewer img{display:block;min-height:0;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;flex:1;filter:drop-shadow(0 20px 46px rgba(0,0,0,.5))}.image-caption{padding:.75rem 1rem;color:var(--mist);font:.65rem var(--mono);letter-spacing:.08em}.empty-message{color:var(--mist);font-size:.85rem}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(min(44vw,210px),1fr))}.dialog-content{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#spine-stage{min-height:0}.motion-tools{max-height:38dvh}.motion-tools #motion-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:20dvh}}
+  @media(max-width:520px){.topbar{min-height:60px}.toolbar{align-items:stretch}.view-tabs{flex:1}.view-tab{flex:1;white-space:nowrap}.search-box{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}.asset-info,.spine-info{padding:.6rem}.asset-name{font-size:.67rem}.asset-kind,.spine-version{top:.42rem;left:.42rem;font-size:.5rem}dialog{width:100%;height:100dvh;border:0}.dialog-head{min-height:58px}.motion-tools{max-height:42dvh}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.asset-thumb img,.spine-thumb.has-cover img,.view-tab,.home{transition:none}.card:hover,.card:hover img,.card:hover .spine-thumb.has-cover img{transform:none}}
 </style>
 </head>
 <body>
-<header><a class="home" href="../../index.html">首页</a><h1>蓝色星原：旅谣<small>AZUR PROMILIA · LOCAL GALLERY</small></h1></header>
+<header class="topbar"><a class="home" href="../../index.html" aria-label="返回首页">←</a><h1 class="brand-title">蓝色星原：旅谣</h1></header>
 <main>
-  <h2>角色图片与资源预览</h2>
-      <p class="intro">此页展示已还原的角色图片，并可播放扫描到的 Spine 4.2 角色动画。Live2D Cubism 目前只展示贴图和资源索引，模型恢复还在研究。仅供个人研究，请勿公开再分发。</p>
-  <div class="controls"><label for="search">搜索角色编号或资源名<input id="search" type="search" placeholder="例如 101006"></label><p id="status" role="status">正在读取本地清单…</p></div>
-  <p id="research" class="intro" hidden></p>
-  <ul id="gallery" class="grid" role="list"></ul>
-  <section id="spine-section" hidden aria-labelledby="spine-title">
-    <h2 id="spine-title">Spine 动画资源</h2>
-      <p class="intro">Spine 4.2 模型会组合骨骼、atlas 与贴图页面还原为完整角色；选择角色可打开动画预览并切换动作。缩略图只使用已提取的角色图标，不把 atlas 碎片当作立绘。</p>
-    <ul id="spine-gallery" class="grid" role="list"></ul>
-  </section>
+  <search class="toolbar" aria-label="筛选资源">
+    <div class="view-tabs" role="group" aria-label="资源分类">
+      <button class="view-tab" type="button" data-view="角色界面图" aria-pressed="true">角色界面图</button>
+      <button class="view-tab" type="button" data-view="图片" aria-pressed="false">图片</button>
+      <button class="view-tab" type="button" data-view="立绘候选" aria-pressed="false" hidden>立绘候选</button>
+      <button class="view-tab" type="button" data-view="头像/角色图标" aria-pressed="false">头像</button>
+      <button class="view-tab" type="button" data-view="时装/商城图" aria-pressed="false">时装</button>
+      <button class="view-tab" type="button" data-view="魂粹角色图" aria-pressed="false">魂粹角色图</button>
+      <button class="view-tab" type="button" data-view="live2d-texture" aria-pressed="false">Live2D 贴图</button>
+      <button class="view-tab" type="button" data-view="spine" aria-pressed="false">Spine 动画</button>
+    </div>
+    <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label class="sr-only" for="search">搜索角色编号或资源名</label><input id="search" type="search" placeholder="搜索编号 / 名称"></div>
+  </search>
+  <p id="status" class="sr-only" role="status">正在读取资源</p>
+  <section id="art-section" class="archive-section" aria-label="角色界面图"><p id="texture-note" class="texture-note" hidden>这里显示未还原的 Live2D 原始贴图。块状部件是模型用的纹理，不是完整立绘，也不能播放。</p><ul id="gallery" class="grid" role="list"></ul></section>
+  <section id="spine-section" class="archive-section" hidden aria-label="角色动作"><ul id="spine-gallery" class="grid" role="list"></ul></section>
+  <p id="empty-message" class="empty-message" hidden></p>
 </main>
-  <footer>请通过项目根目录运行 <code>python -m http.server 8000</code> 访问，不要直接使用 file://。</footer>
 <dialog id="spine-dialog" aria-labelledby="spine-dialog-title">
-  <div class="dialog-head"><h2 id="spine-dialog-title">Spine 角色预览</h2><form method="dialog"><button value="close" autofocus>关闭</button></form></div>
+  <div class="dialog-head"><h2 id="spine-dialog-title"><span class="dialog-kicker">LIVE SKELETON / SPINE 4.2</span>角色动作</h2><form method="dialog"><button class="close-button" value="close" autofocus aria-label="关闭动画预览">✕</button></form></div>
   <div class="dialog-content">
     <div id="spine-stage" role="img" aria-label="Spine 骨骼动画画面"></div>
-    <div class="motion-tools"><label><input id="motion-loop" type="checkbox" checked> 循环</label><div id="motion-list" aria-label="角色动作"></div><p id="motion-status" role="status" aria-live="polite"></p></div>
+    <aside class="motion-tools" aria-label="动画控制"><div class="motion-heading"><span>MOTION SELECT</span><span id="motion-count"></span></div><div class="motion-actions"><button id="motion-play" type="button" disabled>暂停</button><label><input id="motion-loop" type="checkbox" checked> 循环播放</label></div><div id="motion-list" aria-label="角色动作"></div><p id="motion-status" role="status" aria-live="polite"></p></aside>
   </div>
 </dialog>
+<dialog id="image-dialog" class="image-dialog" aria-labelledby="image-dialog-title"><div class="dialog-head"><h2 id="image-dialog-title"><span class="dialog-kicker">ARTWORK / ORIGINAL FILE</span><span id="image-dialog-name">角色图片</span></h2><form method="dialog"><button class="close-button" value="close" autofocus aria-label="关闭图片预览">✕</button></form></div><figure class="image-viewer"><img id="image-dialog-image" alt=""><figcaption id="image-dialog-caption" class="image-caption"></figcaption></figure></dialog>
 <script src="../../shared/vendor/spine-player4.2.js"></script>
 <script>
 const gallery = document.querySelector('#gallery');
 const search = document.querySelector('#search');
 const status = document.querySelector('#status');
-const research = document.querySelector('#research');
+const emptyMessage = document.querySelector('#empty-message');
+const artSection = document.querySelector('#art-section');
 const spineSection = document.querySelector('#spine-section');
 const spineGallery = document.querySelector('#spine-gallery');
 const spineDialog = document.querySelector('#spine-dialog');
+const imageDialog = document.querySelector('#image-dialog');
+const imageDialogImage = document.querySelector('#image-dialog-image');
+const imageDialogName = document.querySelector('#image-dialog-name');
+const imageDialogCaption = document.querySelector('#image-dialog-caption');
 const spineStage = document.querySelector('#spine-stage');
 const motionList = document.querySelector('#motion-list');
 const motionStatus = document.querySelector('#motion-status');
+const motionCount = document.querySelector('#motion-count');
+const motionPlay = document.querySelector('#motion-play');
+const textureNote = document.querySelector('#texture-note');
+const viewButtons = [...document.querySelectorAll('.view-tab')];
 let activePlayer = null;
 let playerToken = 0;
 let items = [];
 let spineModels = [];
-let incompleteSpineCount = 0;
+let spinePreviews = {};
+let currentView = '角色界面图';
+let resourcesLoaded = false;
+const imageKind = item => item.kind || '图片';
+const imageKindLabel = item => imageKind(item) === 'live2d-texture' ? 'Live2D 原始贴图' : imageKind(item);
+const localPath = path => path.split('/').map(encodeURIComponent).join('/');
 async function discoverExtractedImages() {
   // Python's local static server exposes directory indexes; use them only as
   // a fallback when a manifest is absent, so new extracted PNGs appear too.
@@ -97,7 +134,9 @@ async function discoverExtractedImages() {
         if (!/\.(png|jpe?g)$/i.test(target.pathname)) continue;
         const relative = target.pathname.slice(root.pathname.length).split('/').map(decodeURIComponent).join('/');
         const stem = decodeURIComponent(target.pathname.split('/').pop().replace(/\.(png|jpe?g)$/i,''));
-        discovered.set(target.pathname, {id:stem.match(/(\d{5,6})/)?.[1] || '资源', name:stem, kind:'图片', image:relative});
+        const kind = viewButtons.slice(0, -1).map(button => button.dataset.view)
+          .find(type => relative.startsWith(type + '/')) || '图片';
+        discovered.set(target.pathname, {id:stem.match(/(\d{5,6})/)?.[1] || '资源', name:stem, kind, image:relative});
       }
     } catch (_) {}
   }
@@ -105,95 +144,111 @@ async function discoverExtractedImages() {
 }
 function render() {
   const query = search.value.trim().toLowerCase();
-  const visible = items.filter(item => `${item.id} ${item.name}`.toLowerCase().includes(query));
+  const category = items.filter(item => imageKind(item) === currentView);
+  const visible = category.filter(item => `${item.id} ${item.name}`.toLowerCase().includes(query));
   const fragment = document.createDocumentFragment();
   visible.forEach((item, index) => {
-    const relative = item.image ? '../data/paintings/' + item.image.split('/').map(encodeURIComponent).join('/') : item.url;
+    const relative = item.image ? '../data/paintings/' + localPath(item.image) : item.url;
     const url = relative ? new URL(relative, location.href) : null;
     if (!url) return;
     const li = document.createElement('li'); li.className = 'card';
-    const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener';
-    const image = document.createElement('img'); image.src = url.href; image.alt = ''; image.width = 180; image.height = 220;
+    const link = document.createElement('a'); link.className = 'asset-link'; link.href = url.href; link.setAttribute('aria-label', `${item.name}, 角色 ${item.id}，打开图片预览`);
+    link.addEventListener('click', event => {if(event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return; event.preventDefault(); openImage(item, url.href);});
+    const thumb = document.createElement('div'); thumb.className = 'asset-thumb';
+    const image = document.createElement('img'); image.alt = ''; image.width = 400; image.height = 500;
     if (index === 0) image.fetchPriority = 'high'; else if (index >= 8) image.loading = 'lazy';
-    const caption = document.createElement('p'); caption.textContent = item.name;
-    const id = document.createElement('small');
-    const typeLabel = item.kind === 'live2d-texture' ? 'Live2D 贴图（非动画）' : (item.kind || '图片');
-    id.textContent = `角色 ${item.id} · ${typeLabel} · 打开原图`;
-    caption.append(id); link.append(image, caption); li.append(link); fragment.append(li);
+    image.src = url.href;
+    const badge = document.createElement('span'); badge.className = 'asset-kind'; badge.textContent = imageKindLabel(item);
+    thumb.append(image, badge);
+    const info = document.createElement('span'); info.className = 'asset-info';
+    const name = document.createElement('span'); name.className = 'asset-name'; name.textContent = item.name;
+    const id = document.createElement('span'); id.className = 'asset-id'; id.textContent = `ID / ${item.id}`;
+    info.append(name, id); link.append(thumb, info); li.append(link); fragment.append(li);
   });
   gallery.replaceChildren(fragment);
-  status.textContent = visible.length ? `${visible.length} / ${items.length} 张资源图片` : '没有匹配的图片。';
+  status.textContent = visible.length ? `已显示 ${visible.length} 项图片资源` : '没有匹配的图片资源';
+  emptyMessage.hidden = visible.length > 0;
+  emptyMessage.textContent = category.length ? '此分类没有匹配的图片。试试其他关键词。' : items.length ? '此分类暂无本地资源。' : '未找到图片资源，请先提取本地资源。';
 }
-search.addEventListener('input', () => { render(); renderSpine(spineModels); });
-async function loadItems() {
-  try {
-    const response = await fetch('../data/manifest.json', {cache:'no-store'});
-    if (response.ok) {
-      const data = await response.json();
-      items = Array.isArray(data.items) ? data.items : [];
-      const live2d = Array.isArray(data.live2d) ? data.live2d.length : 0;
-      const animations = Array.isArray(data.animations) ? data.animations.length : 0;
-      if (live2d || animations) {
-        research.hidden = false;
-         research.textContent = `研究索引：${live2d} 条 Live2D/Cubism 路径、${animations} 条 AnimationClip 候选路径。Spine 4.2 成套资源可打开播放；候选数并非角色模型总数。`;
-      }
-    }
-  } catch (_) {
-    items = [];
+search.addEventListener('input', () => { if(resourcesLoaded) setView(currentView); });
+viewButtons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+function setView(view){
+  currentView = view;
+  artSection.hidden = view === 'spine';
+  spineSection.hidden = view !== 'spine';
+  textureNote.hidden = view !== 'live2d-texture';
+  viewButtons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.view===view)));
+  if (!resourcesLoaded) return;
+  if(view==='spine') renderSpine();
+  else {
+    artSection.setAttribute('aria-label', viewButtons.find(button => button.dataset.view === view).textContent);
+    render();
   }
-
-  try {
-    const spineResponse = await fetch('../data/spine_manifest.json', {cache:'no-store'});
-    if (spineResponse.ok) {
-      const spineData = await spineResponse.json();
-      spineModels = Array.isArray(spineData.items) ? spineData.items : [];
-      incompleteSpineCount = Array.isArray(spineData.incomplete) ? spineData.incomplete.length : 0;
-    }
-  } catch (_) {}
-
-  if (!items.length) items = await discoverExtractedImages();
-  render();
-  renderSpine(spineModels);
+}
+function openImage(item,src){
+  imageDialogName.textContent=item.name;
+  imageDialogCaption.textContent=`${imageKindLabel(item)}${item.kind === 'live2d-texture' ? '（模型未还原）' : ''}  /  ID ${item.id}`;
+  imageDialogImage.src=src;
+  imageDialogImage.alt=item.name;
+  imageDialog.showModal();
+}
+async function loadItems() {
+  const readManifest = async name => {
+    try {
+      const response = await fetch(`../data/${name}.json`, {cache:'no-store'});
+      return response.ok ? await response.json() : null;
+    } catch (_) { return null; }
+  };
+  const [art, spine, previews] = await Promise.all([
+    readManifest('manifest'), readManifest('spine_manifest'), readManifest('spine_previews')
+  ]);
+  items = Array.isArray(art?.items) ? art.items : await discoverExtractedImages();
+  viewButtons.find(button => button.dataset.view === '立绘候选').hidden = !items.some(item => imageKind(item) === '立绘候选');
+  spineModels = Array.isArray(spine?.items) ? spine.items : [];
+  spinePreviews = previews?.items || {};
+  resourcesLoaded = true;
+  setView(currentView);
 }
 
-function renderSpine(models) {
-  spineModels = models;
-  if (!models.length) return;
-  spineSection.hidden = false;
+function renderSpine() {
   const fragment = document.createDocumentFragment();
   const query = search.value.trim().toLowerCase();
-  const visible = models.filter(model => `${model.id} ${model.stem}`.toLowerCase().includes(query));
+  const visible = spineModels.filter(model => `${model.id} ${model.stem} ${spinePreviews[model.directory]?.motion || ''}`.toLowerCase().includes(query));
   visible.forEach((model, index) => {
     const characterLabel = model.id.startsWith('other-') ? model.stem : model.id;
     const li = document.createElement('li'); li.className = 'card';
-    // Never use a packed atlas page as a portrait: it looks like encrypted
-    // fragments. Prefer a separately extracted role icon; otherwise use a
-    // neutral ID placeholder and let the button open the restored skeleton.
-    const cover = items.find(item => item.id === model.id && item.kind === '头像/角色图标') ||
-                  items.find(item => item.id === model.id && item.kind === '魂粹角色图');
-    if (cover) {
-      const image = document.createElement('img');
-      image.src = new URL('../data/paintings/' + cover.image.split('/').map(encodeURIComponent).join('/'), location.href).href;
-      image.alt = `角色 ${characterLabel} 资源图`;
-      image.width = 180; image.height = 220;
-      if (index > 0) image.loading = 'lazy';
-      li.append(image);
-    } else {
-      const placeholder = document.createElement('div'); placeholder.className = 'spine-placeholder';
-      placeholder.textContent = `SPINE · ${characterLabel}`; placeholder.setAttribute('aria-hidden', 'true');
-      li.append(placeholder);
-    }
-    const caption = document.createElement('p'); caption.textContent = `角色 ${characterLabel}`;
-    const detail = document.createElement('small');
-    detail.textContent = `Spine ${model.version} · ${model.pages.length} 个贴图页已用于还原`;
-    caption.append(detail);
-    const open = document.createElement('button'); open.type = 'button'; open.textContent = '播放角色动画';
-    open.addEventListener('click', () => openSpine(model, open));
-    caption.append(open); li.append(caption); fragment.append(li);
+    const preview = spinePreviews[model.directory];
+    const poster = preview?.file && preview.bundle === model.bundle ? `../data/thumbs/${localPath(preview.file)}` : '';
+    const icon = items.find(item => item.id === model.id && item.kind === '头像/角色图标' && item.image);
+    const coverUrl = icon ? `../data/paintings/${localPath(icon.image)}` : '';
+    const button = document.createElement('button'); button.className = 'spine-card-button'; button.type = 'button'; button.setAttribute('aria-label', `播放 Spine 动画 ${model.stem}`);
+    const thumb = document.createElement('div'); thumb.className = 'spine-thumb';
+    const versionText = `Spine ${model.version}`;
+    const glyph = document.createElement('span'); glyph.className = 'spine-glyph'; glyph.textContent = '点击播放预览';
+    const showCover = (src, fallback) => {
+      if (!src) { thumb.classList.remove('has-cover'); thumb.prepend(glyph); return; }
+      const image = document.createElement('img'); image.alt = ''; image.width = 400; image.height = 500;
+      if (index === 0) image.fetchPriority = 'high'; else if (index >= 8) image.loading = 'lazy';
+      image.addEventListener('error', () => {
+        image.remove(); version.textContent = versionText;
+        showCover(fallback);
+      }, {once:true});
+      thumb.classList.add('has-cover'); thumb.prepend(image); image.src = src;
+    };
+    const version=document.createElement('span');version.className='spine-version';version.textContent=poster && preview.motion ? preview.motion : versionText;thumb.append(version);
+    showCover(poster || coverUrl, poster ? coverUrl : '');
+    const info=document.createElement('span');info.className='spine-info';
+    const title=document.createElement('span');title.className='spine-title';title.textContent=characterLabel;
+    if(model.stem!==characterLabel){const stem=document.createElement('small');stem.textContent=model.stem;title.append(stem);}
+    const playMark=document.createElement('span');playMark.className='play-mark';playMark.textContent='▶';playMark.setAttribute('aria-hidden','true');
+    info.append(title,playMark);li.append(thumb,info,button);
+    button.addEventListener('click', () => openSpine(model));
+    fragment.append(li);
   });
   spineGallery.replaceChildren(fragment);
-  const incompleteText = incompleteSpineCount ? ` · ${incompleteSpineCount} 个骨骼资源待补依赖` : '';
-  status.textContent = `${items.filter(item => `${item.id} ${item.name}`.toLowerCase().includes(query)).length} 张资源图片 · ${visible.length} 套可播放 Spine${incompleteText}`;
+  status.textContent = visible.length ? `已显示 ${visible.length} 套动画资源` : '没有匹配的动画资源';
+  emptyMessage.hidden = visible.length > 0;
+  emptyMessage.textContent = spineModels.length ? '没有匹配的动画资源。试试其他关键词。' : '未找到动画资源，请先提取本地资源。';
 }
 
 function blobToDataURL(blob){
@@ -205,9 +260,9 @@ function waitForSpineStage(){
 function disposeSpine(){
   playerToken++;
   if(activePlayer){try{activePlayer.dispose()}catch(_){} activePlayer=null;}
-  spineStage.replaceChildren(); motionList.replaceChildren(); motionStatus.textContent='';
+  spineStage.replaceChildren(); motionList.replaceChildren(); motionStatus.textContent='';motionCount.textContent='';motionPlay.textContent='暂停';motionPlay.disabled=true;
 }
-async function openSpine(model, opener){
+async function openSpine(model){
   disposeSpine(); const token=playerToken;
   const characterLabel = model.id.startsWith('other-') ? model.stem : model.id;
   document.querySelector('#spine-dialog-title').textContent=`角色 ${characterLabel} · Spine ${model.version}`;
@@ -231,24 +286,32 @@ async function openSpine(model, opener){
     activePlayer=new spine.SpinePlayer(spineStage.id,{
       skelUrl:key, rawDataURIs:{[key]:dataURI}, atlasUrl:atlasURL.href,
       premultipliedAlpha:true, alpha:true, backgroundColor:'#00000000',
-      mipmaps:true, showControls:false, preserveDrawingBuffer:true,
+      mipmaps:true, showControls:false, showLoading:false, preserveDrawingBuffer:true,
       scale:Number(model.atlas_scale)||1,
       success:player=>{
         if(token!==playerToken)return;
         const animations=player.animationState.data.skeletonData.animations.map(a=>a.name);
+        motionPlay.disabled=false;
+        motionCount.textContent=String(animations.length).padStart(2,'0');
         motionList.replaceChildren();
         for(const name of animations){
           const button=document.createElement('button');button.type='button';button.textContent=name;
-          button.addEventListener('click',()=>{player.setAnimation(name,document.querySelector('#motion-loop').checked);player.play();motionStatus.textContent=`正在播放：${name}`;});
+          button.addEventListener('click',()=>{player.setAnimation(name,document.querySelector('#motion-loop').checked);player.play();motionPlay.textContent='暂停';motionList.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));motionStatus.textContent=`正在播放：${name}`;});
           motionList.append(button);
         }
-        if(animations.length){const idle=animations.find(n=>/idle/i.test(n))||animations[0];player.setAnimation(idle,true);player.play();motionStatus.textContent=`已加载 ${animations.length} 个动作；当前：${idle}`;}
+        if(animations.length){const idle=animations.find(n=>/idle/i.test(n))||animations[0];player.setAnimation(idle,document.querySelector('#motion-loop').checked);player.play();motionList.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.textContent===idle)));motionStatus.textContent=`当前动作：${idle}`;}
         else motionStatus.textContent='模型已加载，但没有动画条目。';
       },
       error:(_player,message)=>{if(token===playerToken)motionStatus.textContent=`加载失败：${message||'未知错误'}`;}
     });
   }catch(error){if(token===playerToken)motionStatus.textContent=`加载失败：${error.message}`;}
 }
+motionPlay.addEventListener('click',()=>{
+  if(!activePlayer)return;
+  if(activePlayer.paused){activePlayer.play();motionPlay.textContent='暂停';}
+  else{activePlayer.pause();motionPlay.textContent='继续';}
+});
+document.querySelector('#motion-loop').addEventListener('change',event=>{const entry=activePlayer?.animationState?.getCurrent(0);if(entry)entry.loop=event.target.checked;});
 spineDialog.addEventListener('close',disposeSpine);
 loadItems().catch(() => {
   status.textContent = '未找到本地资源清单。请先运行 azur_promilia/scripts/extract_assets.py，再刷新页面。';

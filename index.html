@@ -140,17 +140,35 @@
         </div>
       </div>
     </a>
-    <a class="game-card promilia" href="azur_promilia/viewer/index.html">
-      <div class="bg"></div><div class="art"></div><span class="arrow">→</span>
+    <a class="game-card promilia" href="azur_promilia/viewer/">
+      <div class="bg"></div>
+      <div class="art"></div>
+      <span class="arrow">→</span>
       <div class="info">
         <div class="title">蓝色星原：旅谣</div>
         <div class="sub">AZUR PROMILIA</div>
-        <div class="tags"><span class="tag">本地立绘</span><span class="tag">动画研究中</span></div>
+        <div class="tags">
+          <span class="tag" id="promilia-spine-count">Spine 动画</span>
+          <span class="tag" id="promilia-art-count">角色图片</span>
+        </div>
       </div>
     </a>
   </div>
 </main>
 
 <footer>仅供个人学习研究 · 资源版权归各游戏方所有</footer>
+<script>
+  async function setPromiliaCount(id, file, label, include) {
+    try {
+      const response = await fetch(`azur_promilia/data/${file}.json`, {cache:'no-store'});
+      if (!response.ok) return;
+      const {items} = await response.json();
+      if (!Array.isArray(items)) return;
+      document.getElementById(id).textContent = `${label} · ${items.filter(include).length}`;
+    } catch (_) { /* The local assets are not included in a fresh clone. */ }
+  }
+  setPromiliaCount('promilia-spine-count', 'spine_manifest', 'Spine', () => true);
+  setPromiliaCount('promilia-art-count', 'manifest', '角色图片', item => item.kind !== 'live2d-texture');
+</script>
 </body>
 </html>
