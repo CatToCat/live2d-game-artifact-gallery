@@ -1,0 +1,147 @@
+"""提取 bundle 中自包含的 Spine .skel/.atlas/贴图组。
+
+不假定所有 AnimationClip 都是角色动画；仅当同一 UnityFS bundle 里能配到
+skel、atlas 及 atlas 声明的所有页面时，才写出可供运行时验证的完整组。
+"""
+import argparse
+import json
+import re
+from pathlib import Path
+
+import UnityPy
+
+import config as C
+from extract_assets import configure
+
+ID_RE = re.compile(r"(?<!\d)(\d{5,6})(?!\d)")
+VERSION_RE = re.compile(rb"([34]\.\d+\.\d+)")
+
+
+def bytes_from_text_asset(value):
+    raw = value.m_Script
+    return raw.encode("utf-8", "surrogateescape") if isinstance(raw, str) else bytes(raw)
+
+
+def atlas_page_names(atlas_bytes):
+    pages = []
+    for line in atlas_bytes.decode("utf-8", "replace").lstrip("\ufeff").splitlines():
+        candidate = line.strip()
+        if candidate.lower().endswith((".png", ".jpg", ".jpeg")) and candidate not in pages:
+            pages.append(candidate.replace("\\", "/").rsplit("/", 1)[-1])
+    return pages
+
+
+def spine_version(skel_bytes):
+    match = VERSION_RE.search(skel_bytes[:96])
+    return match.group(1).decode("ascii") if match else "unknown"
+
+
+def collect_bundle(env):
+    """Return complete Spine sets found among bundle objects and their pages."""
+    texts, textures = {}, {}
+    for obj in env.objects:
+        try:
+            if obj.type.name == "TextAsset":
+                asset = obj.read()
+                name = str(asset.m_Name)
+                texts[name.lower()] = (name, bytes_from_text_asset(asset))
+            elif obj.type.name == "Texture2D":
+                asset = obj.read()
+                image = getattr(asset, "image", None)
+                if image is not None:
+                    textures[str(asset.m_Name).lower()] = image
+        except Exception:
+            continue
+
+    sets = []
+    for lower_name, (skel_name, skel_bytes) in texts.items():
+        if not (lower_name.endswith(".skel") or lower_name.endswith(".skel.bytes")):
+            continue
+        stem = re.sub(r"\.skel(?:\.bytes)?$", "", skel_name, flags=re.I)
+        atlas_pair = texts.get((stem + ".atlas").lower()) or texts.get((stem + ".atlas.txt").lower())
+        if not atlas_pair:
+            continue
+        atlas_name, atlas_bytes = atlas_pair
+        page_names = atlas_page_names(atlas_bytes)
+        pages = {}
+        missing = []
+        for page in page_names:
+            image = textures.get(page.lower()) or textures.get(Path(page).stem.lower())
+            if image is None:
+                missing.append(page)
+            else:
+                pages[page] = image
+        if not page_names or missing:
+            continue
+        id_match = ID_RE.search(skel_name)
+        if not id_match:
+            continue
+        sets.append({
+            "id": id_match.group(1), "stem": stem,
+            "skel_name": skel_name, "skel": skel_bytes,
+            "atlas_name": atlas_name, "atlas": atlas_bytes,
+            "pages": pages, "version": spine_version(skel_bytes),
+        })
+    return sets
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game", type=Path, default=C.GAME_ROOT)
+    parser.add_argument("--scope", choices=("base", "incr", "both"), default="both")
+    parser.add_argument("--limit", type=int, default=0, help="每个资源目录最多扫描 N 个包")
+    parser.add_argument("--bundle", action="append", default=[], help="只处理指定 bundle 文件名，可重复")
+    args = parser.parse_args(argv)
+    dirs = C.bundle_dirs(args.game.resolve())
+    scopes = ("base", "incr") if args.scope == "both" else (args.scope,)
+    configure()
+    output = C.DATA_DIR / "spine"
+    manifest_path = C.DATA_DIR / "spine_manifest.json"
+    index = {}
+    failures = 0
+    scanned = 0
+    for scope in scopes:
+        files = sorted(dirs[scope].glob("*.r"))
+        if args.bundle:
+            wanted = set(args.bundle)
+            files = [p for p in files if p.name in wanted]
+        elif args.limit:
+            files = files[:args.limit]
+        print(f"扫描 {scope}: {len(files)} 个 bundle", flush=True)
+        for path in files:
+            try:
+                if path.open("rb").read(8) != b"UnityFS\0":
+                    continue
+                env = UnityPy.load(str(path))
+                for resource in collect_bundle(env):
+                    # Incremental bundles are processed after base and take precedence.
+                    key = (resource["id"], resource["stem"])
+                    record = {k: v for k, v in resource.items() if k not in ("skel", "atlas", "pages")}
+                    record.update({"bundle": path.name, "scope": scope, "pages": list(resource["pages"])})
+                    rel_dir = Path(resource["id"]) / resource["stem"]
+                    target = output / rel_dir
+                    target.mkdir(parents=True, exist_ok=True)
+                    (target / (resource["stem"] + ".skel")).write_bytes(resource["skel"])
+                    (target / (resource["stem"] + ".atlas")).write_bytes(resource["atlas"])
+                    for page_name, image in resource["pages"].items():
+                        image.save(target / Path(page_name).name)
+                    record["directory"] = rel_dir.as_posix()
+                    index[key] = record
+            except Exception as exc:
+                failures += 1
+                print(f"  读取失败 {path.name}: {exc}", flush=True)
+            scanned += 1
+            if scanned % 200 == 0:
+                print(f"  {scanned} scanned; complete Spine sets={len(index)}; failed={failures}", flush=True)
+
+    C.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    result = {"items": sorted(index.values(), key=lambda x: (x["id"], x["stem"]))}
+    tmp = manifest_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(manifest_path)
+    print(f"完成：{len(index)} 套完整 Spine，{failures} 个读取失败；{manifest_path}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

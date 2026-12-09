@@ -6,6 +6,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import extract_assets as extract
+import extract_spine as spine
 
 
 class ExtractionTests(unittest.TestCase):
@@ -14,6 +15,22 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(extract.classify("Assets/UI/tex_icon_hero_l_101006.png"), "101006")
         self.assertIsNone(extract.classify("Assets/Arts/Live2d/104001/tex_01.png"))
         self.assertIsNone(extract.classify("Assets/UI/tex_icon_hero_l_101006.prefab"))
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/HeroGet/tex_icon_hero_get_101003.png"), "101003")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/GachaHero/GachaHeroSR/tex_icon_hero_bgfull_107002__z81.png"), "107002")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/SoulEssenceSelect/tex_pic_soulessences_select_107002_146.png"), "107002")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/HeroGrade/tex_hero_grade_199008_bg_unlock.png"), "199008")
+        self.assertIsNone(extract.classify("Assets/ResourcesAssets/UI/Texture/ShopFashionImage/Illustration/tex_mall_shop_fashion_icon_vehicle_500927.png"))
+        self.assertIsNone(extract.classify("Assets/Arts/Character/Avatar/2/Mesh/Body/101006/Texture/tex_body_101006_d.tga"))
+
+    def test_asset_categories_are_not_called_portraits(self):
+        self.assertEqual(extract.image_kind("Assets/Arts/Live2d/SoulEssence/tex_01.png"), "live2d-texture")
+        self.assertEqual(extract.image_kind("Assets/Arts/UI/Icon/HeroHeadBig/tex_hero_head_big_112001.png"), "头像/角色图标")
+        self.assertEqual(extract.image_kind("Assets/Arts/Character/Avatar/Body/tex_body_101006_d.tga"), "图片")
+
+    def test_spine_atlas_and_version(self):
+        atlas = b"\xef\xbb\xbfpage-a.png\nsize:4096,4096\n\npage-b.png\nsize:4096,2048\n"
+        self.assertEqual(spine.atlas_page_names(atlas), ["page-a.png", "page-b.png"])
+        self.assertEqual(spine.spine_version(b"\x00\x074.2.20\x00"), "4.2.20")
 
     def test_invalid_game_does_not_create_manifest(self):
         with tempfile.TemporaryDirectory() as temp:

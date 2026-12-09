@@ -30,9 +30,13 @@ def classify(path):
     match = ID_RE.search(name)
     if not match or not p.endswith((".png", ".jpg", ".jpeg", ".tga")):
         return None
-    if ("herohead" in p or "/heroheadbig/" in p or
-            re.search(r"tex_icon_hero_[lms]_", name) or
-            "shopfashionimage" in p or "portrait" in p):
+    if ("/ui/" in p and (
+            "herohead" in p or
+            "herograde" in p or "tex_hero_grade_" in name or
+            re.match(r"tex_icon_hero_(?:[lms]|get|bgfull|gacha|face|clothing_get)_", name) or
+            re.match(r"tex_pic_soulessences_select_", name) or
+            re.match(r"tex_mall_shop_fashion_left_hero_", name) or
+            "portrait" in p)):
         return match.group(1)
     return None
 
@@ -47,6 +51,24 @@ def research_category(path):
     return None
 
 
+def image_kind(path, fallback="portrait"):
+    low = path.replace("\\", "/").lower()
+    name = low.rsplit("/", 1)[-1]
+    if "/live2d/" in low:
+        return "live2d-texture"
+    if "herohead" in low or re.match(r"tex_icon_hero_(?:[lms]|face|gacha|get)_", name):
+        return "头像/角色图标"
+    if "soulessenceselect" in low:
+        return "魂粹角色图"
+    if "shopfashionimage" in low:
+        return "时装/商城图"
+    if "herograde" in low:
+        return "角色界面图"
+    if "portrait" in low:
+        return "立绘候选"
+    return "图片"
+
+
 def extract_bundle(path, outdir):
     with path.open("rb") as f:
         if f.read(8) != b"UnityFS\0":
@@ -59,7 +81,7 @@ def extract_bundle(path, outdir):
             continue
         for asset_path, info in obj.read().m_Container:
             category = research_category(asset_path)
-            kind = "portrait"
+            kind = image_kind(asset_path)
             hero = classify(asset_path)
             if not hero and category == "live2d" and asset_path.lower().endswith((".png", ".jpg", ".jpeg", ".tga")):
                 hero_match = ID_RE.search(asset_path)

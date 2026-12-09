@@ -22,11 +22,16 @@
 <body>
 <header><a class="home" href="../../index.html">首页</a><h1>蓝色星原：旅谣<small>AZUR PROMILIA · LOCAL GALLERY</small></h1></header>
 <main>
-  <h2>角色图片</h2>
-  <p class="intro">展示从本地客户端提取的角色图片。Live2D 与 3D 动画仍在研究中，当前页面不提供动画播放。资源仅供个人研究，请勿公开再分发。</p>
+  <h2>角色图片与资源预览</h2>
+  <p class="intro">此页展示角色图标、UI 角色图与 Live2D/Spine 贴图预览。贴图不是完整立绘；Spine atlas 仍是拆分页，动画播放暂不接入。仅供个人研究，请勿公开再分发。</p>
   <div class="controls"><label for="search">搜索角色编号或资源名<input id="search" type="search" placeholder="例如 101006"></label><p id="status" role="status">正在读取本地清单…</p></div>
   <p id="research" class="intro" hidden></p>
   <ul id="gallery" class="grid" role="list"></ul>
+  <section id="spine-section" hidden aria-labelledby="spine-title">
+    <h2 id="spine-title">Spine 动画资源</h2>
+    <p class="intro">下方为游戏内动画图集页面的静态预览，不是拼合后的立绘；待确认 Spine 4.2 播放器的授权后再接入动画播放。</p>
+    <ul id="spine-gallery" class="grid" role="list"></ul>
+  </section>
 </main>
 <footer>请通过项目根目录运行 <code>python -m http.server 8000</code> 访问，不要直接使用 file://。</footer>
 <script>
@@ -34,39 +39,113 @@ const gallery = document.querySelector('#gallery');
 const search = document.querySelector('#search');
 const status = document.querySelector('#status');
 const research = document.querySelector('#research');
+const spineSection = document.querySelector('#spine-section');
+const spineGallery = document.querySelector('#spine-gallery');
 let items = [];
+async function discoverExtractedImages() {
+  // Python's local static server exposes directory indexes; use them only as
+  // a fallback when a manifest is absent, so new extracted PNGs appear too.
+  const root = new URL('../data/paintings/', location.href);
+  const discovered = new Map();
+  const queue = [{url:root, depth:0}];
+  while (queue.length && discovered.size < 1000) {
+    const current = queue.shift();
+    if (current.depth > 5) continue;
+    try {
+      const response = await fetch(current.url, {cache:'no-store'});
+      if (!response.ok) continue;
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      for (const link of doc.querySelectorAll('a[href]')) {
+        const href = link.getAttribute('href');
+        if (!href || href === '../' || href.startsWith('?')) continue;
+        const target = new URL(href, current.url);
+        if (target.origin !== location.origin || !target.pathname.startsWith(root.pathname)) continue;
+        if (target.pathname.endsWith('/')) {
+          queue.push({url:target, depth:current.depth + 1});
+          continue;
+        }
+        if (!/\.(png|jpe?g)$/i.test(target.pathname)) continue;
+        const relative = target.pathname.slice(root.pathname.length).split('/').map(decodeURIComponent).join('/');
+        const stem = decodeURIComponent(target.pathname.split('/').pop().replace(/\.(png|jpe?g)$/i,''));
+        discovered.set(target.pathname, {id:stem.match(/(\d{5,6})/)?.[1] || '资源', name:stem, kind:'图片', image:relative});
+      }
+    } catch (_) {}
+  }
+  return [...discovered.values()];
+}
 function render() {
   const query = search.value.trim().toLowerCase();
   const visible = items.filter(item => `${item.id} ${item.name}`.toLowerCase().includes(query));
   const fragment = document.createDocumentFragment();
   visible.forEach((item, index) => {
-    const url = new URL('../data/paintings/' + item.image.split('/').map(encodeURIComponent).join('/'), location.href);
+    const relative = item.image ? '../data/paintings/' + item.image.split('/').map(encodeURIComponent).join('/') : item.url;
+    const url = relative ? new URL(relative, location.href) : null;
+    if (!url) return;
     const li = document.createElement('li'); li.className = 'card';
     const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener';
     const image = document.createElement('img'); image.src = url.href; image.alt = ''; image.width = 180; image.height = 220;
     if (index === 0) image.fetchPriority = 'high'; else if (index >= 8) image.loading = 'lazy';
     const caption = document.createElement('p'); caption.textContent = item.name;
     const id = document.createElement('small');
-    id.textContent = `角色 ${item.id} · ${item.kind === 'live2d-texture' ? 'Live2D 贴图（非动画）' : '图片'} · 打开原图`;
+    const typeLabel = item.kind === 'live2d-texture' ? 'Live2D 贴图（非动画）' : (item.kind || '图片');
+    id.textContent = `角色 ${item.id} · ${typeLabel} · 打开原图`;
     caption.append(id); link.append(image, caption); li.append(link); fragment.append(li);
   });
   gallery.replaceChildren(fragment);
   status.textContent = visible.length ? `${visible.length} / ${items.length} 张图片` : '没有匹配的图片。';
 }
 search.addEventListener('input', render);
-fetch('../data/manifest.json').then(response => {
-  if (!response.ok) throw new Error('清单不存在');
-  return response.json();
-}).then(data => {
-  items = Array.isArray(data.items) ? data.items : [];
-  const live2d = Array.isArray(data.live2d) ? data.live2d.length : 0;
-  const animations = Array.isArray(data.animations) ? data.animations.length : 0;
-  if (live2d || animations) {
-    research.hidden = false;
-    research.textContent = `研究索引：${live2d} 条 Live2D 资源路径、${animations} 条动画候选路径。它们目前只是资源引用，尚未还原成可播放模型。`;
+async function loadItems() {
+  try {
+    const response = await fetch('../data/manifest.json', {cache:'no-store'});
+    if (response.ok) {
+      const data = await response.json();
+      items = Array.isArray(data.items) ? data.items : [];
+      const live2d = Array.isArray(data.live2d) ? data.live2d.length : 0;
+      const animations = Array.isArray(data.animations) ? data.animations.length : 0;
+      if (live2d || animations) {
+        research.hidden = false;
+        research.textContent = `研究索引：${live2d} 条 Live2D 资源路径、${animations} 条动画候选路径。Spine 资源仅显示 atlas 静态预览，动画播放暂不接入。`;
+      }
+    }
+  } catch (_) {
+    items = [];
   }
+
+  try {
+    const spineResponse = await fetch('../data/spine_manifest.json', {cache:'no-store'});
+    if (spineResponse.ok) {
+      const spineData = await spineResponse.json();
+      renderSpine(Array.isArray(spineData.items) ? spineData.items : []);
+    }
+  } catch (_) {}
+
+  if (!items.length) items = await discoverExtractedImages();
   render();
-}).catch(() => {
+}
+
+function renderSpine(models) {
+  if (!models.length) return;
+  spineSection.hidden = false;
+  const fragment = document.createDocumentFragment();
+  models.forEach((model, index) => {
+    for (const page of model.pages || []) {
+      const segments = model.directory.split('/').concat(page).map(encodeURIComponent);
+      const url = new URL('../data/spine/' + segments.join('/'), location.href);
+      const li = document.createElement('li'); li.className = 'card';
+      const image = document.createElement('img'); image.src = url.href;
+      image.alt = `角色 ${model.id} 的 Spine 图集贴图；动画未播放`;
+      image.width = 180; image.height = 220;
+      if (index > 0) image.loading = 'lazy';
+      const caption = document.createElement('p'); caption.textContent = `角色 ${model.id}`;
+      const detail = document.createElement('small');
+      detail.textContent = `Spine ${model.version} · 图集预览（${page}）`;
+      caption.append(detail); li.append(image, caption); fragment.append(li);
+    }
+  });
+  spineGallery.replaceChildren(fragment);
+}
+loadItems().catch(() => {
   status.textContent = '未找到本地资源清单。请先运行 azur_promilia/scripts/extract_assets.py，再刷新页面。';
 });
 </script>
