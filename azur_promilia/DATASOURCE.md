@@ -18,16 +18,16 @@
 
 ```bash
 pip install -r requirements.txt
-python azur_promilia/scripts/extract_assets.py --game "G:/Game/AzurPromilia/AzurPromilia_Game"
-python -m http.server 8000
+python azur_promilia/scripts/extract_assets.py --game "<AzurPromilia_Game 的路径>"
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-先提取角色 UI 图与 Live2D 贴图，再提取成套 Spine 静态资源：
+设置环境变量 `AZUR_PROMILIA_GAME` 后，可先提取角色 UI 图与 Live2D 贴图，再提取成套 Spine 静态资源：
 
 ```bash
 python azur_promilia/scripts/extract_assets.py --scope both
 python azur_promilia/scripts/extract_spine.py --scope both
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
 访问 `http://127.0.0.1:8000/azur_promilia/viewer/`。也可用环境变量 `AZUR_PROMILIA_GAME` 配置路径；两个脚本都支持 `--scope base|incr|both` 和 `--limit N`。`extract_spine.py` 默认扫描所有常见包，也可传 `--packages default_package raw_streaming_package` 或重复传入 `--bundle <name.r>` 缩小范围。全量/范围扫描重建 Spine 清单；仅指定 `--bundle` 时会保留旧清单中的其它条目并更新所选包。输出和清单保存在被 Git 忽略的 `azur_promilia/data/`。
