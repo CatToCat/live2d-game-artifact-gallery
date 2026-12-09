@@ -66,8 +66,8 @@ python nikke/scripts/gen_nikke_manifest.py
 将 `--game` 指向安装目录中的 `AzurPromilia_Game`，而不是启动器目录：
 
 ```bash
-python azur_promilia/scripts/extract_assets.py --game "G:/Game/AzurPromilia/AzurPromilia_Game"
-python azur_promilia/scripts/extract_spine.py --game "G:/Game/AzurPromilia/AzurPromilia_Game"
+python azur_promilia/scripts/extract_assets.py --game "<AzurPromilia_Game 的路径>"
+python azur_promilia/scripts/extract_spine.py --game "<AzurPromilia_Game 的路径>"
 ```
 
 **可选：为 Spine 卡片生成封面。** 这一步使用和画廊相同的 Spine Player 渲染模型并截取动作帧，不显示图集碎片。脚本自动启动临时回环服务，不依赖上面启动的静态服务器。

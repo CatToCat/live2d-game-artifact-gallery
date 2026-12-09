@@ -138,6 +138,8 @@ def main(argv=None):
     parser.add_argument("--limit", type=int, default=0, help="每个目录最多扫描的包数；0 表示全部")
     parser.add_argument("--output", type=Path, default=C.DATA_DIR, help="输出目录（禁止指向游戏目录）")
     args = parser.parse_args(argv)
+    if args.game is None:
+        parser.error("请使用 --game 或设置 AZUR_PROMILIA_GAME 指定游戏目录")
     if args.limit < 0:
         parser.error("--limit 必须大于等于 0")
     game = args.game.resolve()

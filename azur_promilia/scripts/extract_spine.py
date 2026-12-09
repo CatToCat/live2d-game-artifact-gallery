@@ -105,6 +105,8 @@ def main(argv=None):
     parser.add_argument("--limit", type=int, default=0, help="每个资源目录最多扫描 N 个包")
     parser.add_argument("--bundle", action="append", default=[], help="只处理指定 bundle 文件名，可重复")
     args = parser.parse_args(argv)
+    if args.game is None:
+        parser.error("请使用 --game 或设置 AZUR_PROMILIA_GAME 指定游戏目录")
     roots = {package: C.bundle_dirs(args.game.resolve(), package) for package in args.packages}
     scopes = ("base", "incr") if args.scope == "both" else (args.scope,)
     configure()

@@ -104,7 +104,7 @@ def main(full=False, skip_meta=False):
     _save_prev_hashes()
     _sync_counts()
 
-    print("\n更新完成。启动查看器: python -m http.server 8000  然后打开 /azur_lane/viewer/")
+    print("\n更新完成。启动查看器: python -m http.server 8000 --bind 127.0.0.1  然后打开 /azur_lane/viewer/")
 
 
 def _invalidate_paint_done(changed_paths):
