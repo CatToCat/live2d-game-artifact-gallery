@@ -164,6 +164,7 @@ function renderSpine(models) {
   const query = search.value.trim().toLowerCase();
   const visible = models.filter(model => `${model.id} ${model.stem}`.toLowerCase().includes(query));
   visible.forEach((model, index) => {
+    const characterLabel = model.id.startsWith('other-') ? model.stem : model.id;
     const li = document.createElement('li'); li.className = 'card';
     // Never use a packed atlas page as a portrait: it looks like encrypted
     // fragments. Prefer a separately extracted role icon; otherwise use a
@@ -173,16 +174,16 @@ function renderSpine(models) {
     if (cover) {
       const image = document.createElement('img');
       image.src = new URL('../data/paintings/' + cover.image.split('/').map(encodeURIComponent).join('/'), location.href).href;
-      image.alt = `角色 ${model.id} 资源图`;
+      image.alt = `角色 ${characterLabel} 资源图`;
       image.width = 180; image.height = 220;
       if (index > 0) image.loading = 'lazy';
       li.append(image);
     } else {
       const placeholder = document.createElement('div'); placeholder.className = 'spine-placeholder';
-      placeholder.textContent = `SPINE · ${model.id}`; placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.textContent = `SPINE · ${characterLabel}`; placeholder.setAttribute('aria-hidden', 'true');
       li.append(placeholder);
     }
-    const caption = document.createElement('p'); caption.textContent = `角色 ${model.id}`;
+    const caption = document.createElement('p'); caption.textContent = `角色 ${characterLabel}`;
     const detail = document.createElement('small');
     detail.textContent = `Spine ${model.version} · ${model.pages.length} 个贴图页已用于还原`;
     caption.append(detail);
@@ -208,7 +209,8 @@ function disposeSpine(){
 }
 async function openSpine(model, opener){
   disposeSpine(); const token=playerToken;
-  document.querySelector('#spine-dialog-title').textContent=`角色 ${model.id} · Spine ${model.version}`;
+  const characterLabel = model.id.startsWith('other-') ? model.stem : model.id;
+  document.querySelector('#spine-dialog-title').textContent=`角色 ${characterLabel} · Spine ${model.version}`;
   motionStatus.textContent='正在读取骨骼与图集…';
   spineDialog.showModal();
   await waitForSpineStage();

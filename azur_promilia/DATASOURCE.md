@@ -8,9 +8,9 @@
 - 对更新包 default_package（约 965 个包）和基座 default_package（约 9258 个包）做过一次只读类型/路径盘点：共见 38 条路径含 `Live2d`/`Cubism`（含通用 shader，不代表 38 个角色模型），3954 个包含 `AnimationClip` 类型，1540 个包含 `Mesh`。这些是包级候选数，不是角色资源数或完整覆盖率。`HeroHeadBig` 目录在两个版本里都发现 `112001` 图标路径。
 - 首轮筛选提取 6 张；扩充 HeroGrade、HeroGet、GachaHero 和魂粹选中图路径后，第二轮筛选提取 76 张图片、覆盖 26 个编号，0 个包读取失败。这些仍包括头像、UI 角色图与时装图，不等同于 28 张完整人物立绘。
 - 已确认的 Cubism 样例：角色 `104001` 的贴图在 `d4wskrr3jzu2fzanzafyg.r`，模型 prefab/asset/controller 在 `fmthhnnrepgdjzfkj9zfw.r`。模型有大量 MeshFilter/MeshRenderer/MonoBehaviour 组件；要还原 Web 模型还需解析依赖、Cubism 数据和动作格式。
-- 已全量扫描 default_package，找到 **75 套完整 Spine 4.2.20 资源，覆盖 55 个角色 ID**，包读取失败 0。此数只统计同包内骨骼、atlas 和所有页都能配齐的集合；其它 YooAsset 包与跨包依赖的全量扫描/补齐正在进行，不能据此宣称游戏全量覆盖。增量包优先于基座同 ID 同 stem。通过 `python azur_promilia/scripts/extract_spine.py --bundle <文件名>` 可定向重建；结果在被 Git 忽略的 `data/spine/` 和 `data/spine_manifest.json`。
+- 已扫描 default、raw_streaming、raw_nostreaming、raw_base、static 的基座和增量包：发现 **82 套完整 Spine 4.2.20 资源**，其中 75 套关联 55 个角色 ID，另 7 套为 `pre_gacha` / `spi_1` 命名的资源。UnityPy 解包失败为 0；早先 7 个“缺角色 ID”的诊断已改为可提取的通用 Spine 条目。此统计是本地包中完整配对的 Spine 集合，不包含未识别格式或跨包依赖项目。增量包优先于基座同 ID 同 stem。`python azur_promilia/scripts/extract_spine.py --bundle <文件名>` 可定向重建；结果在被 Git 忽略的 `data/spine/` 和 `data/spine_manifest.json`。
 - 当前页面用官方 `@esotericsoftware/spine-player@4.2.108` 将骨骼、atlas 和贴图页实时还原为角色动画；卡片不再把 atlas 碎片当作立绘。Player JS 来自 `https://unpkg.com/@esotericsoftware/spine-player@4.2.108/dist/iife/spine-player.js`，SHA-256 为 `87fc1000ba9f6584d178e3d2af7f98da699c041c33931310d9e9c1fe1e189408`。对应授权文本在 `shared/vendor/SPINE-RUNTIME-LICENSE.txt`；使用方需自行确认 Spine Runtimes License Agreement 的适用条件。
-- 默认只扫描 `default_package`。`raw_streaming_package` 中有音频等非 UnityFS 文件，不应把它们全部当作 AssetBundle。当前清单格式尚未解析，无法确定所有依赖或更新覆盖关系，提取结果不是完整性保证。
+- Spine 提取脚本默认扫描五类常见包（`default_package`、`raw_streaming_package`、`raw_nostreaming_package`、`raw_base_package`、`static_package`）的基座与更新目录；`raw_streaming_package` 中包含非 UnityFS 文件，脚本会跳过。仍未解析 YooAsset 清单中的完整依赖和更新覆盖关系，因此扫描结果不等于游戏全量资源完整性保证。
 - 当前脚本按容器路径筛选角色头像、部分立绘和时装图，并通过容器指针提取 Sprite 或 Texture2D；依赖位于其他包时可能无法渲染，会显示错误。基座先扫描、更新包后扫描，相同资源路径以后者为准，但不能保证排除旧版独有路径。
 - 早期全量扫描曾把整个 bundle 的贴图误放入每条匹配路径下；当前实现改为解析容器指针并优先 Sprite，但仍需继续验证。
 
@@ -30,7 +30,7 @@ python azur_promilia/scripts/extract_spine.py --scope both
 python -m http.server 8000
 ```
 
-访问 `http://127.0.0.1:8000/azur_promilia/viewer/`。也可用环境变量 `AZUR_PROMILIA_GAME` 配置路径；两个脚本都支持 `--scope base|incr|both` 和 `--limit N`。`extract_spine.py` 默认扫描所有常见包，也可传 `--packages default_package raw_streaming_package` 或 `--bundle <name.r>` 缩小范围。输出和清单保存在被 Git 忽略的 `azur_promilia/data/`；已有图片清单会合并，Spine 清单按每次选定范围重建。
+访问 `http://127.0.0.1:8000/azur_promilia/viewer/`。也可用环境变量 `AZUR_PROMILIA_GAME` 配置路径；两个脚本都支持 `--scope base|incr|both` 和 `--limit N`。`extract_spine.py` 默认扫描所有常见包，也可传 `--packages default_package raw_streaming_package` 或重复传入 `--bundle <name.r>` 缩小范围。全量/范围扫描重建 Spine 清单；仅指定 `--bundle` 时会保留旧清单中的其它条目并更新所选包。输出和清单保存在被 Git 忽略的 `azur_promilia/data/`。
 
 资源版权归游戏方所有，仅供个人研究。不要将提取的资源公开分发。
 
@@ -40,4 +40,4 @@ python -m http.server 8000
 - [azurpromilia-downloader](https://github.com/mengdehong/azurpromilia-downloader) 关注客户端下载和官方索引，不提供角色级图鉴。
 - [UnityPy](https://github.com/K0lb3/UnityPy) 用于读取本地 UnityFS、Sprite 与纹理。蛮啾签名及密钥与标准 UnityCN 不同；本地样本已验证，但游戏更新后可能改变。
 
-当前 75 套 Spine 是首轮完整包发现，尚未验证所有未配对骨骼或跨包依赖。Cubism 模型与动作、以及 3D 模型各需独立恢复管线。
+当前 82 套完整 Spine 资源可在画廊中逐套播放；页面会按完整角色编号或资源名显示。76 张普通图片资源仍包含 UI 图标，不应误认为 76 张完整角色立绘。Cubism 模型与动作、以及 3D 模型各需独立恢复管线。

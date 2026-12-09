@@ -84,11 +84,9 @@ def collect_bundle(env):
                                "missing_pages": missing})
             continue
         id_match = ID_RE.search(skel_name)
-        if not id_match:
-            incomplete.append({"skeleton": skel_name, "reason": "character id not recognized"})
-            continue
+        resource_id = id_match.group(1) if id_match else "other-" + re.sub(r"[^a-zA-Z0-9_-]", "_", stem)
         sets.append({
-            "id": id_match.group(1), "stem": stem,
+            "id": resource_id, "stem": stem,
             "skel_name": skel_name, "skel": skel_bytes,
             "atlas_name": atlas_name, "atlas": atlas_bytes,
             "pages": pages, "version": spine_version(skel_bytes),
@@ -116,6 +114,19 @@ def main(argv=None):
     incomplete = []
     failures = 0
     scanned = 0
+    # A targeted --bundle re-run refreshes only those bundles and preserves
+    # all previously extracted sets from the broader inventory.
+    if args.bundle and manifest_path.exists():
+        try:
+            existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+            refresh = set(args.bundle)
+            for record in existing.get("items", []):
+                if record.get("bundle") not in refresh:
+                    index[(record["id"], record["stem"])] = record
+            incomplete.extend(item for item in existing.get("incomplete", [])
+                              if item.get("bundle") not in refresh)
+        except (ValueError, KeyError, TypeError) as exc:
+            raise SystemExit(f"无法读取原清单，不会覆盖: {exc}")
     for scope in scopes:
         for package, dirs in roots.items():
             files = sorted(dirs[scope].glob("*.r"))
