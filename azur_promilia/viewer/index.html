@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蓝色星原：旅谣 · 本地立绘画廊</title>
+<style>
+  :root{color-scheme:dark;--bg:#0b1528;--panel:#172641;--line:#34516b;--text:#edf7fa;--muted:#a9c5d5;--accent:#92dfeb}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 75% 0%,#284b6a,var(--bg) 60%);color:var(--text);font-family:system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--line)}
+  a{color:var(--accent)} .home{border:1px solid var(--accent);padding:.5rem;text-decoration:none} h1{font-size:1.15rem;margin:0} h1 small{display:block;color:var(--muted);font-size:.7rem;letter-spacing:.14em;margin-top:.3rem}
+  main{padding:2rem clamp(1rem,4vw,3rem)} .intro{color:var(--muted);line-height:1.7;max-width:70ch}
+  .controls{display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin:2rem 0 1rem} label{display:grid;gap:.4rem;color:var(--muted)} input{background:#101f36;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.7rem;font:inherit;width:min(22rem,80vw)}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px} #status{color:var(--muted)}
+  .grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:1rem}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden;height:100%} .card a{display:block;color:inherit;text-decoration:none}
+  .card img{display:block;width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#17263a 0 25%,#203149 0 50%) 50% / 20px 20px}
+  .card p{margin:0;padding:.8rem;overflow-wrap:anywhere;font-size:.8rem}.card small{display:block;margin-top:.35rem;color:var(--muted)}
+  code{color:var(--accent);overflow-wrap:anywhere} footer{padding:2rem clamp(1rem,4vw,3rem);color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<header><a class="home" href="../../index.html">首页</a><h1>蓝色星原：旅谣<small>AZUR PROMILIA · LOCAL GALLERY</small></h1></header>
+<main>
+  <h2>角色图片</h2>
+  <p class="intro">展示从本地客户端提取的角色图片。Live2D 与 3D 动画仍在研究中，当前页面不提供动画播放。资源仅供个人研究，请勿公开再分发。</p>
+  <div class="controls"><label for="search">搜索角色编号或资源名<input id="search" type="search" placeholder="例如 101006"></label><p id="status" role="status">正在读取本地清单…</p></div>
+  <p id="research" class="intro" hidden></p>
+  <ul id="gallery" class="grid" role="list"></ul>
+</main>
+<footer>请通过项目根目录运行 <code>python -m http.server 8000</code> 访问，不要直接使用 file://。</footer>
+<script>
+const gallery = document.querySelector('#gallery');
+const search = document.querySelector('#search');
+const status = document.querySelector('#status');
+const research = document.querySelector('#research');
+let items = [];
+function render() {
+  const query = search.value.trim().toLowerCase();
+  const visible = items.filter(item => `${item.id} ${item.name}`.toLowerCase().includes(query));
+  const fragment = document.createDocumentFragment();
+  visible.forEach((item, index) => {
+    const url = new URL('../data/paintings/' + item.image.split('/').map(encodeURIComponent).join('/'), location.href);
+    const li = document.createElement('li'); li.className = 'card';
+    const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener';
+    const image = document.createElement('img'); image.src = url.href; image.alt = ''; image.width = 180; image.height = 220;
+    if (index === 0) image.fetchPriority = 'high'; else if (index >= 8) image.loading = 'lazy';
+    const caption = document.createElement('p'); caption.textContent = item.name;
+    const id = document.createElement('small');
+    id.textContent = `角色 ${item.id} · ${item.kind === 'live2d-texture' ? 'Live2D 贴图（非动画）' : '图片'} · 打开原图`;
+    caption.append(id); link.append(image, caption); li.append(link); fragment.append(li);
+  });
+  gallery.replaceChildren(fragment);
+  status.textContent = visible.length ? `${visible.length} / ${items.length} 张图片` : '没有匹配的图片。';
+}
+search.addEventListener('input', render);
+fetch('../data/manifest.json').then(response => {
+  if (!response.ok) throw new Error('清单不存在');
+  return response.json();
+}).then(data => {
+  items = Array.isArray(data.items) ? data.items : [];
+  const live2d = Array.isArray(data.live2d) ? data.live2d.length : 0;
+  const animations = Array.isArray(data.animations) ? data.animations.length : 0;
+  if (live2d || animations) {
+    research.hidden = false;
+    research.textContent = `研究索引：${live2d} 条 Live2D 资源路径、${animations} 条动画候选路径。它们目前只是资源引用，尚未还原成可播放模型。`;
+  }
+  render();
+}).catch(() => {
+  status.textContent = '未找到本地资源清单。请先运行 azur_promilia/scripts/extract_assets.py，再刷新页面。';
+});
+</script>
+</body>
+</html>

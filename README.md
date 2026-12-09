@@ -1,5 +1,7 @@
 # live2d-game-artifact-gallery
 
+> 蓝色星原：旅谣本地图片提取与画廊的实验功能见 [azur_promilia/DATASOURCE.md](azur_promilia/DATASOURCE.md)；Live2D / 3D 动画尚在研究中。
+
 游戏资源解包 & 展示平台。从游戏客户端提取**立绘、Live2D 模型、音频**等美术制品，
 还原成网页可直接查看的格式，并提供带搜索/分组/排序/动作播放的查看器。
 

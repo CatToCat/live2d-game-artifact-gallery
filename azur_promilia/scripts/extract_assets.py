@@ -1,0 +1,180 @@
+"""从本地 UnityFS 资源包提取角色图片；不会修改客户端文件。"""
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import UnityPy
+from UnityPy.files import BundleFile
+import UnityPy.helpers.ArchiveStorageManager as archive
+
+import config as C
+
+KEY = b"z4l23bh5#35h&321"
+SIGNATURE = b"#$manjuuunity*!@"
+ID_RE = re.compile(r"(?<!\d)(\d{6})(?!\d)")
+
+
+def configure():
+    archive.UNITY3D_SIGNATURE = SIGNATURE
+    UnityPy.set_assetbundle_decrypt_key(KEY)
+    UnityPy.config.FALLBACK_UNITY_VERSION = C.UNITY_FALLBACK_VERSION
+    BundleFile.parse_version = lambda self: (2022, 3, 62)
+
+
+def classify(path):
+    p = path.lower().replace("\\", "/")
+    name = p.rsplit("/", 1)[-1]
+    match = ID_RE.search(name)
+    if not match or not p.endswith((".png", ".jpg", ".jpeg", ".tga")):
+        return None
+    if ("herohead" in p or "/heroheadbig/" in p or
+            re.search(r"tex_icon_hero_[lms]_", name) or
+            "shopfashionimage" in p or "portrait" in p):
+        return match.group(1)
+    return None
+
+
+def research_category(path):
+    """Catalog Live2D/animation references, even when they are not images."""
+    low = path.replace("\\", "/").lower()
+    if "/live2d/" in low or ".moc3" in low or ".motion3" in low or ".cubism" in low:
+        return "live2d"
+    if "/animation/" in low and low.endswith((".anim", ".controller", ".overridecontroller")):
+        return "animation"
+    return None
+
+
+def extract_bundle(path, outdir):
+    with path.open("rb") as f:
+        if f.read(8) != b"UnityFS\0":
+            return [], {"live2d": [], "animations": []}
+    env = UnityPy.load(str(path))
+    candidates = {}
+    refs = {"live2d": [], "animations": []}
+    for obj in env.objects:
+        if obj.type.name != "AssetBundle":
+            continue
+        for asset_path, info in obj.read().m_Container:
+            category = research_category(asset_path)
+            kind = "portrait"
+            hero = classify(asset_path)
+            if not hero and category == "live2d" and asset_path.lower().endswith((".png", ".jpg", ".jpeg", ".tga")):
+                hero_match = ID_RE.search(asset_path)
+                if hero_match:
+                    hero = hero_match.group(1)
+                    kind = "live2d-texture"
+            if category:
+                hero_match = ID_RE.search(asset_path)
+                refs["animations" if category == "animation" else "live2d"].append({
+                    "id": hero_match.group(1) if hero_match else "unknown",
+                    "bundle": path.name,
+                    "asset_path": asset_path,
+                    "status": "reference-only",
+                })
+            if not hero or info.asset.m_FileID != 0:
+                continue
+            try:
+                obj_type = info.asset.deref().type.name
+            except Exception as exc:
+                print(f"  无法解析 {asset_path}: {exc}", file=sys.stderr)
+                continue
+            if obj_type in ("Sprite", "Texture2D"):
+                candidates.setdefault(asset_path, []).append((hero, info.asset, obj_type, kind))
+    results = []
+    for asset_path, pointers in candidates.items():
+        # A container can reference both a Sprite and its Texture2D; prefer
+        # the cropped Sprite over the full atlas and fall back if it fails.
+        pointers.sort(key=lambda pair: pair[2] != "Sprite")
+        for hero, pointer, _, kind in pointers:
+            try:
+                asset = pointer.read()
+                image = asset.image
+                if image is None or min(image.size) < 2:
+                    continue
+                # Asset path hash prevents collisions between variants and bundles.
+                stem = re.sub(r"[^a-zA-Z0-9_.-]", "_", Path(asset_path).stem)
+                suffix = hashlib.sha256(asset_path.lower().encode()).hexdigest()[:10]
+                filename = f"{kind}/{hero}/{stem}-{suffix}.png"
+                destination = outdir / filename
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                image.save(destination)
+                results.append({"id": hero, "name": Path(asset_path).stem, "kind": kind,
+                                "source": asset_path, "image": filename})
+                break
+            except Exception as exc:
+                print(f"  跳过 {asset_path}: {exc}", file=sys.stderr)
+    return results, refs
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game", type=Path, default=C.GAME_ROOT, help="AzurPromilia_Game 路径")
+    parser.add_argument("--scope", choices=("base", "incr", "both"), default="both")
+    parser.add_argument("--limit", type=int, default=0, help="每个目录最多扫描的包数；0 表示全部")
+    parser.add_argument("--output", type=Path, default=C.DATA_DIR, help="输出目录（禁止指向游戏目录）")
+    args = parser.parse_args(argv)
+    if args.limit < 0:
+        parser.error("--limit 必须大于等于 0")
+    game = args.game.resolve()
+    output = args.output.resolve()
+    if output == game or game in output.parents or output in game.parents:
+        parser.error("输出目录不能与游戏目录重叠")
+    dirs = C.bundle_dirs(game)
+    scopes = ("base", "incr") if args.scope == "both" else (args.scope,)
+    missing = [str(dirs[s]) for s in scopes if not dirs[s].is_dir()]
+    if missing:
+        parser.error("找不到资源目录: " + ", ".join(missing))
+    configure()
+    outdir = output / "paintings"
+    # Existing entries survive incremental runs and limited scans.
+    manifest_path = output / "manifest.json"
+    if manifest_path.exists():
+        try:
+            existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+            items = {x["source"].lower(): x for x in existing.get("items", [])}
+            references = {
+                "live2d": {(x["bundle"], x["asset_path"]): x for x in existing.get("live2d", [])},
+                "animations": {(x["bundle"], x["asset_path"]): x for x in existing.get("animations", [])},
+            }
+        except (ValueError, KeyError, TypeError) as exc:
+            raise SystemExit(f"无法读取原清单，不会覆盖: {exc}")
+    else:
+        items = {}
+        references = {"live2d": {}, "animations": {}}
+    errors = 0
+    for scope in scopes:
+        files = sorted(dirs[scope].glob("*.r"))
+        if args.limit:
+            files = files[:args.limit]
+        print(f"扫描 {scope}: {len(files)} 个文件", flush=True)
+        for i, path in enumerate(files, 1):
+            try:
+                found, refs = extract_bundle(path, outdir)
+                for item in found:
+                    items[item["source"].lower()] = item
+                for category, values in refs.items():
+                    for ref in values:
+                        references[category][(ref["bundle"], ref["asset_path"])] = ref
+            except Exception as exc:
+                errors += 1
+                print(f"  失败 {path.name}: {exc}", file=sys.stderr)
+            if i % 200 == 0:
+                print(f"  {i}/{len(files)}，图片 {len(items)}，失败 {errors}", flush=True)
+    output.mkdir(parents=True, exist_ok=True)
+    result = {
+        "items": sorted(items.values(), key=lambda x: (x["id"], x["name"])),
+        "live2d": sorted(references["live2d"].values(), key=lambda x: (x["id"], x["asset_path"])),
+        "animations": sorted(references["animations"].values(), key=lambda x: (x["id"], x["asset_path"])),
+    }
+    temp = manifest_path.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp.replace(manifest_path)
+    print(f"完成：{len(items)} 个图片条目，{errors} 个包读取失败；{manifest_path}")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

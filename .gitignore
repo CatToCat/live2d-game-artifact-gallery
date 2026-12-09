@@ -4,6 +4,8 @@ cache/
 azur_lane/data/
 azur_lane/cache/
 nikke/data/
+azur_promilia/data/
+azur_promilia/cache/
 
 # Python 缓存
 __pycache__/
