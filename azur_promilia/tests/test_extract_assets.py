@@ -31,6 +31,8 @@ class ExtractionTests(unittest.TestCase):
         atlas = b"\xef\xbb\xbfpage-a.png\nsize:4096,4096\n\npage-b.png\nsize:4096,2048\n"
         self.assertEqual(spine.atlas_page_names(atlas), ["page-a.png", "page-b.png"])
         self.assertEqual(spine.spine_version(b"\x00\x074.2.20\x00"), "4.2.20")
+        self.assertEqual(spine.atlas_export_scale(b"page.png\nscale:0.9\n"), 0.9)
+        self.assertEqual(spine.atlas_export_scale(b"page.png\nsize:4096,4096\n"), 1.0)
 
     def test_invalid_game_does_not_create_manifest(self):
         with tempfile.TemporaryDirectory() as temp:

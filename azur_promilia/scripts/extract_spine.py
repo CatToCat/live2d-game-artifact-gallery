@@ -36,8 +36,13 @@ def spine_version(skel_bytes):
     return match.group(1).decode("ascii") if match else "unknown"
 
 
+def atlas_export_scale(atlas_bytes):
+    match = re.search(rb"(?im)^\s*scale\s*:\s*([0-9.]+)", atlas_bytes)
+    return float(match.group(1)) if match else 1.0
+
+
 def collect_bundle(env):
-    """Return complete Spine sets found among bundle objects and their pages."""
+    """Return (complete sets, incomplete skeleton diagnostics) from one bundle."""
     texts, textures = {}, {}
     for obj in env.objects:
         try:
@@ -54,12 +59,14 @@ def collect_bundle(env):
             continue
 
     sets = []
+    incomplete = []
     for lower_name, (skel_name, skel_bytes) in texts.items():
         if not (lower_name.endswith(".skel") or lower_name.endswith(".skel.bytes")):
             continue
         stem = re.sub(r"\.skel(?:\.bytes)?$", "", skel_name, flags=re.I)
         atlas_pair = texts.get((stem + ".atlas").lower()) or texts.get((stem + ".atlas.txt").lower())
         if not atlas_pair:
+            incomplete.append({"skeleton": skel_name, "reason": "atlas not found in same bundle"})
             continue
         atlas_name, atlas_bytes = atlas_pair
         page_names = atlas_page_names(atlas_bytes)
@@ -72,74 +79,93 @@ def collect_bundle(env):
             else:
                 pages[page] = image
         if not page_names or missing:
+            incomplete.append({"skeleton": skel_name,
+                               "reason": "atlas declares no pages" if not page_names else "missing texture pages",
+                               "missing_pages": missing})
             continue
         id_match = ID_RE.search(skel_name)
         if not id_match:
+            incomplete.append({"skeleton": skel_name, "reason": "character id not recognized"})
             continue
         sets.append({
             "id": id_match.group(1), "stem": stem,
             "skel_name": skel_name, "skel": skel_bytes,
             "atlas_name": atlas_name, "atlas": atlas_bytes,
             "pages": pages, "version": spine_version(skel_bytes),
+            "atlas_scale": atlas_export_scale(atlas_bytes),
         })
-    return sets
+    return sets, incomplete
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", type=Path, default=C.GAME_ROOT)
     parser.add_argument("--scope", choices=("base", "incr", "both"), default="both")
+    parser.add_argument("--packages", nargs="+",
+                        default=["default_package", "raw_streaming_package", "raw_nostreaming_package", "raw_base_package", "static_package"],
+                        help="要扫描的 YooAsset 包（默认扫描所有常见包）")
     parser.add_argument("--limit", type=int, default=0, help="每个资源目录最多扫描 N 个包")
     parser.add_argument("--bundle", action="append", default=[], help="只处理指定 bundle 文件名，可重复")
     args = parser.parse_args(argv)
-    dirs = C.bundle_dirs(args.game.resolve())
+    roots = {package: C.bundle_dirs(args.game.resolve(), package) for package in args.packages}
     scopes = ("base", "incr") if args.scope == "both" else (args.scope,)
     configure()
     output = C.DATA_DIR / "spine"
     manifest_path = C.DATA_DIR / "spine_manifest.json"
     index = {}
+    incomplete = []
     failures = 0
     scanned = 0
     for scope in scopes:
-        files = sorted(dirs[scope].glob("*.r"))
-        if args.bundle:
-            wanted = set(args.bundle)
-            files = [p for p in files if p.name in wanted]
-        elif args.limit:
-            files = files[:args.limit]
-        print(f"扫描 {scope}: {len(files)} 个 bundle", flush=True)
-        for path in files:
-            try:
-                if path.open("rb").read(8) != b"UnityFS\0":
-                    continue
-                env = UnityPy.load(str(path))
-                for resource in collect_bundle(env):
-                    # Incremental bundles are processed after base and take precedence.
-                    key = (resource["id"], resource["stem"])
-                    record = {k: v for k, v in resource.items() if k not in ("skel", "atlas", "pages")}
-                    record.update({"bundle": path.name, "scope": scope, "pages": list(resource["pages"])})
-                    rel_dir = Path(resource["id"]) / resource["stem"]
-                    target = output / rel_dir
-                    target.mkdir(parents=True, exist_ok=True)
-                    (target / (resource["stem"] + ".skel")).write_bytes(resource["skel"])
-                    (target / (resource["stem"] + ".atlas")).write_bytes(resource["atlas"])
-                    for page_name, image in resource["pages"].items():
-                        image.save(target / Path(page_name).name)
-                    record["directory"] = rel_dir.as_posix()
-                    index[key] = record
-            except Exception as exc:
-                failures += 1
-                print(f"  读取失败 {path.name}: {exc}", flush=True)
-            scanned += 1
-            if scanned % 200 == 0:
-                print(f"  {scanned} scanned; complete Spine sets={len(index)}; failed={failures}", flush=True)
+        for package, dirs in roots.items():
+            files = sorted(dirs[scope].glob("*.r"))
+            if args.bundle:
+                wanted = set(args.bundle)
+                files = [p for p in files if p.name in wanted]
+            elif args.limit:
+                files = files[:args.limit]
+            if not files:
+                continue
+            print(f"扫描 {scope}/{package}: {len(files)} 个文件", flush=True)
+            for path in files:
+                try:
+                    with path.open("rb") as stream:
+                        if stream.read(8) != b"UnityFS\0":
+                            scanned += 1
+                            continue
+                    env = UnityPy.load(str(path))
+                    resources, diagnostics = collect_bundle(env)
+                    incomplete.extend({**entry, "bundle": path.name, "scope": scope, "package": package}
+                                      for entry in diagnostics)
+                    for resource in resources:
+                        # Incremental bundles are processed after base and take precedence.
+                        key = (resource["id"], resource["stem"])
+                        record = {k: v for k, v in resource.items() if k not in ("skel", "atlas", "pages")}
+                        record.update({"bundle": path.name, "scope": scope, "package": package,
+                                       "pages": list(resource["pages"])})
+                        rel_dir = Path(resource["id"]) / resource["stem"]
+                        target = output / rel_dir
+                        target.mkdir(parents=True, exist_ok=True)
+                        (target / (resource["stem"] + ".skel")).write_bytes(resource["skel"])
+                        (target / (resource["stem"] + ".atlas")).write_bytes(resource["atlas"])
+                        for page_name, image in resource["pages"].items():
+                            image.save(target / Path(page_name).name)
+                        record["directory"] = rel_dir.as_posix()
+                        index[key] = record
+                except Exception as exc:
+                    failures += 1
+                    print(f"  读取失败 {path.name}: {exc}", flush=True)
+                scanned += 1
+                if scanned % 200 == 0:
+                    print(f"  {scanned} scanned; complete Spine sets={len(index)}; incomplete skeletons={len(incomplete)}; failed={failures}", flush=True)
 
     C.DATA_DIR.mkdir(parents=True, exist_ok=True)
-    result = {"items": sorted(index.values(), key=lambda x: (x["id"], x["stem"]))}
+    result = {"items": sorted(index.values(), key=lambda x: (x["id"], x["stem"])),
+              "incomplete": incomplete}
     tmp = manifest_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(manifest_path)
-    print(f"完成：{len(index)} 套完整 Spine，{failures} 个读取失败；{manifest_path}")
+    print(f"完成：{len(index)} 套完整 Spine，{len(incomplete)} 个未配对骨骼，{failures} 个包读取失败；{manifest_path}")
     return 1 if failures else 0
 
 

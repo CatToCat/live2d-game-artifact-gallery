@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝色星原：旅谣 · 本地立绘画廊</title>
+<link rel="stylesheet" href="../../shared/vendor/spine-player4.2.css">
 <style>
   :root{color-scheme:dark;--bg:#0b1528;--panel:#172641;--line:#34516b;--text:#edf7fa;--muted:#a9c5d5;--accent:#92dfeb}
   *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 75% 0%,#284b6a,var(--bg) 60%);color:var(--text);font-family:system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
@@ -16,6 +17,19 @@
   .card{border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden;height:100%} .card a{display:block;color:inherit;text-decoration:none}
   .card img{display:block;width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#17263a 0 25%,#203149 0 50%) 50% / 20px 20px}
   .card p{margin:0;padding:.8rem;overflow-wrap:anywhere;font-size:.8rem}.card small{display:block;margin-top:.35rem;color:var(--muted)}
+  .spine-placeholder{display:grid;place-items:center;width:100%;height:220px;color:var(--accent);font:600 .85rem ui-monospace,monospace;background:radial-gradient(ellipse at 50% 35%,#314f6b,#132138 75%)}
+  button{font:inherit;color:var(--text);background:#203b58;border:1px solid #456b88;border-radius:4px;padding:.55rem .8rem;cursor:pointer;min-height:40px}
+  button:hover{border-color:var(--accent)}
+  dialog{width:min(1000px,96vw);height:min(820px,94dvh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:10px;background:#0b1528;color:var(--text)}
+  dialog[open]{display:flex;flex-direction:column} dialog::backdrop{background:rgba(2,8,18,.82);backdrop-filter:blur(4px)}
+  dialog:modal{overscroll-behavior:contain} dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+  .dialog-head{display:flex;align-items:center;gap:1rem;padding:1rem;border-bottom:1px solid var(--line)}
+  .dialog-head h2{font-size:1rem;margin:0 auto 0 0}.dialog-content{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;flex:1;padding:.8rem;gap:.8rem}
+  #spine-stage{min-height:240px;position:relative;background:radial-gradient(ellipse,#243951,#0b1528 70%);border-radius:6px;overflow:hidden}
+  #spine-stage .spine-player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important}
+  #spine-stage canvas{max-width:100%;max-height:100%} .motion-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  #motion-list{display:flex;gap:.4rem;flex-wrap:wrap;max-height:100px;overflow:auto} #motion-status{color:var(--muted);font-size:.85rem}
+  @media(max-width:600px){dialog{width:100vw;height:100dvh;border-radius:0}.dialog-content{padding:.5rem}}
   code{color:var(--accent);overflow-wrap:anywhere} footer{padding:2rem clamp(1rem,4vw,3rem);color:var(--muted);font-size:.8rem}
 </style>
 </head>
@@ -23,17 +37,25 @@
 <header><a class="home" href="../../index.html">首页</a><h1>蓝色星原：旅谣<small>AZUR PROMILIA · LOCAL GALLERY</small></h1></header>
 <main>
   <h2>角色图片与资源预览</h2>
-  <p class="intro">此页展示角色图标、UI 角色图与 Live2D/Spine 贴图预览。贴图不是完整立绘；Spine atlas 仍是拆分页，动画播放暂不接入。仅供个人研究，请勿公开再分发。</p>
+      <p class="intro">此页展示已还原的角色图片，并可播放扫描到的 Spine 4.2 角色动画。Live2D Cubism 目前只展示贴图和资源索引，模型恢复还在研究。仅供个人研究，请勿公开再分发。</p>
   <div class="controls"><label for="search">搜索角色编号或资源名<input id="search" type="search" placeholder="例如 101006"></label><p id="status" role="status">正在读取本地清单…</p></div>
   <p id="research" class="intro" hidden></p>
   <ul id="gallery" class="grid" role="list"></ul>
   <section id="spine-section" hidden aria-labelledby="spine-title">
     <h2 id="spine-title">Spine 动画资源</h2>
-    <p class="intro">下方为游戏内动画图集页面的静态预览，不是拼合后的立绘；待确认 Spine 4.2 播放器的授权后再接入动画播放。</p>
+      <p class="intro">Spine 4.2 模型会组合骨骼、atlas 与贴图页面还原为完整角色；选择角色可打开动画预览并切换动作。缩略图只使用已提取的角色图标，不把 atlas 碎片当作立绘。</p>
     <ul id="spine-gallery" class="grid" role="list"></ul>
   </section>
 </main>
-<footer>请通过项目根目录运行 <code>python -m http.server 8000</code> 访问，不要直接使用 file://。</footer>
+  <footer>请通过项目根目录运行 <code>python -m http.server 8000</code> 访问，不要直接使用 file://。</footer>
+<dialog id="spine-dialog" aria-labelledby="spine-dialog-title">
+  <div class="dialog-head"><h2 id="spine-dialog-title">Spine 角色预览</h2><form method="dialog"><button value="close" autofocus>关闭</button></form></div>
+  <div class="dialog-content">
+    <div id="spine-stage" role="img" aria-label="Spine 骨骼动画画面"></div>
+    <div class="motion-tools"><label><input id="motion-loop" type="checkbox" checked> 循环</label><div id="motion-list" aria-label="角色动作"></div><p id="motion-status" role="status" aria-live="polite"></p></div>
+  </div>
+</dialog>
+<script src="../../shared/vendor/spine-player4.2.js"></script>
 <script>
 const gallery = document.querySelector('#gallery');
 const search = document.querySelector('#search');
@@ -41,7 +63,15 @@ const status = document.querySelector('#status');
 const research = document.querySelector('#research');
 const spineSection = document.querySelector('#spine-section');
 const spineGallery = document.querySelector('#spine-gallery');
+const spineDialog = document.querySelector('#spine-dialog');
+const spineStage = document.querySelector('#spine-stage');
+const motionList = document.querySelector('#motion-list');
+const motionStatus = document.querySelector('#motion-status');
+let activePlayer = null;
+let playerToken = 0;
 let items = [];
+let spineModels = [];
+let incompleteSpineCount = 0;
 async function discoverExtractedImages() {
   // Python's local static server exposes directory indexes; use them only as
   // a fallback when a manifest is absent, so new extracted PNGs appear too.
@@ -92,9 +122,9 @@ function render() {
     caption.append(id); link.append(image, caption); li.append(link); fragment.append(li);
   });
   gallery.replaceChildren(fragment);
-  status.textContent = visible.length ? `${visible.length} / ${items.length} 张图片` : '没有匹配的图片。';
+  status.textContent = visible.length ? `${visible.length} / ${items.length} 张资源图片` : '没有匹配的图片。';
 }
-search.addEventListener('input', render);
+search.addEventListener('input', () => { render(); renderSpine(spineModels); });
 async function loadItems() {
   try {
     const response = await fetch('../data/manifest.json', {cache:'no-store'});
@@ -105,7 +135,7 @@ async function loadItems() {
       const animations = Array.isArray(data.animations) ? data.animations.length : 0;
       if (live2d || animations) {
         research.hidden = false;
-        research.textContent = `研究索引：${live2d} 条 Live2D 资源路径、${animations} 条动画候选路径。Spine 资源仅显示 atlas 静态预览，动画播放暂不接入。`;
+         research.textContent = `研究索引：${live2d} 条 Live2D/Cubism 路径、${animations} 条 AnimationClip 候选路径。Spine 4.2 成套资源可打开播放；候选数并非角色模型总数。`;
       }
     }
   } catch (_) {
@@ -116,35 +146,108 @@ async function loadItems() {
     const spineResponse = await fetch('../data/spine_manifest.json', {cache:'no-store'});
     if (spineResponse.ok) {
       const spineData = await spineResponse.json();
-      renderSpine(Array.isArray(spineData.items) ? spineData.items : []);
+      spineModels = Array.isArray(spineData.items) ? spineData.items : [];
+      incompleteSpineCount = Array.isArray(spineData.incomplete) ? spineData.incomplete.length : 0;
     }
   } catch (_) {}
 
   if (!items.length) items = await discoverExtractedImages();
   render();
+  renderSpine(spineModels);
 }
 
 function renderSpine(models) {
+  spineModels = models;
   if (!models.length) return;
   spineSection.hidden = false;
   const fragment = document.createDocumentFragment();
-  models.forEach((model, index) => {
-    for (const page of model.pages || []) {
-      const segments = model.directory.split('/').concat(page).map(encodeURIComponent);
-      const url = new URL('../data/spine/' + segments.join('/'), location.href);
-      const li = document.createElement('li'); li.className = 'card';
-      const image = document.createElement('img'); image.src = url.href;
-      image.alt = `角色 ${model.id} 的 Spine 图集贴图；动画未播放`;
+  const query = search.value.trim().toLowerCase();
+  const visible = models.filter(model => `${model.id} ${model.stem}`.toLowerCase().includes(query));
+  visible.forEach((model, index) => {
+    const li = document.createElement('li'); li.className = 'card';
+    // Never use a packed atlas page as a portrait: it looks like encrypted
+    // fragments. Prefer a separately extracted role icon; otherwise use a
+    // neutral ID placeholder and let the button open the restored skeleton.
+    const cover = items.find(item => item.id === model.id && item.kind === '头像/角色图标') ||
+                  items.find(item => item.id === model.id && item.kind === '魂粹角色图');
+    if (cover) {
+      const image = document.createElement('img');
+      image.src = new URL('../data/paintings/' + cover.image.split('/').map(encodeURIComponent).join('/'), location.href).href;
+      image.alt = `角色 ${model.id} 资源图`;
       image.width = 180; image.height = 220;
       if (index > 0) image.loading = 'lazy';
-      const caption = document.createElement('p'); caption.textContent = `角色 ${model.id}`;
-      const detail = document.createElement('small');
-      detail.textContent = `Spine ${model.version} · 图集预览（${page}）`;
-      caption.append(detail); li.append(image, caption); fragment.append(li);
+      li.append(image);
+    } else {
+      const placeholder = document.createElement('div'); placeholder.className = 'spine-placeholder';
+      placeholder.textContent = `SPINE · ${model.id}`; placeholder.setAttribute('aria-hidden', 'true');
+      li.append(placeholder);
     }
+    const caption = document.createElement('p'); caption.textContent = `角色 ${model.id}`;
+    const detail = document.createElement('small');
+    detail.textContent = `Spine ${model.version} · ${model.pages.length} 个贴图页已用于还原`;
+    caption.append(detail);
+    const open = document.createElement('button'); open.type = 'button'; open.textContent = '播放角色动画';
+    open.addEventListener('click', () => openSpine(model, open));
+    caption.append(open); li.append(caption); fragment.append(li);
   });
   spineGallery.replaceChildren(fragment);
+  const incompleteText = incompleteSpineCount ? ` · ${incompleteSpineCount} 个骨骼资源待补依赖` : '';
+  status.textContent = `${items.filter(item => `${item.id} ${item.name}`.toLowerCase().includes(query)).length} 张资源图片 · ${visible.length} 套可播放 Spine${incompleteText}`;
 }
+
+function blobToDataURL(blob){
+  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+}
+function waitForSpineStage(){
+  return new Promise(resolve=>{let attempts=0;const check=()=>{if(spineStage.clientWidth>1&&spineStage.clientHeight>1||attempts++>60)resolve();else requestAnimationFrame(check)};requestAnimationFrame(check);});
+}
+function disposeSpine(){
+  playerToken++;
+  if(activePlayer){try{activePlayer.dispose()}catch(_){} activePlayer=null;}
+  spineStage.replaceChildren(); motionList.replaceChildren(); motionStatus.textContent='';
+}
+async function openSpine(model, opener){
+  disposeSpine(); const token=playerToken;
+  document.querySelector('#spine-dialog-title').textContent=`角色 ${model.id} · Spine ${model.version}`;
+  motionStatus.textContent='正在读取骨骼与图集…';
+  spineDialog.showModal();
+  await waitForSpineStage();
+  try{
+    const base='../data/spine/'+model.directory.split('/').map(encodeURIComponent).join('/')+'/';
+    const skeletonURL=new URL(base+encodeURIComponent(model.stem+'.skel'),location.href);
+    const atlasURL=new URL(base+encodeURIComponent(model.stem+'.atlas'),location.href);
+    const skeletonResponse=await fetch(skeletonURL);
+    if(!skeletonResponse.ok) throw new Error('骨骼文件读取失败');
+    const bytes=await skeletonResponse.arrayBuffer();
+    if(token!==playerToken)return;
+    const signature=new TextDecoder().decode(new Uint8Array(bytes).slice(0,32));
+    if(!/4\.2\.\d+/.test(signature)) throw new Error(`样本版本不是 Spine 4.2：${signature.replace(/[^\x20-\x7e]/g,'').slice(0,20)}`);
+    const dataURI=await blobToDataURL(new Blob([bytes]));
+    if(token!==playerToken)return;
+    const key=`azur-promilia-${model.id}-${model.stem}`;
+    if(!window.spine?.SpinePlayer) throw new Error('Spine 4.2 Player 未加载');
+    activePlayer=new spine.SpinePlayer(spineStage.id,{
+      skelUrl:key, rawDataURIs:{[key]:dataURI}, atlasUrl:atlasURL.href,
+      premultipliedAlpha:true, alpha:true, backgroundColor:'#00000000',
+      mipmaps:true, showControls:false, preserveDrawingBuffer:true,
+      scale:Number(model.atlas_scale)||1,
+      success:player=>{
+        if(token!==playerToken)return;
+        const animations=player.animationState.data.skeletonData.animations.map(a=>a.name);
+        motionList.replaceChildren();
+        for(const name of animations){
+          const button=document.createElement('button');button.type='button';button.textContent=name;
+          button.addEventListener('click',()=>{player.setAnimation(name,document.querySelector('#motion-loop').checked);player.play();motionStatus.textContent=`正在播放：${name}`;});
+          motionList.append(button);
+        }
+        if(animations.length){const idle=animations.find(n=>/idle/i.test(n))||animations[0];player.setAnimation(idle,true);player.play();motionStatus.textContent=`已加载 ${animations.length} 个动作；当前：${idle}`;}
+        else motionStatus.textContent='模型已加载，但没有动画条目。';
+      },
+      error:(_player,message)=>{if(token===playerToken)motionStatus.textContent=`加载失败：${message||'未知错误'}`;}
+    });
+  }catch(error){if(token===playerToken)motionStatus.textContent=`加载失败：${error.message}`;}
+}
+spineDialog.addEventListener('close',disposeSpine);
 loadItems().catch(() => {
   status.textContent = '未找到本地资源清单。请先运行 azur_promilia/scripts/extract_assets.py，再刷新页面。';
 });
