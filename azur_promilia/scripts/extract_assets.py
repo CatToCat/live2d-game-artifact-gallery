@@ -15,6 +15,11 @@ import config as C
 KEY = b"z4l23bh5#35h&321"
 SIGNATURE = b"#$manjuuunity*!@"
 ID_RE = re.compile(r"(?<!\d)(\d{6})(?!\d)")
+# Soul-essence art carries its own index instead of a hero id (e.g. _0_198).
+SOUL_ART_RE = re.compile(
+    r"tex_(?:icon_soulessencel|icon_soulessence_face|"
+    r"pic_soulessences_(?:select|notselect|middle_size))_")
+SOUL_TAIL_RE = re.compile(r"_(\d{2,3})$")
 
 
 def configure():
@@ -28,16 +33,24 @@ def classify(path):
     p = path.lower().replace("\\", "/")
     name = p.rsplit("/", 1)[-1]
     match = ID_RE.search(name)
-    if not match or not p.endswith((".png", ".jpg", ".jpeg", ".tga")):
+    if not p.endswith((".png", ".jpg", ".jpeg", ".tga")):
         return None
-    if ("/ui/" in p and (
+    if match and "/ui/" in p and (
             "herohead" in p or
             "herograde" in p or "tex_hero_grade_" in name or
             re.match(r"tex_icon_hero_(?:[lms]|get|bgfull|gacha|face|clothing_get)_", name) or
-            re.match(r"tex_pic_soulessences_select_", name) or
+            re.match(r"tex_gacha_select_chara_", name) or
             re.match(r"tex_mall_shop_fashion_left_hero_", name) or
-            "portrait" in p)):
+            "portrait" in p):
         return match.group(1)
+    if "/ui/" in p and SOUL_ART_RE.match(name):
+        # Soul-essence illustrations without a hero id keep their own index,
+        # prefixed so the two id spaces never look alike in the gallery.
+        if match:
+            return match.group(1)
+        tail = SOUL_TAIL_RE.search(Path(name).stem)
+        if tail:
+            return f"soul-{tail.group(1)}"
     return None
 
 
@@ -56,10 +69,10 @@ def image_kind(path, fallback="portrait"):
     name = low.rsplit("/", 1)[-1]
     if "/live2d/" in low:
         return "live2d-texture"
+    if "soulessence" in low:
+        return "魂粹图"
     if "herohead" in low or re.match(r"tex_icon_hero_(?:[lms]|face|gacha|get)_", name):
         return "头像/角色图标"
-    if "soulessenceselect" in low:
-        return "魂粹角色图"
     if "shopfashionimage" in low:
         return "时装/商城图"
     if "herograde" in low:

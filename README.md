@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 碧蓝航线 | 按皮肤分组的立绘、可交互的 Live2D 模型与动作 | [资源说明](azur_lane/DATASOURCE.md) |
 | 胜利女神：NIKKE | Spine 全身、掩体、瞄准姿态，以及技能与剧情演出 | [资源说明](nikke/DATASOURCE.md) |
-| 蓝色星原：旅谣 | 角色界面图、图片、立绘候选、头像、时装、魂粹角色图、原始 Live2D 贴图与可播放的 Spine 4.2 动画 | [资源说明](azur_promilia/DATASOURCE.md) |
+| 蓝色星原：旅谣 | 角色界面图、图片、立绘候选、头像、时装、魂粹图、原始 Live2D 贴图与可播放的 Spine 4.2 动画 | [资源说明](azur_promilia/DATASOURCE.md) |
 
 ## 快速开始
 

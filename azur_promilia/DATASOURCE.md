@@ -6,12 +6,13 @@
 - 本机基座约 9258 个、更新包约 965 个 `.r` 文件。两处各抽样的 UnityFS 文件可用 UnityPy 1.25.2 解码，实际使用的 fallback 为 `2022.3.62f3`。文件头的版本字符串为空，不应据此推断所有客户端版本相同。
 - 已观察到 `Assets/Arts/Live2d/SoulEssence/` 的 Cubism 贴图、prefab 和 controller，不能将单张贴图视为完整模型；角色 3D 资源也存在。另确认了 Spine 4.2.20 动态角色资源，因此社区所称“Live2D”不一定就是 Cubism。
 - 对更新包 default_package（约 965 个包）和基座 default_package（约 9258 个包）做过一次只读类型/路径盘点：共见 38 条路径含 `Live2d`/`Cubism`（含通用 shader，不代表 38 个角色模型），3954 个包含 `AnimationClip` 类型，1540 个包含 `Mesh`。这些是包级候选数，不是角色资源数或完整覆盖率。`HeroHeadBig` 目录在两个版本里都发现 `112001` 图标路径。
-- 首轮筛选提取 6 张；扩充 HeroGrade、HeroGet、GachaHero 和魂粹选中图路径后，第二轮筛选提取 76 张图片、覆盖 26 个编号，0 个包读取失败。这些仍包括头像、UI 角色图与时装图，不等同于 28 张完整人物立绘。
+- 首轮筛选提取 6 张；扩充 HeroGrade、HeroGet、GachaHero 和魂粹路径后，再来一轮补充魂粹插画（SoulEssenceL / Face / M / Select / NotSelect）、抽卡自选角色图，当前共 98 张图片、覆盖 40 个编号（其中 14 个为 `soul-` 编号），0 个包读取失败。这些仍包括头像、界面裁切图与时装图，不等同于完整人物立绘。
 - 已确认的 Cubism 样例：角色 `104001` 的贴图在 `d4wskrr3jzu2fzanzafyg.r`，模型 prefab/asset/controller 在 `fmthhnnrepgdjzfkj9zfw.r`。模型有大量 MeshFilter/MeshRenderer/MonoBehaviour 组件；要还原 Web 模型还需解析依赖、Cubism 数据和动作格式。
 - 已扫描 default、raw_streaming、raw_nostreaming、raw_base、static 的基座和增量包：发现 **82 套完整 Spine 4.2.20 资源**，其中 75 套关联 55 个角色 ID，另 7 套为 `pre_gacha` / `spi_1` 命名的资源。UnityPy 解包失败为 0；早先 7 个“缺角色 ID”的诊断已改为可提取的通用 Spine 条目。此统计是本地包中完整配对的 Spine 集合，不包含未识别格式或跨包依赖项目。增量包优先于基座同 ID 同 stem。`python azur_promilia/scripts/extract_spine.py --bundle <文件名>` 可定向重建；结果在被 Git 忽略的 `data/spine/` 和 `data/spine_manifest.json`。
 - 当前页面用官方 `@esotericsoftware/spine-player@4.2.108` 将骨骼、atlas 和贴图页实时还原为角色动画；卡片不再把 atlas 碎片当作立绘。Player JS 来自 `https://unpkg.com/@esotericsoftware/spine-player@4.2.108/dist/iife/spine-player.js`，SHA-256 为 `87fc1000ba9f6584d178e3d2af7f98da699c041c33931310d9e9c1fe1e189408`。对应授权文本在 `shared/vendor/SPINE-RUNTIME-LICENSE.txt`；使用方需自行确认 Spine Runtimes License Agreement 的适用条件。
 - Spine 提取脚本默认扫描五类常见包（`default_package`、`raw_streaming_package`、`raw_nostreaming_package`、`raw_base_package`、`static_package`）的基座与更新目录；`raw_streaming_package` 中包含非 UnityFS 文件，脚本会跳过。仍未解析 YooAsset 清单中的完整依赖和更新覆盖关系，因此扫描结果不等于游戏全量资源完整性保证。
 - 当前脚本按容器路径筛选角色头像、部分立绘和时装图，并通过容器指针提取 Sprite 或 Texture2D；依赖位于其他包时可能无法渲染，会显示错误。基座先扫描、更新包后扫描，相同资源路径以后者为准，但不能保证排除旧版独有路径。
+- 已盘点但未收录的路径：`SoulessenceBg`（37 张 2048×1153 界面虚化背景）、`SoulEssenceS` / `SoulEssenceB`（魂粹小图标与相框缩略图）、`tex_icon_item_hero_grade_head_*`（道具图标），以及 `Assets/Arts/Character/Avatar/**` 下约 2400 条 3D 模型网格贴图。它们不是可独立展示的立绘，因此仍留在本地包中。魂粹脸图为魂粹界面裁切图，部分带明显景深虚化，画廊按原样展示，不做修饰。
 - 早期全量扫描曾把整个 bundle 的贴图误放入每条匹配路径下；当前实现改为解析容器指针并优先 Sprite，但仍需继续验证。
 
 ## 运行
@@ -40,4 +41,4 @@ python -m http.server 8000 --bind 127.0.0.1
 - [azurpromilia-downloader](https://github.com/mengdehong/azurpromilia-downloader) 关注客户端下载和官方索引，不提供角色级图鉴。
 - [UnityPy](https://github.com/K0lb3/UnityPy) 用于读取本地 UnityFS、Sprite 与纹理。蛮啾签名及密钥与标准 UnityCN 不同；本地样本已验证，但游戏更新后可能改变。
 
-当前 82 套完整 Spine 资源可在画廊中逐套播放；页面会按完整角色编号或资源名显示。76 张普通图片资源仍包含 UI 图标，不应误认为 76 张完整角色立绘。Cubism 模型与动作、以及 3D 模型各需独立恢复管线。
+当前 82 套完整 Spine 资源可在画廊中逐套播放；页面会按完整角色编号或资源名显示。98 张普通图片资源仍包含 UI 图标与界面裁切图，不应误认为 98 张完整角色立绘。Cubism 模型与动作、以及 3D 模型各需独立恢复管线。
