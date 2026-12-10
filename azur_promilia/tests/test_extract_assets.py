@@ -63,12 +63,22 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/HeroGet/tex_icon_hero_get_101003.png"), "101003")
         self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/GachaHero/GachaHeroSR/tex_icon_hero_bgfull_107002__z81.png"), "107002")
         self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/SoulEssenceSelect/tex_pic_soulessences_select_107002_146.png"), "107002")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/SoulEssenceM/tex_pic_soulessences_middle_size_101008_021.png"), "101008")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/SoulEssenceNotSelect/tex_pic_soulessences_notselect_108002_032.png"), "108002")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/SoulEssenceL/tex_icon_soulessencel_0_198.png"), "soul-198")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/SoulEssence/SoulEssenceGachaBg/tex_icon_soulessence_face_107001_084.png"), "107001")
+        self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/GachaHero/HeroSelfChoose/tex_gacha_select_chara_199003.png"), "199003")
         self.assertEqual(extract.classify("Assets/ResourcesAssets/UI/Texture/HeroGrade/tex_hero_grade_199008_bg_unlock.png"), "199008")
+        self.assertIsNone(extract.classify("Assets/ResourcesAssets/UI/Texture/SoulessenceBg/tex_icon_soulessence_bg_101007_011.png"))
+        self.assertIsNone(extract.classify("Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_1_218.png"))
+        self.assertIsNone(extract.classify("Assets/Arts/UI/Icon/Item/tex_icon_item_hero_grade_head_107003.png"))
         self.assertIsNone(extract.classify("Assets/ResourcesAssets/UI/Texture/ShopFashionImage/Illustration/tex_mall_shop_fashion_icon_vehicle_500927.png"))
         self.assertIsNone(extract.classify("Assets/Arts/Character/Avatar/2/Mesh/Body/101006/Texture/tex_body_101006_d.tga"))
 
     def test_asset_categories_are_not_called_portraits(self):
         self.assertEqual(extract.image_kind("Assets/Arts/Live2d/SoulEssence/tex_01.png"), "live2d-texture")
+        self.assertEqual(extract.image_kind("Assets/ResourcesAssets/UI/Texture/SoulEssenceL/tex_icon_soulessencel_0_198.png"), "魂粹图")
+        self.assertEqual(extract.image_kind("Assets/ResourcesAssets/UI/Texture/SoulEssenceSelect/tex_pic_soulessences_select_107002_146.png"), "魂粹图")
         self.assertEqual(extract.image_kind("Assets/Arts/UI/Icon/HeroHeadBig/tex_hero_head_big_112001.png"), "头像/角色图标")
         self.assertEqual(extract.image_kind("Assets/Arts/Character/Avatar/Body/tex_body_101006_d.tga"), "图片")
 
