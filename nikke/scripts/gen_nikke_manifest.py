@@ -241,7 +241,7 @@ def _sync_counts(n_total, n_chars):
     if os.path.exists(readme_path):
         try:
             src = open(readme_path, encoding="utf-8").read()
-            out = re.sub(r'(- \*\*立绘 / 模型\*\*：)\d+( 套 Spine 骨骼动画（其中角色 )\d+( 套）)',
+            out = re.sub(r'(首页记录为 )\d+( 套 Spine、)\d+( 套角色资源)',
                          rf'\g<1>{n_total}\g<2>{n_chars}\g<3>', src)
             if out != src:
                 open(readme_path, "w", encoding="utf-8", newline="").write(out)
