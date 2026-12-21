@@ -104,6 +104,7 @@ def main(argv=None):
                         help="要扫描的 YooAsset 包（默认扫描所有常见包）")
     parser.add_argument("--limit", type=int, default=0, help="每个资源目录最多扫描 N 个包")
     parser.add_argument("--bundle", action="append", default=[], help="只处理指定 bundle 文件名，可重复")
+    parser.add_argument("--reset", action="store_true", help="清空旧清单重新全量生成")
     args = parser.parse_args(argv)
     if args.game is None:
         parser.error("请使用 --game 或设置 AZUR_PROMILIA_GAME 指定游戏目录")
@@ -116,17 +117,23 @@ def main(argv=None):
     incomplete = []
     failures = 0
     scanned = 0
-    # A targeted --bundle re-run refreshes only those bundles and preserves
-    # all previously extracted sets from the broader inventory.
-    if args.bundle and manifest_path.exists():
+    # 保留既有清单中不在此次扫描范围内的条目（支持断点与增量更新）
+    if manifest_path.exists() and not args.reset:
         try:
             existing = json.loads(manifest_path.read_text(encoding="utf-8"))
-            refresh = set(args.bundle)
+            refresh_bundles = set(args.bundle) if args.bundle else None
+            refresh_scopes = set(scopes) if not args.bundle and not args.limit else None
             for record in existing.get("items", []):
-                if record.get("bundle") not in refresh:
-                    index[(record["id"], record["stem"])] = record
+                if refresh_bundles is not None:
+                    if record.get("bundle") in refresh_bundles:
+                        continue
+                elif refresh_scopes is not None:
+                    if record.get("scope") in refresh_scopes:
+                        continue
+                index[(record["id"], record["stem"])] = record
             incomplete.extend(item for item in existing.get("incomplete", [])
-                              if item.get("bundle") not in refresh)
+                              if (refresh_bundles and item.get("bundle") not in refresh_bundles)
+                              or (refresh_scopes and item.get("scope") not in refresh_scopes))
         except (ValueError, KeyError, TypeError) as exc:
             raise SystemExit(f"无法读取原清单，不会覆盖: {exc}")
     for scope in scopes:

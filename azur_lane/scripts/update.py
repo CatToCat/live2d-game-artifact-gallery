@@ -1,11 +1,14 @@
-"""一键自动更新：拉元数据 -> 拉最新清单 -> 增量下载 -> 还原变化的资源 -> 刷新 manifest。
+"""一键自动更新：拉元数据 -> 拉最新清单 -> 增量下载 -> 还原变化的资源 -> 刷新 manifest -> 角色图鉴。
 用法:
-  python update.py            # 完整增量更新(立绘+Live2D)
+  python update.py            # 完整增量更新(立绘+Live2D+图鉴语音)
   python update.py --full     # 忽略缓存，全量重下重建
   python update.py --skip-meta  # 跳过社区元数据更新
+  python update.py --skip-handbook  # 跳过角色图鉴（头像/语音/handbook.json）
+  python update.py --skip-voice     # 图鉴只更新头像与数据，不下载语音
 只处理相比上次有变化(新增/hash变更)的资源，已有的跳过。
 
 依赖: azlassets(拿版本/清单), UnityPy, Pillow, numpy, requests, PySocks(代理)
+      图鉴语音另需 ffmpeg(PATH)；vgmstream 自动下载到 azur_lane/tools/
 """
 import os, sys, shutil, glob, hashlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,13 +40,13 @@ def changed_files(label):
     return changed, new
 
 
-def main(full=False, skip_meta=False):
+def main(full=False, skip_meta=False, skip_handbook=False, skip_voice=False):
     print("=" * 50)
     print("碧蓝航线资源自动更新")
     print("=" * 50)
 
     # 0) 社区元数据(皮肤名/分组/发布次序)。失败不阻断，仅影响新皮肤的分组。
-    print("\n[1/5] 更新社区元数据...")
+    print("\n[1/6] 更新社区元数据...")
     if skip_meta:
         print("  已跳过 (--skip-meta)")
     else:
@@ -54,12 +57,12 @@ def main(full=False, skip_meta=False):
             print(f"  元数据更新异常({type(e).__name__}: {e})，继续后续步骤")
 
     # 1) 拉最新清单
-    print("\n[2/5] 获取最新版本清单...")
+    print("\n[2/6] 获取最新版本清单...")
     from fetch_manifests import fetch
     fetch()
 
     # 2) 计算增量
-    print("\n[3/5] 计算增量...")
+    print("\n[3/6] 计算增量...")
     to_download = {}     # label -> set(path)
     for label in C.WANT_TYPES.values():
         if full:
@@ -71,7 +74,7 @@ def main(full=False, skip_meta=False):
         print(f"  {label}: {len(to_download[label])} 个变化")
 
     # 3) 增量下载 + 还原
-    print("\n[4/5] 下载并还原...")
+    print("\n[4/6] 下载并还原...")
     from dl_from_csv import download
     import build
 
@@ -98,9 +101,28 @@ def main(full=False, skip_meta=False):
             build.build_live2d(only=None if full else l2d_changed)
 
     # 4) 刷新 manifest + 保存本次清单供下次对比
-    print("\n[5/5] 刷新 manifest...")
+    print("\n[5/6] 刷新 manifest...")
     import gen_manifest
     gen_manifest.generate()
+
+    # 5) 角色图鉴：CN 配置表 + 头像 + 语音（增量），再生成 handbook.json
+    print("\n[6/6] 更新角色图鉴...")
+    if skip_handbook:
+        print("  已跳过 (--skip-handbook)")
+    else:
+        try:
+            import fetch_handbook_meta, fetch_handbook_assets, gen_handbook
+            if not skip_meta:
+                fetch_handbook_meta.fetch()
+            fetch_handbook_assets.fetch(voice=not skip_voice)
+            gen_handbook.generate()
+            import gen_l2d_touch
+            gen_l2d_touch.generate()
+        except SystemExit as e:
+            print(f"  图鉴跳过: {e}")
+        except Exception as e:
+            print(f"  图鉴更新异常({type(e).__name__}: {e})，不影响其他资源")
+
     _save_prev_hashes()
     _sync_counts()
 
@@ -133,6 +155,20 @@ def _save_prev_hashes():
         src = os.path.join(C.HASHES_DIR, f"{label}.csv")
         if os.path.exists(src):
             shutil.copy(src, os.path.join(PREV_HASHES, f"{label}.csv"))
+    # AZL/CV 是按需取文件的清单：图鉴下载在新 md5 404 时回落到这里的旧 md5，
+    # 所以不能直接覆盖 —— 只追加新路径，已有路径保留其可下载的旧 md5。
+    for label in C.AUX_TYPES.values():
+        src = os.path.join(C.HASHES_DIR, f"{label}.csv")
+        dst = os.path.join(PREV_HASHES, f"{label}.csv")
+        if not os.path.exists(src):
+            continue
+        old = _rows(dst)
+        lines = [l for l in open(dst, encoding="utf-8")] if old else []
+        for line in open(src, encoding="utf-8"):
+            p = line.strip().split(",")
+            if len(p) >= 3 and p[0] not in old:
+                lines.append(line if line.endswith("\n") else line + "\n")
+        open(dst, "w", encoding="utf-8").writelines(lines)
 
 
 def _sync_counts():
@@ -147,16 +183,22 @@ def _sync_counts():
     chars = m.get("characters", [])
     n_paint = sum(len(c.get("items", [])) for c in chars)
     n_group = len(chars)
+    try:
+        n_hb = len(json.load(open(C.HANDBOOK_PATH, encoding="utf-8"))["chars"])
+    except Exception:
+        n_hb = 0
     repo = os.path.dirname(C.ROOT)   # 仓库根(azur_lane 的上级)
 
     edits = [
         (os.path.join(repo, "index.html"),
          [(r'(<span class="tag">Live2D · )\d+(</span>)', rf'\g<1>{n_model}\g<2>'),
-          (r'(<span class="tag">立绘 · )\d+(</span>)', rf'\g<1>{n_paint}\g<2>')]),
+          (r'(<span class="tag">立绘 · )\d+(</span>)', rf'\g<1>{n_paint}\g<2>')]
+         + ([(r'(<span class="tag">图鉴 · )\d+(</span>)', rf'\g<1>{n_hb}\g<2>')] if n_hb else [])),
         (os.path.join(repo, "README.md"),
          [(r'(- \*\*立绘\*\*：)\d+( 张（按皮肤分组，)\d+( 个皮肤组）)',
            rf'\g<1>{n_paint}\g<2>{n_group}\g<3>'),
-          (r'(- \*\*Live2D\*\*：)\d+( 个模型)', rf'\g<1>{n_model}\g<2>')]),
+          (r'(- \*\*Live2D\*\*：)\d+( 个模型)', rf'\g<1>{n_model}\g<2>')]
+         + ([(r'(- \*\*角色图鉴\*\*：)\d+( 名角色)', rf'\g<1>{n_hb}\g<2>')] if n_hb else [])),
     ]
     for path, subs in edits:
         if not os.path.exists(path):
@@ -174,4 +216,5 @@ def _sync_counts():
 
 
 if __name__ == "__main__":
-    main(full="--full" in sys.argv, skip_meta="--skip-meta" in sys.argv)
+    main(full="--full" in sys.argv, skip_meta="--skip-meta" in sys.argv,
+         skip_handbook="--skip-handbook" in sys.argv, skip_voice="--skip-voice" in sys.argv)

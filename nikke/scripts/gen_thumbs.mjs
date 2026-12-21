@@ -3,7 +3,7 @@
 // 依赖：本地已启动 http server（在仓库根目录），viewer 可访问；playwright + chromium。
 // 用法：
 //   node gen_thumbs.mjs <baseUrl> <dataDir> <id1> <id2> ...
-//   例：node gen_thumbs.mjs http://127.0.0.1:8899 ../data azxservicetime_1 ...
+//   例：node gen_thumbs.mjs http://127.0.0.1:8000 ../data azxservicetime_1 ...
 //
 // 若不带 id，则读取 manifest，自动为所有缺 _icon.png 的角色生成。
 import { chromium } from 'playwright';
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const baseUrl = process.argv[2] || 'http://127.0.0.1:8899';
+const baseUrl = process.argv[2] || 'http://127.0.0.1:8000';
 const dataDir = path.resolve(process.argv[3] || path.join(__dirname, '..', 'data'));
 let ids = process.argv.slice(4);
 

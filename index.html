@@ -3,62 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>游戏解包资源查看器</title>
+<title>Live2D Game Artifact Gallery</title>
 <style>
   :root{
-    --bg:#0a0f16; --ivory:#eef3f2; --dim:#7f95a6;
+    --bg:#13284a; --ivory:#eef3f2; --dim:#93a9c9;
     --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
     --sans:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
     --ease:cubic-bezier(.4,.14,.3,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
+    background:var(--bg); color:var(--ivory); font-family:var(--sans); min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 全屏背景图 + 遮罩：左侧压暗承托卡片列，右上角轻压暗保证标题可读 */
+  body::before, body::after{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none}
+  body::before{
+    z-index:-2; background:url("shared/covers/home_bg.webp?v=2") 65% center / cover no-repeat #e9e4df;
+    animation:bg-in 1.2s var(--ease) both;
+  }
+  body::after{
     background:
-      radial-gradient(1200px 700px at 20% -10%, rgba(29,77,99,.28), transparent 60%),
-      radial-gradient(1200px 700px at 80% 110%, rgba(224,69,95,.16), transparent 60%),
-      var(--bg);
-    color:var(--ivory); font-family:var(--sans); min-height:100vh;
-    display:flex; flex-direction:column; -webkit-font-smoothing:antialiased;
+      linear-gradient(90deg, rgba(10,22,44,.82) 0%, rgba(10,22,44,.5) 22%, rgba(10,22,44,0) 42%),
+      radial-gradient(42% 32% at 100% 0%, rgba(10,22,44,.55), rgba(10,22,44,0) 100%);
   }
-  header{padding:2.8rem clamp(1.5rem,5vw,4rem) 0}
-  .mark{
-    font-family:var(--mono); font-size:.72rem; letter-spacing:.32em; color:var(--dim);
-    border:1px solid rgba(143,185,199,.3); padding:.3rem .6rem; border-radius:2px;
-    text-transform:uppercase; display:inline-block;
-  }
-  h1{font-size:1.9rem; font-weight:600; margin-top:1.2rem; letter-spacing:.01em}
-  h1 small{display:block; font-family:var(--mono); font-size:.76rem; color:var(--dim);
-    letter-spacing:.14em; margin-top:.5rem; font-weight:400}
+  @keyframes bg-in{from{opacity:0; transform:scale(1.04)} to{opacity:1; transform:none}}
 
-  main{flex:1; display:flex; align-items:center; justify-content:center; padding:3rem clamp(1.5rem,5vw,4rem)}
-  .games{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
-    gap:2rem; width:100%; max-width:940px;
+  header{
+    position:fixed; top:clamp(1.5rem,4vh,2.6rem); right:clamp(1.5rem,4vw,3.5rem); z-index:5;
+    text-align:right; text-shadow:0 2px 18px rgba(8,20,44,.75);
   }
+  h1{font-family:var(--mono); font-size:clamp(.9rem,1.6vw,1.25rem); font-weight:600;
+    letter-spacing:.32em; margin-right:-.32em; text-transform:uppercase}
+
+  /* 卡片纵向排在左侧，高度随视口收缩，三张始终在一屏内 */
+  main{min-height:100vh; display:flex; align-items:center;
+    padding:2rem clamp(1.5rem,4vw,3.5rem)}
+  .games{
+    display:flex; flex-direction:column; gap:1.1rem;
+    width:min(400px, 36vw, calc((100vh - 4rem - 2.2rem) / 3 * 1.6));
+  }
+  .games > *{animation:card-in .7s var(--ease) backwards}
+  .games > :nth-child(2){animation-delay:.08s}
+  .games > :nth-child(3){animation-delay:.16s}
+  @keyframes card-in{from{opacity:0; transform:translateX(-24px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){body::before,.games > *{animation:none}}
   .game-card{
     position:relative; display:block; text-decoration:none; color:inherit;
-    border:1px solid rgba(143,185,199,.18); border-radius:16px; overflow:hidden;
+    border:1px solid rgba(220,232,246,.28); border-radius:14px; overflow:hidden;
     aspect-ratio:16/10; transition:.3s var(--ease);
-    background:#0d1622; box-shadow:0 10px 30px rgba(0,0,0,.35);
+    background:#1a3358; box-shadow:0 14px 40px rgba(8,20,44,.55);
   }
-  .game-card:hover{transform:translateY(-8px); border-color:var(--card-accent);
-    box-shadow:0 22px 50px rgba(0,0,0,.5), 0 0 0 1px var(--card-accent)}
+  .game-card:hover{transform:translateX(8px); border-color:var(--card-accent);
+    box-shadow:0 22px 50px rgba(8,20,44,.5), 0 0 0 1px var(--card-accent)}
   /* 顶部渐隐遮罩，保证文字可读 */
   .game-card::after{
     content:""; position:absolute; inset:0; z-index:2;
-    background:linear-gradient(180deg, transparent 28%, rgba(8,12,18,.5) 62%, rgba(8,12,18,.94) 100%);
+    background:linear-gradient(180deg, transparent 30%, rgba(14,30,58,.62) 58%, rgba(12,26,52,.97) 100%);
   }
   /* 图案化封面：基础斜向渐变 + 叠加纹样 */
-  .game-card .bg{position:absolute; inset:0; z-index:0; transition:.5s var(--ease)}
+  .game-card .bg{position:absolute; inset:0; z-index:0; transition:.5s var(--ease);
+    background-size:cover !important; background-position:var(--cover-pos, center) !important}
   .game-card:hover .bg{transform:scale(1.06)}
   /* 纹样层（网格/光束/圆环），随主题着色 */
-  .game-card .art{position:absolute; inset:0; z-index:1; opacity:.9; transition:.5s var(--ease); mix-blend-mode:screen}
-  .game-card:hover .art{transform:scale(1.04) rotate(1deg); opacity:1}
+  .game-card .art{position:absolute; inset:0; z-index:1; opacity:.35; transition:.5s var(--ease); mix-blend-mode:screen}
+  .game-card:hover .art{transform:scale(1.04) rotate(1deg); opacity:.5}
 
-  .game-card .info{position:absolute; left:0; right:0; bottom:0; z-index:3; padding:1.6rem 1.8rem}
-  .game-card .title{font-size:1.4rem; font-weight:600; letter-spacing:.01em}
-  .game-card .sub{font-family:var(--mono); font-size:.72rem; color:var(--dim); letter-spacing:.1em; margin-top:.4rem}
-  .game-card .tags{margin-top:.85rem; display:flex; gap:.5rem; flex-wrap:wrap}
+  .game-card .info{position:absolute; left:0; right:0; bottom:0; z-index:3; padding:1.1rem 1.3rem; text-shadow:0 2px 12px rgba(8,20,44,.85)}
+  .game-card .title{font-size:1.2rem; font-weight:600; letter-spacing:.01em}
+  .game-card .sub{font-family:var(--mono); font-size:.68rem; color:var(--dim); letter-spacing:.1em; margin-top:.3rem}
+  .game-card .tags{margin-top:.6rem; display:flex; gap:.4rem; flex-wrap:wrap}
   .game-card .tag{
     font-family:var(--mono); font-size:.66rem; letter-spacing:.08em;
     padding:.24rem .6rem; border-radius:4px; border:1px solid; backdrop-filter:blur(3px);
@@ -71,45 +85,50 @@
 
   /* ===== 碧蓝航线：深海钢青 + 黄铜，波纹光束纹样 ===== */
   .azur{--card-accent:#d8a24a}
-  .azur .bg{background:
-    radial-gradient(120% 90% at 15% 0%, #1d4d63 0%, #16344a 45%, #0d1f30 100%)}
+  .azur .bg{background:url("shared/covers/azur_lane.webp?v=2"),
+    radial-gradient(120% 90% at 15% 0%, #2f5a8c 0%, #274873 45%, #1a3358 100%)}
   .azur .art{
     background:
       repeating-linear-gradient(115deg, rgba(216,162,74,.08) 0 2px, transparent 2px 46px),
       radial-gradient(60% 80% at 78% 18%, rgba(240,192,99,.22), transparent 60%),
-      repeating-linear-gradient(0deg, rgba(143,185,199,.05) 0 1px, transparent 1px 32px);
+      repeating-linear-gradient(0deg, rgba(169,195,228,.05) 0 1px, transparent 1px 32px);
   }
   .azur .tag{color:#f0c063; border-color:rgba(216,162,74,.45); background:rgba(216,162,74,.08)}
   .azur .arrow{color:#f0c063}
 
   /* ===== NIKKE：暗红夜幕 + 光斑，斜切光束纹样 ===== */
   .nikke{--card-accent:#e0455f}
-  .nikke .bg{background:
-    radial-gradient(120% 90% at 85% 0%, #3a1826 0%, #2a1620 45%, #160a10 100%)}
+  .nikke{--cover-pos:center 20%}
+  .nikke .bg{background:url("shared/covers/nikke.webp?v=2"),
+    radial-gradient(120% 90% at 85% 0%, #3a1826 0%, #1f3c66 45%, #160a10 100%)}
   .nikke .art{
     background:
       repeating-linear-gradient(-115deg, rgba(224,69,95,.1) 0 2px, transparent 2px 48px),
       radial-gradient(55% 75% at 22% 20%, rgba(255,107,130,.24), transparent 60%),
-      repeating-linear-gradient(0deg, rgba(199,155,176,.05) 0 1px, transparent 1px 32px);
+      repeating-linear-gradient(0deg, rgba(180,198,230,.05) 0 1px, transparent 1px 32px);
   }
   .nikke .tag{color:#ff6b82; border-color:rgba(224,69,95,.45); background:rgba(224,69,95,.08)}
   .nikke .arrow{color:#ff6b82}
 
   .promilia{--card-accent:#7dd8ec}
-  .promilia .bg{background:radial-gradient(110% 100% at 75% 5%,#315f82,#172c53 60%,#0d182e)}
+  .promilia{--cover-pos:center 30%}
+  .promilia .bg{background:url("shared/covers/azur_promilia.webp?v=2"),radial-gradient(110% 100% at 75% 5%,#315f82,#172c53 60%,#0d182e)}
   .promilia .art{background:repeating-linear-gradient(120deg,rgba(170,231,247,.08) 0 1px,transparent 1px 42px),radial-gradient(circle at 70% 22%,rgba(182,238,255,.3),transparent 40%)}
   .promilia .tag{color:#b6edfa;border-color:rgba(125,216,236,.45);background:rgba(125,216,236,.08)}
   .promilia .arrow{color:#b6edfa}
 
-  footer{padding:1.5rem clamp(1.5rem,5vw,4rem); font-family:var(--mono);
-    font-size:.66rem; color:var(--dim); letter-spacing:.1em; text-align:center;
-    border-top:1px solid rgba(143,185,199,.1)}
+  @media (max-width:720px){
+    body::before{background-position:70% center}
+    body::after{background:linear-gradient(180deg, rgba(10,22,44,.5) 0%, rgba(10,22,44,.15) 30%, rgba(10,22,44,.75) 100%)}
+    header{position:static; padding:1.5rem 1.5rem 0}
+    main{min-height:0; padding:1.5rem}
+    .games{width:100%}
+  }
 </style>
 </head>
 <body>
 <header>
-  <span class="mark">UNPACK</span>
-  <h1>游戏解包资源查看器<small>GAME ARTIFACT GALLERY · 选择游戏</small></h1>
+  <h1>Live2D Game Artifact Gallery</h1>
 </header>
 
 <main>
@@ -122,8 +141,9 @@
         <div class="title">碧蓝航线</div>
         <div class="sub">AZUR LANE</div>
         <div class="tags">
-          <span class="tag">Live2D · 273</span>
-          <span class="tag">立绘 · 6195</span>
+          <span class="tag">图鉴 · 915</span>
+          <span class="tag">Live2D · 276</span>
+          <span class="tag">立绘 · 6301</span>
         </div>
       </div>
     </a>
@@ -135,8 +155,8 @@
         <div class="title">胜利女神：NIKKE</div>
         <div class="sub">GODDESS OF VICTORY: NIKKE</div>
         <div class="tags">
-          <span class="tag">Spine · 887</span>
-          <span class="tag">角色 · 520</span>
+          <span class="tag">Spine · 903</span>
+          <span class="tag">角色 · 527</span>
         </div>
       </div>
     </a>
@@ -156,7 +176,6 @@
   </div>
 </main>
 
-<footer>仅供个人学习研究 · 资源版权归各游戏方所有</footer>
 <script>
   async function setPromiliaCount(id, file, label, include) {
     try {

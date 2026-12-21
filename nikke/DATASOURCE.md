@@ -8,26 +8,24 @@
 
 ---
 
-## 一、数据源（两条路，可二选一或互补）
+## 一、数据源（两条路，互补）
 
-### 路线 A：社区 Nikke-db（快速，无需游戏本体）
+### 路线 A：社区 Nikke-db（常规立绘，主路线）
 
 社区项目 [`Nikke-db`](https://github.com/Nikke-db/Nikke-db.github.io) 已把 Spine 资源
 解包并托管在 CDN 上，直接按角色 id 下载即可。
 
 | 用途 | 地址 |
 |------|------|
-| 角色索引 `l2d.json`（name/id/version） | `https://nikke-db-legacy.pages.dev/js/json/l2d.json` |
-| 索引镜像 | `https://raw.githubusercontent.com/Nikke-db/Nikke-db.github.io/main/js/json/l2d.json` |
+| 角色索引 `l2d.json`（name/id/f，按顺序尝试） | `https://raw.githubusercontent.com/Nikke-db/nikke-db-vue/main/src/utils/json/l2d.json`<br>`https://cdn.jsdelivr.net/gh/Nikke-db/nikke-db-vue@main/src/utils/json/l2d.json`<br>`https://nikke-db-legacy.pages.dev/js/json/l2d.json` |
 | Spine 资源根 | `https://nikke-db-legacy.pages.dev/l2d` |
 | 渲染好的头像图标（列表封面用） | `https://nikke-db-legacy.pages.dev/images/sprite` |
-| 资源镜像 | `https://raw.githubusercontent.com/Nikke-db/Nikke-db.github.io/main/l2d` |
 
-配置位置：`nikke/scripts/config.py`
+配置位置：`nikke/scripts/config.py`（代理用环境变量 `NIKKE_PROXY`，设为空即直连）
 
 **资源 URL 规律**（三种姿态）：
 ```
-fb   (立绘全身): {CDN}/l2d/{id}/{id}_00.skel | .atlas | .png
+fb   (立绘全身): {CDN}/l2d/{id}/{stem}.skel | .atlas | .png     stem = 索引的 f 字段，默认 {id}_00
 cover(半身):     {CDN}/l2d/{id}/cover/{id}_cover_00.skel | .atlas | .png
 aim  (瞄准):     {CDN}/l2d/{id}/aim/{id}_aim_00.skel | .atlas | .png
 头像图标:        {CDN}/images/sprite/si_{id}_00_s.png
@@ -35,17 +33,20 @@ aim  (瞄准):     {CDN}/l2d/{id}/aim/{id}_aim_00.skel | .atlas | .png
 - `.atlas` 是文本文件，里面列出引用的所有 `.png` 页，脚本据此逐个下载贴图。
 - Cloudflare Pages（`pages.dev`）会对**缺少 UA / Referer 的请求返回 403**，
   抓取时必须伪装浏览器 UA + 带 `Referer: https://nikke-db-legacy.pages.dev/`。
+- 对不存在的文件返回 **200 + HTML**，需按 `content-type` 甄别。
+- 索引 `l2d.json` 收录不全（如 c515 未收录，但 CDN 上资源实际存在）。拉取时会把
+  `data/` 下已有、索引里没有的 `cNNN[_NN]` 目录一并探测补抓。
 
-### 路线 B：本地游戏客户端缓存（数据最全最新）
+### 路线 B：本地游戏客户端缓存（技能演出 / 活动 / 剧情）
 
 游戏客户端把资源以 **content-addressed** 方式缓存在本地，可直接解包，
-覆盖 Nikke-db 未收录的角色/皮肤/剧情演出。
+补充 Nikke-db 没有的技能演出（skillcut）和部分活动、剧情场景。
 
-**本地文件位置**（默认，可用环境变量 `NIKKE_LOCAL_ASSETS` 覆盖）：
+**旧版缓存格式**（`extract_local.py` 支持的格式）：
 ```
-<客户端资源目录>/naps/<hash前2位>/<md5>     # 无扩展名，共 256 个桶(00~ff)
+<NIKKE_LOCAL_ASSETS>/naps/<hash前2位>/<md5>     # 无扩展名，共 256 个桶(00~ff)
 ```
-默认路径：`Q:/NIKKE_Assets`（Windows PC 客户端资源目录）。
+默认路径 `nikke/raw/`（可用环境变量 `NIKKE_LOCAL_ASSETS` 覆盖），已在 `.gitignore` 里排除。
 
 每个缓存文件头分两种：
 
@@ -62,6 +63,12 @@ aim  (瞄准):     {CDN}/l2d/{id}/aim/{id}_aim_00.skel | .atlas | .png
 > 实测一次全盘扫描：25266 个明文包 → `.skel` 共 588 套（skillcut 434 / eventscene 82 /
 > 剧情 70 / fb 仅 2），基本不含 fb/cover/aim。
 
+> **新版客户端格式不同**：现在的客户端把资源放在
+> `%USERPROFILE%\AppData\LocalLow\com_gamamobi\<游戏名>\com.shiftup.patch\`
+> （PC 版也可能在安装目录 `Unity\com_gamamobi_<游戏名>\` 下），按分类分成
+> `core / dp / fd / ja / saus` 等子目录，每个子目录是 `chunk\store.cdb`（几 GB 的大文件）
+> + `store.cdb.idx` 索引 + `catalog.ndb` 清单，不再是 `naps/`。`extract_local.py` 目前**不支持**这种格式。
+
 ---
 
 ## 二、本地文件位置（本项目内）
@@ -69,7 +76,7 @@ aim  (瞄准):     {CDN}/l2d/{id}/aim/{id}_aim_00.skel | .atlas | .png
 ```
 nikke/
 ├── raw/
-│   └── naps/                   # (可选) 本地客户端资源缓存的软链/拷贝
+│   └── naps/                   # (可选) 旧版客户端缓存的拷贝
 ├── data/                       # 还原产物（查看器直接读）
 │   └── <id>/                   #   角色 id，如 c010 / c101_01(皮肤) / eventscene_*
 │       ├── <stem>.skel         #     骨骼数据（fb 姿态直接放根目录）
@@ -77,11 +84,17 @@ nikke/
 │       ├── <page>.png          #     贴图页
 │       ├── _icon.png           #     列表封面头像（Nikke-db 下载或本地渲染）
 │       ├── cover/              #     半身姿态
-│       └── aim/                #     瞄准姿态
-│   ├── _fetched.json           #   本次抓取的角色元数据（供 manifest）
-│   └── _l2d_index.json         #   (可选) 缓存的 l2d.json 索引
+│       ├── aim/                #     瞄准姿态
+│       └── skillcut/           #     技能演出（本地解包才有）
+│   ├── _burst/<skillcut id>/   #   图鉴补下载的爆裂演出（gen_nikke_handbook.py）
+│   ├── _api/<cXXX>.json        #   社区 API 角色详情缓存（gen_nikke_voices.py）
+│   └── _l2d_index.json         #   缓存的 l2d.json 索引（角色名来源，索引拉取失败时兜底）
+├── MISSING_BURST.md            # 缺少爆裂演出的皮肤清单（自动生成）
 └── viewer/
-    └── nikke_manifest.json     # 查看器清单（姿态/Spine版本/分类/封面）
+    ├── nikke_manifest.json     # 查看器清单（姿态/Spine版本/分类/封面）
+    ├── handbook.html      # 角色图鉴
+    ├── nikke_handbook.json     # 图鉴数据（属性/时装/爆裂图层）
+    └── voices/<cXXX>.json      # 图鉴语音（按角色拆分，按需加载）
 ```
 
 **姿态 / 分类命名规律**：
@@ -109,16 +122,12 @@ manifest 分类（`categorize`）：`character` / `event` / `story` / `misc`。
 ```bash
 cd nikke/scripts
 
-# 1. 拉资源（读 l2d.json 索引，按角色下 fb/cover/aim + 头像图标）
+# 1. 增量拉取：索引里的角色 + data/ 下索引外的已有角色，本地已完整的姿态跳过
 python fetch_nikke.py                 # 全部角色
 python fetch_nikke.py c010 c470       # 指定角色
 python fetch_nikke.py --limit 60      # 前 60 个（快速验证）
 
-# 补漏：l2d.json 索引不全（如 c515 等未收录），但 CDN 上实际存在。
-# 扫描本地已有目录，逐个探测 CDN 补抓姿态：
-python fetch_nikke.py --scan-existing --only-missing
-
-# 2. 生成查看器 manifest
+# 2. 生成查看器 manifest，并同步数量到 index.html / README.md
 python gen_nikke_manifest.py
 
 # 3.（可选）为缺头像的角色，用无头浏览器渲染 Spine 生成缩略图
@@ -126,11 +135,37 @@ python gen_nikke_manifest.py
 CHROMIUM_PATH=<chrome路径> node gen_thumbs.mjs http://127.0.0.1:8000 ../data
 ```
 
-### 路线 B：从本地客户端缓存解包
+`update.py` = 第 1、2 步 + 图鉴数据（`gen_nikke_handbook.py`、`gen_nikke_voices.py`）。
+
+### 角色图鉴（`viewer/handbook.html`）
+
+图鉴的角色属性、时装、语音来自社区 API [`nikke-api.pages.dev`](https://nikke-api-docs.pages.dev)：
+
+| 用途 | 地址 |
+|------|------|
+| 角色列表（职业 / 代码 / 武器 / 企业 / 爆裂阶段 / 时装 / 爆裂演出图层） | `https://nikke-api.pages.dev/api/nikkes` |
+| 单个角色详情（台词 / 字幕 / 语音 / 声优） | `https://nikke-api.pages.dev/api/nikkes/<resourceId>` |
+| 卡面图、语音音频（页面直接外链） | `https://sg-tools-cdn.blablalink.com/...` |
+| 缺失的爆裂演出 Spine 文件 | `https://pub-bdd986c6ec274f53b01df62ac49e02e2.r2.dev/nikki/spine_carved/<id>/` |
 
 ```bash
 cd nikke/scripts
-export NIKKE_LOCAL_ASSETS=Q:/NIKKE_Assets   # 指定客户端资源目录
+python gen_nikke_handbook.py   # 在 gen_nikke_manifest.py 之后运行
+python gen_nikke_voices.py     # 依赖 nikke_handbook.json；已缓存的角色不会重复请求，--refresh 强制刷新
+```
+
+- 角色 `resourceId` → `data/c%03d`，时装 `skinIndex` → `data/c%03d_%02d`。
+- 爆裂演出在游戏里是**多层合成**的（背景 / 人物 / 前景特效三段动画同一时间轴叠加），
+  API 的 `playback.layers` 给出了每层的动画名和背景层位移缩放，图鉴按此合成播放。
+- 爆裂文件按 skillcut id 精确匹配本地：皮肤 / 本体的 `skillcut/` → 同名独立目录
+  （如官方拼错的 `c017_00_slillcut`）→ 从 R2 下载到 `data/_burst/<id>/`。
+- 仍然缺爆裂资源的皮肤见 [`MISSING_BURST.md`](./MISSING_BURST.md)，图鉴里「爆裂」按钮显示为禁用。
+
+### 路线 B：从本地客户端缓存解包（旧版 naps 格式）
+
+```bash
+cd nikke/scripts
+export NIKKE_LOCAL_ASSETS=<包含 naps/ 的目录>   # 默认 nikke/raw
 
 python extract_local.py               # 扫全部 256 个桶
 python extract_local.py --buckets 00 01   # 只扫指定桶
@@ -141,16 +176,20 @@ python gen_nikke_manifest.py          # 再生成 manifest
 
 `extract_local.py` 流程：遍历 `naps/` 下所有桶 → 检测文件头 → 对 `UnityFS` 明文包，
 若含 `TextAsset(*.skel)` 则视为 Spine 包 → 提取 `.skel`/`.atlas` + atlas 引用的
-`Texture2D` 贴图 → 按 skel 名解析 id/姿态归类。支持断点续跑（skel 已存在则跳过）。
+`Texture2D` 贴图 → 按 skel 名解析 id/姿态归类。支持断点续跑（skel 已存在则跳过，skel 最后写入）。
 
 ### 脚本一览
 
 | 脚本 | 作用 |
 |------|------|
-| `fetch_nikke.py` | 路线 A：从 Nikke-db CDN 拉 Spine 资源（多线程，断点续传，补漏扫描） |
-| `extract_local.py` | 路线 B：从本地客户端 content-addressed 缓存解包明文 Unity 包 |
-| `gen_nikke_manifest.py` | 扫 `data/` → 识别姿态 + Spine 版本 + 分类 + 封面 → 生成 manifest |
+| `update.py` | 一键更新：`fetch_nikke.py` + `gen_nikke_manifest.py` + 图鉴数据 |
+| `fetch_nikke.py` | 路线 A：从 Nikke-db CDN 增量拉 Spine 资源（多线程，跳过本地已完整的姿态，自动补漏索引外角色） |
+| `extract_local.py` | 路线 B：从旧版客户端 naps 缓存解包明文 Unity 包 |
+| `gen_nikke_manifest.py` | 扫 `data/` → 识别姿态 + Spine 版本 + 分类 + 封面 → 生成 manifest，同步计数 |
 | `gen_thumbs.mjs` | 无头浏览器渲染 Spine → 自动裁剪透明边 → 生成头像缩略图 |
+| `gen_nikke_handbook.py` | 角色图鉴数据：社区 API 属性 / 时装 / 卡面 / 爆裂合成图层 → `viewer/nikke_handbook.json`；缺失的爆裂演出下载到 `data/_burst/`，仍缺的写入 `MISSING_BURST.md` |
+| `gen_nikke_voices.py` | 角色语音：社区 API 台词 / 字幕 / ja·ko·en 音频地址 / 声优 → `viewer/voices/<cXXX>.json`（原始响应缓存在 `data/_api/`） |
+| `common.py` | 共用小工具（atlas 贴图页解析等） |
 | `config.py` | 数据源 URL / 姿态 / 代理 / 本地资源目录配置 |
 
 ---
@@ -173,7 +212,10 @@ python gen_nikke_manifest.py          # 再生成 manifest
 **4. 封面缩略图**
 优先用 Nikke-db 渲染好的头像图标 `si_{id}_00_s.png`（存为 `_icon.png`）；
 缺失时用无头浏览器渲染 Spine、自动裁剪透明边生成缩略图，避免直接显示打乱的 atlas 碎片。
-（Cloudflare Pages 对缺失文件返回 200 + HTML，需按 `content-type` 甄别是否真为图片。）
+
+**5. 角色名**
+manifest 的显示名来自现有 manifest（保留历史名字）和缓存的 `l2d.json` 索引；
+索引里带 `f` 字段的活动条目，`data/{f 小写}/` 目录也会用同一个名字。
 
 ---
 
