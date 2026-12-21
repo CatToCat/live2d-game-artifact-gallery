@@ -44,8 +44,11 @@ for (const id of ids) {
     await page.fill('#search', id);
     await page.waitForTimeout(400);
     const clicked = await page.evaluate((cid) => {
-      const cards = [...document.querySelectorAll('.card')];
-      const c = cards.find((x) => x.querySelector('.name')?.textContent.includes(cid)) || cards[0];
+      // 卡片名是 "<名字> · <id>" 或 "<id>"：按 id 精确匹配，避免 mvg_cinderella 点到 chapter4_mvg_cinderella
+      const c = [...document.querySelectorAll('.card')].find((x) => {
+        const t = x.querySelector('.name')?.textContent.trim() || '';
+        return t === cid || t.endsWith(` · ${cid}`);
+      });
       if (c) { c.click(); return true; }
       return false;
     }, id);

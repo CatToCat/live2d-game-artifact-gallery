@@ -17,6 +17,9 @@ __pycache__/
 .idea/
 .vscode/
 
+# 本地安装的 Node 依赖（如 nikke/scripts/gen_thumbs.mjs 用的 playwright）
+node_modules/
+
 # 运行中间产物
 **/.paint_done.txt
 **/.paint_chunk_*.txt

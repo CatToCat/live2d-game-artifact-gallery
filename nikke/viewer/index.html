@@ -388,10 +388,12 @@ function buildGrid(){
       card.innerHTML =
         `<div class="thumb">`+
           `<span class="badge">${esc(c.version)}</span>`+
-          `<img loading="lazy" decoding="async" src="${esc(c.cover)}" alt="${esc(c.name)}">`+
+          `<img loading="lazy" decoding="async" src="${esc(c.thumb || c.cover)}" alt="${esc(c.name)}">`+
           `<div class="poses">${poseKeys.map(p=>`<i${p===ui.pose?' class="hl"':''}>${esc(POSE_LABEL[p]||p)}</i>`).join('')}</div>`+
         `</div>`+
         `<div class="name">${esc(c.name)}${c.name!==c.id?` · ${esc(c.id)}`:''}</div>`;
+      // 卡片读 WebP 缩略图（gen_nikke_manifest.py 生成），读不到时回落原图
+      if(c.thumb) card.querySelector('img').addEventListener('error', e => { e.target.src = c.cover; }, {once:true});
       card.onclick = () => enterStage(c, ui.pose || null);
       grid.appendChild(card);
     });

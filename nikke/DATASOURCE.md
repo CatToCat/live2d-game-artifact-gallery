@@ -86,6 +86,7 @@ nikke/
 │       ├── cover/              #     半身姿态
 │       ├── aim/                #     瞄准姿态
 │       └── skillcut/           #     技能演出（本地解包才有）
+│   ├── _thumbs/<id>/…webp      #   列表卡片用的封面 WebP 缩略图（gen_nikke_manifest.py 生成）
 │   ├── _burst/<skillcut id>/   #   图鉴补下载的爆裂演出（gen_nikke_handbook.py）
 │   ├── _api/<cXXX>.json        #   社区 API 角色详情缓存（gen_nikke_voices.py）
 │   └── _l2d_index.json         #   缓存的 l2d.json 索引（角色名来源，索引拉取失败时兜底）
@@ -116,7 +117,7 @@ manifest 分类（`categorize`）：`character` / `event` / `story` / `misc`。
 
 ## 三、拆解 → 重组工具链
 
-依赖：`requests`（下载）、`UnityPy`（解本地 Unity 包）、`playwright` + Node（可选，渲染缩略图）。
+依赖：`requests`（下载）、`UnityPy`（解本地 Unity 包）、`Pillow`（封面缩略图；没装时跳过）、`playwright` + Node（可选，渲染缺失的头像）。
 
 ### 路线 A：从 Nikke-db 拉取
 
@@ -131,9 +132,11 @@ python fetch_nikke.py --limit 60      # 前 60 个（快速验证）
 # 2. 生成查看器 manifest，并同步数量到 index.html / README.md
 python gen_nikke_manifest.py
 
-# 3.（可选）为缺头像的角色，用无头浏览器渲染 Spine 生成缩略图
-#    需先在仓库根启动 http server，并安装 playwright
+# 3.（可选）为缺头像的条目，用无头浏览器渲染 Spine 生成 _icon.png，再重跑第 2 步让封面生效
+#    需先在仓库根启动 http server，并在本目录 npm install --no-save playwright
+#    （脚本是 ES 模块，不解析全局安装的包）；CHROMIUM_PATH 只在 playwright 和已装浏览器版本不匹配时需要
 CHROMIUM_PATH=<chrome路径> node gen_thumbs.mjs http://127.0.0.1:8000 ../data
+python gen_nikke_manifest.py
 ```
 
 `update.py` = 第 1、2 步 + 图鉴数据（`gen_nikke_handbook.py`、`gen_nikke_voices.py`）。
@@ -186,8 +189,8 @@ python gen_nikke_manifest.py          # 再生成 manifest
 | `update.py` | 一键更新：`fetch_nikke.py` + `gen_nikke_manifest.py` + 图鉴数据 |
 | `fetch_nikke.py` | 路线 A：从 Nikke-db CDN 增量拉 Spine 资源（多线程，跳过本地已完整的姿态，自动补漏索引外角色） |
 | `extract_local.py` | 路线 B：从旧版客户端 naps 缓存解包明文 Unity 包 |
-| `gen_nikke_manifest.py` | 扫 `data/` → 识别姿态 + Spine 版本 + 分类 + 封面 → 生成 manifest，同步计数 |
-| `gen_thumbs.mjs` | 无头浏览器渲染 Spine → 自动裁剪透明边 → 生成头像缩略图 |
+| `gen_nikke_manifest.py` | 扫 `data/` → 识别姿态 + Spine 版本 + 分类 + 封面 → 生成 manifest 和封面缩略图，同步计数 |
+| `gen_thumbs.mjs` | 无头浏览器渲染 Spine → 自动裁剪透明边 → 为缺头像的条目生成 `_icon.png` |
 | `gen_nikke_handbook.py` | 角色图鉴数据：社区 API 属性 / 时装 / 卡面 / 爆裂合成图层 → `viewer/nikke_handbook.json`；缺失的爆裂演出下载到 `data/_burst/`，仍缺的写入 `MISSING_BURST.md` |
 | `gen_nikke_voices.py` | 角色语音：社区 API 台词 / 字幕 / ja·ko·en 音频地址 / 声优 → `viewer/voices/<cXXX>.json`（原始响应缓存在 `data/_api/`） |
 | `common.py` | 共用小工具（atlas 贴图页解析等） |
@@ -214,6 +217,9 @@ python gen_nikke_manifest.py          # 再生成 manifest
 **4. 封面缩略图**
 优先用 Nikke-db 渲染好的头像图标 `si_{id}_00_s.png`（存为 `_icon.png`）；
 缺失时用无头浏览器渲染 Spine、自动裁剪透明边生成缩略图，避免直接显示打乱的 atlas 碎片。
+少数几乎全透明的模型（如 `anarchyorr_glass_front*_chap7` 玻璃叠层）渲染不出内容，仍用首张贴图页。
+`gen_nikke_manifest.py` 再把封面转成高 440px 以内的 WebP（`data/_thumbs/`，写入清单 `thumb` 字段，增量），
+列表卡片读它，读不到时回落原图；全部卡片图约 146 MB → 11 MB。
 
 **5. 角色名**
 manifest 的显示名来自现有 manifest（保留历史名字）和缓存的 `l2d.json` 索引；

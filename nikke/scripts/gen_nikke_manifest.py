@@ -6,6 +6,7 @@
     aim      : <id>/aim/         瞄准
     skillcut : <id>/skillcut/    技能演出（仅本地解包才有）
 每套读取 skel 头部识别 Spine 版本（4.0 / 4.1），前端据此选择运行时。
+封面另存一份 WebP 缩略图到 data/_thumbs/（卡片用，增量；不再使用的旧缩略图自动清理）。
 """
 import os
 import re
@@ -18,6 +19,11 @@ from common import nonempty, read_atlas_pages
 
 PAGE_POSES = ("fb", "cover", "aim", "skillcut")
 VERSION_RE = re.compile(rb"([34]\.[0-9]+\.[0-9]+)")
+THUMBS_DIR = os.path.join(C.DATA_DIR, "_thumbs")
+# 卡片图区约 211px 高（230px 减内边距），按 2x 高分屏取 440；宽给到 2 倍，横幅场景图也够用。
+# 128px 的小头像不放大，只转格式
+THUMB_BOX = (880, 440)
+THUMB_QUALITY = 85
 
 
 def detect_version(skel_path):
@@ -97,6 +103,52 @@ def cover_url(cid, pose_info):
     return None
 
 
+def make_thumb(rel, Image):
+    """data/<rel> -> data/_thumbs/<rel>.webp，已比原图新则跳过。返回 (缩略图相对 data/ 的路径, 是否新生成)。"""
+    out = "_thumbs/" + os.path.splitext(rel)[0] + ".webp"
+    src, dst = os.path.join(C.DATA_DIR, rel), os.path.join(C.DATA_DIR, out)
+    if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
+        return out, False
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with Image.open(src) as im:
+        im = im.convert("RGBA") if im.mode not in ("RGB", "RGBA") else im
+        im.thumbnail(THUMB_BOX, Image.Resampling.LANCZOS, reducing_gap=3.0)
+        im.save(dst + ".tmp", "WEBP", quality=THUMB_QUALITY, method=4)
+    os.replace(dst + ".tmp", dst)
+    return out, True
+
+
+def add_thumbs(chars):
+    """为封面生成 WebP 缩略图写入 thumb 字段（失败则不写，查看器用原图 cover），并清理不再使用的旧缩略图。"""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("未安装 Pillow，跳过封面缩略图（列表卡片直接用原图）")
+        return
+    keep, made = set(), 0
+    for c in chars:
+        if not c["cover"]:
+            continue
+        rel = c["cover"].removeprefix("../data/")
+        try:
+            out, new = make_thumb(rel, Image)
+        except Exception as e:
+            print(f"  缩略图失败 {rel}: {e}")
+            continue
+        c["thumb"] = "../data/" + out
+        keep.add(os.path.normcase(os.path.normpath(os.path.join(C.DATA_DIR, out))))
+        made += new
+    # 换了封面、条目已删除或中断留下 .tmp 的缩略图
+    for root, _, files in os.walk(THUMBS_DIR, topdown=False):
+        for f in files:
+            path = os.path.join(root, f)
+            if os.path.normcase(os.path.normpath(path)) not in keep:
+                os.remove(path)
+        if root != THUMBS_DIR and not os.listdir(root):
+            os.rmdir(root)
+    print(f"封面缩略图 {len(keep)} 张（新生成 {made}）")
+
+
 def sync_counts(n_total, n_chars):
     """把实际数量回写到 index.html 与 README.md。"""
     repo = os.path.dirname(C.BASE)
@@ -147,6 +199,7 @@ def main():
             "version": fb["version"],
             "cover": cover_url(cid, fb),
         })
+    add_thumbs(chars)
 
     os.makedirs(C.VIEWER_DIR, exist_ok=True)
     with open(C.MANIFEST_PATH, "w", encoding="utf-8") as f:
