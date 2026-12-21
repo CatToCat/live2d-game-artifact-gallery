@@ -224,6 +224,7 @@ function selectSkin(i){
   img.style.display = curSkin.img ? '' : 'none';
   if(curSkin.img) img.src = curSkin.img; else img.removeAttribute('src');
   $('hb-paint-none').style.display = curSkin.img ? 'none' : '';
+  resetPaint();
   $('hb-m-l2d').disabled = !curSkin.l2d;
   setMode(curSkin.l2d ? 'l2d' : 'static');   // 换装有 Live2D 就默认展示 Live2D
   renderVoices();
@@ -233,7 +234,12 @@ function setupStageButtons(){
   $('hb-skins').onclick = e => { const b = e.target.closest('.hb-skin'); if(b) selectSkin(+b.dataset.i); };
   $('hb-m-static').onclick = () => setMode('static');
   $('hb-m-l2d').onclick = () => curSkin?.l2d && setMode('l2d');
-  $('hb-m-reset').onclick = () => { if(model) layoutModel(model, hbApp, 0.92); };
+  $('hb-m-reset').onclick = () => { if(mode === 'l2d'){ if(model) layoutModel(model, hbApp, 0.92); } else resetPaint(); };
+  setupPaintPanZoom();
+  $('hb-vtabs').onclick = e => {
+    const b = e.target.closest('.hb-vtab'); if(!b) return;
+    voiceTab = b.dataset.g; renderVoices();
+  };
   $('hb-vlist').onclick = e => {
     const b = e.target.closest('.hb-vbtn'); if(!b) return;
     playLine(curVoiceList[+b.dataset.i], b);
@@ -241,11 +247,47 @@ function setupStageButtons(){
   setupFilter();
 }
 
+/* 静态立绘：滚轮以光标为中心缩放、拖拽平移（与 Live2D 舞台操作一致） */
+const paintView = {x: 0, y: 0, s: 1};
+function applyPaint(){
+  $('hb-paint-img').style.transform = `translate(${paintView.x}px, ${paintView.y}px) scale(${paintView.s})`;
+}
+function resetPaint(){ paintView.x = paintView.y = 0; paintView.s = 1; applyPaint(); }
+function setupPaintPanZoom(){
+  const el = $('hb-paint'), img = $('hb-paint-img');
+  let drag = null;
+  el.addEventListener('wheel', e => {
+    if(!curSkin?.img) return;
+    e.preventDefault();
+    const f = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+    const s = Math.min(8, Math.max(0.3, paintView.s * f));
+    // 以光标为缩放中心：图片 transform-origin 为其中心
+    const r = img.getBoundingClientRect();
+    const cx = e.clientX - (r.left + r.width / 2), cy = e.clientY - (r.top + r.height / 2);
+    const k = s / paintView.s;
+    paintView.x -= cx * (k - 1); paintView.y -= cy * (k - 1); paintView.s = s;
+    applyPaint();
+  }, {passive: false});
+  el.addEventListener('pointerdown', e => {
+    if(!curSkin?.img || e.button !== 0) return;
+    drag = {x: e.clientX, y: e.clientY, ox: paintView.x, oy: paintView.y};
+    el.setPointerCapture(e.pointerId); el.classList.add('dragging');
+  });
+  el.addEventListener('pointermove', e => {
+    if(!drag) return;
+    paintView.x = drag.ox + e.clientX - drag.x; paintView.y = drag.oy + e.clientY - drag.y; applyPaint();
+  });
+  const end = () => { drag = null; el.classList.remove('dragging'); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('dblclick', resetPaint);
+  img.draggable = false;
+}
+
 function setMode(m){
   mode = m;
   $('hb-m-static').classList.toggle('on', m === 'static');
   $('hb-m-l2d').classList.toggle('on', m === 'l2d');
-  $('hb-m-reset').disabled = m !== 'l2d';
+  $('hb-m-reset').disabled = m === 'static' && !curSkin?.img;
   $('hb-paint').style.display = m === 'static' ? '' : 'none';
   $('hb-canvas-wrap').classList.toggle('on', m === 'l2d');
   if(m === 'l2d') loadModel(curSkin.l2d);
@@ -267,6 +309,7 @@ function ensureApp(){
     const r = wrap.getBoundingClientRect();
     model.focus(e.clientX - r.left, e.clientY - r.top);
   };
+  wrap.addEventListener('dblclick', () => { if(model) layoutModel(model, hbApp, 0.92); });
   wrap.addEventListener('wheel', e => {
     e.preventDefault();
     if(model) model.scale.set(model.scale.x * (e.deltaY < 0 ? 1.06 : 0.94));
@@ -323,7 +366,11 @@ function pauseStage(){ stopVoice(); hbApp?.ticker.stop(); }
 function resumeStage(){ hbApp?.ticker.start(); }
 
 /* ---------------------------------------------------------------- 台词 / 语音 / 动作 */
-let curVoiceList = [];
+let curVoiceList = [], voiceTab = '日常';
+const VOICE_GROUPS = [['日常', l => !l.ex && !BATTLE_KEYS.has(l.k) && !GIFT_KEYS.has(l.k)],
+                      ['战斗', l => !l.ex && BATTLE_KEYS.has(l.k)],
+                      ['礼物', l => !l.ex && GIFT_KEYS.has(l.k)],
+                      ['好感度追加', l => !!l.ex]];
 
 function renderVoices(){
   const lines = (curLines && curLines[curSkin.id]) || [];
@@ -334,23 +381,21 @@ function renderVoices(){
   $('hb-line-dbg').innerHTML = '';
   const list = $('hb-vlist');
   if(!lines.length){
+    $('hb-vtabs').innerHTML = '';
     list.innerHTML = `<div class="hb-note">${cur.lines ? (curLines ? '该换装没有台词数据。' : '加载台词…') : '该角色没有台词数据。'}</div>`;
     return;
   }
-  const groups = [['日常', l => !l.ex && !BATTLE_KEYS.has(l.k) && !GIFT_KEYS.has(l.k)],
-                  ['战斗', l => !l.ex && BATTLE_KEYS.has(l.k)],
-                  ['礼物', l => !l.ex && GIFT_KEYS.has(l.k)],
-                  ['好感度追加', l => !!l.ex]];
-  let html = '';
-  for(const [label, test] of groups){
-    const items = lines.map((l, i) => [l, i]).filter(([l]) => test(l));
-    if(!items.length) continue;
-    html += `<div class="hb-vgroup">${label} · ${items.length}</div>` + items.map(([l, i]) =>
-      `<button class="hb-vbtn${l.f ? '' : ' nosound'}" data-i="${i}" title="${escapeHtml(l.t)}">${escapeHtml(l.n)}${
-        l.ex ? `<span class="ex" title="好感度 ${l.ex / 100} 解锁">♥${l.ex / 100}</span>` : ''}${
-        l.fb ? '<span class="fb" title="该换装无专属台词，沿用默认皮">↺</span>' : ''}</button>`).join('');
-  }
-  list.innerHTML = html;
+  const groups = VOICE_GROUPS.map(([label, test]) => [label, lines.map((l, i) => [l, i]).filter(([l]) => test(l))])
+    .filter(([, items]) => items.length);
+  if(!groups.some(([label]) => label === voiceTab)) voiceTab = groups[0][0];
+  $('hb-vtabs').innerHTML = groups.length > 1 ? groups.map(([label, items]) =>
+    `<button class="hb-vtab${label === voiceTab ? ' on' : ''}" role="tab" aria-selected="${label === voiceTab}" data-g="${label}">${label}<small>${items.length}</small></button>`).join('') : '';
+  const items = groups.find(([label]) => label === voiceTab)[1];
+  list.innerHTML = items.map(([l, i]) =>
+    `<button class="hb-vbtn${l.f ? '' : ' nosound'}" data-i="${i}" title="${escapeHtml(l.t)}">${escapeHtml(l.n)}${
+      l.ex ? `<span class="ex" title="好感度 ${l.ex / 100} 解锁">♥${l.ex / 100}</span>` : ''}${
+      l.fb ? '<span class="fb" title="该换装无专属台词，沿用默认皮">↺</span>' : ''}</button>`).join('');
+  list.scrollTop = 0;
   renderVoiceMarks();
 }
 
