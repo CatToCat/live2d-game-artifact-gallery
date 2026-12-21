@@ -41,6 +41,11 @@ GATE = ("blhxusgate.yo-star.com", 80)
 | `paintinghash` | `PAINTING` | 立绘贴图碎片图集 |
 | `l2dhash` | `L2D` | Live2D 模型包（moc3 / 贴图 / physics / 动作） |
 | `pichash` | `PIC` | 立绘相关图片 |
+| `azhash` | `AZL` | 杂项总清单（只按需取 `shipyardicon/*` 图鉴头像，不整包下载） |
+| `cvhash` | `CV` | 语音清单（`cue/cv-<语音键>[-battle/-gift].b`，角色图鉴用） |
+
+> 新客户端发版后，部分未改动文件随 APK 内置，CDN 上新 md5 会 404；
+> 图鉴资源下载会依次回落到 `config/hashes_prev/` 里上次的 md5。
 
 ### 3. 角色分组 / 发布顺序（社区元数据）
 
@@ -58,6 +63,35 @@ CDN 上的资源文件名不含"这是哪个角色的哪个皮肤"这类信息�
   注意皮肤 `id` = `ship_group*10 + group_index`，只是舰船编号，与发布时间无关，
   早期误用它排「最新」会把新皮排到中间
 
+### 4. 角色图鉴（CN 配置表 + 官方语音）
+
+| 内容 | 来源表 |
+|------|------|
+| 图鉴顺序 / 分类（角色·联动·方案舰·META） | `ship_data_group`（`handbook_type` + `index_id`，跳过 `hide`） |
+| 中文名 / 稀有度 / 阵营 / 舰种 / 特殊标签 | `ship_data_statistics`、`ship_data_by_type` |
+| 换装列表 / 名称 / CV | `ship_skin_template`、`voice_actor_cn` |
+| 台词文本 / 语音包号 | `ship_skin_words`（`voice_key`）、`ship_skin_words_extra`（好感度追加） |
+| 台词项 → 音频 cue / L2D 动作 | `character_voice`（`resource_key` / `l2d_action`） |
+| `{namecode:N}` 占位名 | `name_code` |
+
+以上均取 [`AzurLaneTools/AzurLaneLuaScripts`](https://github.com/AzurLaneTools/AzurLaneLuaScripts)
+的 **CN** 目录原始 Lua（raw + jsDelivr 双镜像，条目数校验 + 原子写入），由 `lua_table.py`
+解析表字面量（不执行 Lua），缓存在 `cache/cfg_lua/`。筛选项与判定复刻客户端
+`ShipIndexCfg` / `ShipIndexConst`。
+
+**语音**：官方 `cue/cv-*.b` 是 CRI ADX2 ACB（内嵌 AWB，HCA 编码 + 碧蓝航线密钥）。
+[vgmstream](https://github.com/vgmstream/vgmstream)（版本见 `config.VGMSTREAM_RELEASE`，自动下载到
+`azur_lane/tools/`）内置该密钥，按 cue 名解出 wav，再由 ffmpeg 转 **Opus 32 kbps 单声道 .webm**。
+每个语音包目录的 `.src.json` 记录来源 md5，未变化则跳过；原始包解码后即删除。
+
+台词 ↔ 语音 ↔ 动作的对应复刻客户端 `ShipWordHelper.GetWordAndCV`：
+
+- 语音包 = 皮肤的 `voice_key`；`0`/`-2` 用默认皮的包，`-1` 无语音
+- cue = `resource_key`；换装有专属台词且 `voice_key == 0` 时为 `<cue>_<group_index>`（如 `login_4`、`main_1_4`），缺失时回落默认皮
+- 好感度追加台词 cue 追加 `_ex<阈值>`（如 `login_ex1100`）；`main_extra` 接在主界面句之后编号（`main_4_ex1100`…）
+- L2D 动作 = `l2d_action`（如 `touch_body`、`wedding`）。还原出的 motion3 都是 Loop 且与语音不等长，
+  前端以语音结束为准切回 `idle`；另按语音音量驱动 `ParamMouthOpenY` 做口型同步
+
 ---
 
 ## 二、本地文件位置
@@ -74,19 +108,26 @@ azur_lane/
 │   └── cfg_json/
 │       └── ship_skin_template.json   # 社区元数据（分组/排序）
 ├── cache/
+│   ├── cfg_lua/                # 图鉴用 CN 配置表 Lua 原文
 │   └── AssetBundles/           # 下载的原始 Unity bundle（增量对比用，可达 ~10GB）
 │       ├── painting/           #   立绘 bundle（*_tex）
 │       └── live2d/             #   Live2D bundle
 ├── data/                       # 还原产物（查看器直接读）
 │   ├── paintings/<name>.png    #   立绘完整 PNG
+│   ├── shipyardicon/<name>.png #   图鉴卡片头像
+│   ├── voice/<语音键>/<cue>.webm #  角色语音（Opus，全量约 2 GB）
 │   └── models/<name>/          #   Live2D 一整套
 │       ├── <name>.moc3
 │       ├── <name>.model3.json
 │       ├── <name>.physics3.json
 │       ├── texture_*.png
 │       └── motions/*.motion3.json
+├── tools/vgmstream/            # 语音解码器（自动下载，不入库）
 └── viewer/
-    └── manifest.json           # 查看器清单（分组/代表图/排序，脚本生成）
+    ├── manifest.json           # 查看器清单（分组/代表图/排序，脚本生成）
+    ├── handbook.json           # 角色图鉴列表（gen_handbook.py 生成）
+    ├── handbook/<group>.json   # 各角色每套换装的台词/语音/动作
+    └── handbook.js / .css      # 图鉴前端
 ```
 
 > **注意**：`cache/AssetBundles/` 是原始下载缓存，用于增量更新比对；`data/` 才是
@@ -115,9 +156,12 @@ python update.py --full   # 全量重下重建
 2. 握手拿版本 → 下载最新 hash 清单到 `config/hashes/`
 3. 与 `config/hashes_prev/` 比对，找出新增/变更（md5 不同）的资源
 4. 下载变化的 bundle（对变化项强制 md5 校验）→ 还原立绘/模型/动作
-5. 刷新 `viewer/manifest.json`，回写首页/README 计数，保存本次清单供下次对比
+5. 刷新 `viewer/manifest.json`
+6. 角色图鉴：拉 CN 配置表 → 增量下载头像/语音 → 生成 `viewer/handbook.json`；
+   最后回写首页/README 计数，保存本次清单供下次对比
 
-可选参数：`--full` 全量重建，`--skip-meta` 跳过元数据更新。
+可选参数：`--full` 全量重建，`--skip-meta` 跳过元数据更新，`--skip-handbook` 跳过图鉴，
+`--skip-voice` 图鉴不下载语音。语音转码需要 PATH 里有 `ffmpeg`。
 
 ### 分步（调试）
 
@@ -133,6 +177,9 @@ python update.py --full   # 全量重下重建
 | `extract_live2d.py <bundle> <dir> <name>` | 单个 Live2D 模型提取（供调试） |
 | `motion_convert.py <bundle> <dir>` | 单个 bundle 的动作转换（供调试） |
 | `gen_manifest.py` | 生成查看器 manifest（分组/代表图/排序） |
+| `fetch_handbook_meta.py` | 拉图鉴用 CN 配置表（Lua）到 `cache/cfg_lua/` |
+| `fetch_handbook_assets.py [--icons] [--voice <键...>] [--limit N]` | 下载图鉴头像 / 解码语音包 |
+| `gen_handbook.py` | 生成 `viewer/handbook.json` 与 `viewer/handbook/*.json` |
 
 ### 元数据为何不自己解官方文件
 
@@ -205,5 +252,5 @@ Live2D 动作在 Unity 里是 `AnimationClip` 的 `StreamedClip` + `ConstantClip
 
 ## 五、版权说明
 
-仅用于个人学习研究。立绘 / Live2D 版权归属碧蓝航线（Manjuu / Yongshi / Yostar），
+仅用于个人学习研究。立绘 / Live2D / 语音版权归属碧蓝航线（Manjuu / Yongshi / Yostar），
 请勿商用或公开再分发。

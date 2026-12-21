@@ -15,6 +15,14 @@ CFG_JSON_DIR   = os.path.join(CONFIG_DIR, "cfg_json")    # 角色配置(分组/�
 VIEWER_DIR     = os.path.join(ROOT, "viewer")
 MANIFEST_PATH  = os.path.join(VIEWER_DIR, "manifest.json")
 
+# 角色图鉴
+ICONS_DIR      = os.path.join(DATA_DIR, "shipyardicon")  # 图鉴卡片头像 PNG
+VOICE_DIR      = os.path.join(DATA_DIR, "voice")         # 语音 <voice_key>/<cue>.webm
+CFG_LUA_DIR    = os.path.join(ROOT, "cache", "cfg_lua")  # 图鉴用 CN 配置表原文(Lua)
+HANDBOOK_PATH  = os.path.join(VIEWER_DIR, "handbook.json")       # 图鉴列表
+HANDBOOK_LINES_DIR = os.path.join(VIEWER_DIR, "handbook")        # 每角色台词 <group>.json
+TOOLS_DIR      = os.path.join(ROOT, "tools")             # 外部工具(vgmstream)，自动下载
+
 # 各类 bundle 子目录
 PAINTING_BUNDLE = os.path.join(CACHE_DIR, "painting")
 LIVE2D_BUNDLE   = os.path.join(CACHE_DIR, "live2d")
@@ -31,6 +39,10 @@ PROXY_SOCKS = ("127.0.0.1", 7897)
 
 # 要处理的资源类型（版本 hashname -> 本地清单名）
 WANT_TYPES = {"paintinghash": "PAINTING", "l2dhash": "L2D", "pichash": "PIC"}
+# 只拉清单、按需挑文件下载的类型（不参与 update.py 的整包增量下载）
+#   AZL: 杂项总清单，角色图鉴从中取 shipyardicon/<painting>
+#   CV : 语音清单，角色图鉴从中取 cue/cv-<voice_key>[-battle|-gift].b
+AUX_TYPES = {"azhash": "AZL", "cvhash": "CV"}
 
 UNITY_FALLBACK_VERSION = "2022.3.51f1"
 
@@ -54,3 +66,34 @@ SKIN_TPL_SOURCES = [
 # 完整性下限：带 painting 字段的条目数低于此值视为残缺文件，拒绝写入。
 # （上游 sharecfg/ 下存在 148KB 残缺版，解析出 0 条 painting，必须挡掉）
 SKIN_TPL_MIN_ENTRIES = 2000
+
+# ---- 角色图鉴（CN 简中配置表，AzurLaneTools/AzurLaneLuaScripts）----
+# 图鉴需要中文名/稀有度/阵营/舰种/台词文本/语音键，均取 CN 服 Lua 脚本原文。
+# 每个文件按顺序尝试多个镜像；文件名 -> (仓库内相对路径, 表名)
+HANDBOOK_LUA_MIRRORS = [
+    "https://raw.githubusercontent.com/AzurLaneTools/AzurLaneLuaScripts/main/CN/",
+    "https://cdn.jsdelivr.net/gh/AzurLaneTools/AzurLaneLuaScripts@main/CN/",
+]
+HANDBOOK_LUA_FILES = {
+    "ship_data_group.lua":       "sharecfg/ship_data_group.lua",        # 图鉴顺序/分类(handbook_type)
+    "ship_data_statistics.lua":  "sharecfgdata/ship_data_statistics.lua",  # 名称/稀有度/阵营/舰种
+    "ship_data_by_type.lua":     "sharecfg/ship_data_by_type.lua",      # 舰种名/前后排
+    "ship_skin_template.lua":    "sharecfgdata/ship_skin_template.lua",  # 皮肤名/顺序/painting
+    "ship_skin_words.lua":       "sharecfgdata/ship_skin_words.lua",    # 台词文本 + voice_key
+    "ship_skin_words_extra.lua": "sharecfg/ship_skin_words_extra.lua",  # 好感度追加台词(_ex)
+    "character_voice.lua":       "sharecfg/character_voice.lua",        # 台词项 -> 音频 cue / L2D 动作
+    "voice_actor_cn.lua":        "sharecfg/voice_actor_cn.lua",         # CV 名
+    "name_code.lua":             "sharecfg/name_code.lua",              # {namecode:N} 占位名
+}
+# 完整性下限：解析出的条目数低于此值视为残缺，拒绝替换本地缓存
+HANDBOOK_LUA_MIN = {"ship_data_group.lua": 800, "ship_data_statistics.lua": 3000,
+                    "ship_skin_template.lua": 2500, "ship_skin_words.lua": 2400,
+                    "character_voice.lua": 60}
+
+# 语音解码：vgmstream-cli（内置碧蓝航线 HCA 密钥），按平台从 GitHub Release 下载到 TOOLS_DIR
+VGMSTREAM_RELEASE = "r2168"
+VGMSTREAM_ASSETS = {"win32": "vgmstream-win64.zip", "linux": "vgmstream-linux.zip",
+                    "darwin": "vgmstream-mac.zip"}
+# 语音转码（ffmpeg）：Opus 单声道 32 kbps，人声足够清晰，全量约 2 GB
+VOICE_EXT = ".webm"
+VOICE_FFMPEG_ARGS = ["-c:a", "libopus", "-b:a", "32k", "-ac", "1"]

@@ -35,6 +35,13 @@ def _proxies():
     return {"http": C.PROXY_HTTP, "https": C.PROXY_HTTP} if C.USE_PROXY else None
 
 
+_LUA_ESC = {"n": "\n", "t": "\t", "r": "\r"}
+
+
+def _unescape_lua(s):
+    return re.sub(r"\\(.)", lambda m: _LUA_ESC.get(m.group(1), m.group(1)), s)
+
+
 def parse_lua(text):
     """从 Lua 脚本提取皮肤表。只取顶层标量字段，忽略嵌套表(smoke/bound_bone 等)。
 
@@ -51,7 +58,7 @@ def parse_lua(text):
         for k in LUA_WANT_STR:
             m = re.search(rf'\b{k}\s*=\s*"((?:[^"\\]|\\.)*)"', seg)
             if m:
-                e[k] = m.group(1)
+                e[k] = _unescape_lua(m.group(1))
         for k in LUA_WANT_INT:
             m = re.search(rf'\b{k}\s*=\s*(-?\d+)', seg)
             if m:

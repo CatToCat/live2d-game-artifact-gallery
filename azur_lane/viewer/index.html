@@ -92,7 +92,7 @@
     font-family:var(--mono);font-size:var(--fx3);letter-spacing:.08em;
     background:none;border:none;color:var(--foam);
     padding:.5rem 1.05rem;border-radius:var(--r1);cursor:pointer;
-    transition:.2s var(--ease);position:relative;
+    transition:.2s var(--ease);position:relative;white-space:nowrap;
   }
   .tab:hover{color:var(--ivory)}
   .tab.on{color:var(--abyss);background:var(--brass);font-weight:600;box-shadow:var(--sh1)}
@@ -270,6 +270,8 @@
   @media(max-width:560px){
     header{gap:var(--s2)}
     .brand .mark{display:none}
+    .brand h1{display:none}
+    .tabs{min-width:0;overflow-x:auto;scrollbar-width:none}
     .tab{padding:.45rem .7rem;font-size:var(--fx2)}
     .grid{grid-template-columns:repeat(2,1fr);gap:var(--s2)}
     .card .thumb{aspect-ratio:4/5}
@@ -330,6 +332,7 @@
     .motions .m-list{width:min(320px,calc(100vw - var(--s2)*2));grid-template-columns:repeat(2,minmax(0,1fr));max-height:70vh}
   }
 </style>
+<link rel="stylesheet" href="handbook.css">
 </head>
 <body>
 <header>
@@ -339,13 +342,72 @@
     <h1>解包资源查看器<small>AZUR LANE · APK ASSET EXTRACTION</small></h1>
   </div>
   <nav class="tabs">
-    <button class="tab on" data-view="live2d-view">Live2D 模型</button>
+    <button class="tab on" data-view="handbook-view">角色图鉴</button>
+    <button class="tab" data-view="live2d-view">Live2D 模型</button>
     <button class="tab" data-view="gallery-view">立绘画廊</button>
   </nav>
 </header>
 
 <main>
-  <section id="live2d-view" class="view on">
+  <section id="handbook-view" class="view on">
+    <!-- 图鉴列表 -->
+    <div id="hb-list">
+      <div class="toolbar">
+        <div class="th">
+          <h2>角色图鉴</h2>
+          <span class="count" id="hb-count">— 角色</span>
+        </div>
+        <nav class="hb-cats" id="hb-cats" aria-label="图鉴分类"></nav>
+        <div class="controls">
+          <input class="search" id="hb-search" placeholder="搜索角色 (中文/英文)…" autocomplete="off">
+          <button class="hb-btn" id="hb-open-filter">筛选 ▾</button>
+        </div>
+      </div>
+      <div class="hb-chips" id="hb-chips"></div>
+      <div class="hb-grid" id="hb-grid"></div>
+      <div id="hb-sentinel" style="height:40px"></div>
+    </div>
+
+    <!-- 档案页 -->
+    <div id="hb-profile">
+      <aside class="hb-left">
+        <button class="hb-back" id="hb-back">← 返回图鉴</button>
+        <div class="hb-lbl">SKINS · 换装</div>
+        <div id="hb-skins"></div>
+      </aside>
+      <div class="hb-stage">
+        <div class="hb-title"><span class="t" id="hb-pt-type"></span><span class="st" id="hb-pt-rarity"></span><span class="n" id="hb-pt-name"></span><span class="e" id="hb-pt-en"></span></div>
+        <div class="hb-paint" id="hb-paint"><img id="hb-paint-img" alt=""><span class="none" id="hb-paint-none">暂无立绘</span></div>
+        <div id="hb-canvas-wrap"><canvas id="hb-canvas"></canvas></div>
+        <div class="loading" id="hb-loading">加载模型…</div>
+        <div class="hb-modebar">
+          <button id="hb-m-static" class="on">静态立绘</button><button id="hb-m-l2d">Live2D</button>
+          <span class="sep"></span><button id="hb-m-reset" title="重置位置与缩放">复位</button>
+        </div>
+      </div>
+      <aside class="hb-right">
+        <div class="hb-box">
+          <h3>资料 <small>PROFILE</small></h3>
+          <div class="hb-meta" id="hb-meta"></div>
+        </div>
+        <div class="hb-box hb-voices">
+          <h3>台词鉴赏 <small>VOICE</small><span class="r" id="hb-vcount"></span></h3>
+          <div class="hb-vlist" id="hb-vlist"></div>
+          <div class="hb-legend">
+            <span><i style="background:var(--brass)"></i>语音 + L2D 动作</span><span><i style="background:var(--foam-dim)"></i>仅语音</span><span>↺ 沿用默认皮</span>
+            <label title="按语音音量驱动嘴型"><input type="checkbox" id="hb-lipsync" checked>口型同步</label>
+          </div>
+        </div>
+        <div class="hb-box hb-linebox">
+          <h3 id="hb-line-title">台词 <small>LINE</small><span class="hb-wave off" id="hb-wave"><span></span><span></span><span></span><span></span></span></h3>
+          <div class="txt" id="hb-line-txt"></div>
+          <div class="dbg" id="hb-line-dbg"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="live2d-view" class="view">
     <!-- Live2D 卡片网格 -->
     <div id="l2d-grid-view">
       <div class="toolbar">
@@ -426,6 +488,14 @@
   </div>
 </div>
 
+<!-- 图鉴筛选（仿游戏：索引 / 阵营 / 稀有度 / 附加索引，可多选） -->
+<div class="hb-modal" id="hb-filter" role="dialog" aria-modal="true" aria-label="筛选">
+  <div class="hb-fpanel">
+    <div id="hb-frows"></div>
+    <div class="hb-factions"><button id="hb-f-reset">重 置</button><button id="hb-f-cancel">取 消</button><button class="ok" id="hb-f-ok">确 定</button></div>
+  </div>
+</div>
+
 <div class="lightbox" id="lightbox">
   <span class="close" id="lb-close">关闭 ✕</span>
   <img id="lb-img" src="" alt="">
@@ -435,6 +505,7 @@
 <script src="../../shared/vendor/live2dcubismcore.min.js"></script>
 <script src="../../shared/vendor/pixi.min.js"></script>
 <script src="../../shared/vendor/live2d.min.js"></script>
+<script src="handbook.js"></script>
 <script>
 const { Live2DModel } = PIXI.live2d;
 let app, current, manifest;
@@ -474,6 +545,7 @@ async function boot(){
   enableInteraction();          // 交互只需绑定一次
   setupTabs();
   document.getElementById('l2d-back').onclick = exitStage;
+  Handbook.init();
 }
 
 function applyCardColumns(value){
@@ -789,8 +861,8 @@ function buildMotionPanel(model){
 // 通用修复：渲染一帧后检测是否纯色，若是则从最上层起隐藏"覆盖画面中心的大 drawable"，
 // 直到画面不再纯色。每帧在 update 后把这些 drawable 的 opacity 清零。
 // 经全部 259 模型验证：仅 mojiaduoer_4 / wuqi_3 / wuqi_3_hx 触发，无误伤。
-function sampleSolid(){
-  const gl = app.renderer.gl, W = app.renderer.width, H = app.renderer.height;
+function sampleSolid(a = app){
+  const gl = a.renderer.gl, W = a.renderer.width, H = a.renderer.height;
   const px = new Uint8Array(W*H*4);
   gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);
   let opaque=0; const buckets=new Map(); const step=8;
@@ -822,20 +894,20 @@ function fullscreenMaskCandidates(core){
   cands.sort((a,b)=>b.order-a.order);   // 最顶层先隐藏
   return cands;
 }
-function fixSolidMask(model){
+function fixSolidMask(model, a = app){
   let core;
   try{ core = model.internalModel.coreModel; }catch(e){ return; }
   if(!core || !core._model || !core._model.drawables) return;
-  app.render();
-  if(!sampleSolid()) return;             // 正常模型直接跳过
+  a.render();
+  if(!sampleSolid(a)) return;            // 正常模型直接跳过
   const ops = core._model.drawables.opacities;   // Float32Array (heap view)
   const cands = fullscreenMaskCandidates(core);
   const hidden = [];
   for(const c of cands){
     hidden.push(c.i);
     ops[c.i] = 0;
-    app.render();
-    if(!sampleSolid()) break;
+    a.render();
+    if(!sampleSolid(a)) break;
     if(hidden.length >= 6) break;        // 防呆上限
   }
   if(!hidden.length) return;
@@ -845,10 +917,11 @@ function fixSolidMask(model){
   im.update = function(dt, now){ orig(dt, now); for(const i of hidden) ops[i]=0; };
 }
 
-function layoutModel(model){
-  const W = app.renderer.width / (window.devicePixelRatio||1);
-  const H = app.renderer.height / (window.devicePixelRatio||1);
-  const scale = Math.min(W / model.width, H / model.height) * 0.8;   // 默认 80% 画布
+function layoutModel(model, a = app, fill = 0.8){
+  model.scale.set(1);            // 缓存复用的模型带着上次的缩放，先归一再按画布计算
+  const W = a.renderer.width / (window.devicePixelRatio||1);
+  const H = a.renderer.height / (window.devicePixelRatio||1);
+  const scale = Math.min(W / model.width, H / model.height) * fill;   // 默认 80% 画布
   model.scale.set(scale);
   model.anchor.set(0.5, 0.5);
   model.position.set(W/2, H/2);
@@ -996,6 +1069,7 @@ function setupTabs(){
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
       tab.classList.add('on');
       document.getElementById(tab.dataset.view).classList.add('on');
+      document.dispatchEvent(new CustomEvent('viewchange', {detail: tab.dataset.view}));
     };
   });
 }

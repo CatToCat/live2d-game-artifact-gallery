@@ -62,8 +62,8 @@ def fetch():
             vr = parse_version_string(v)
         except Exception:
             continue
-        if vr.version_type.hashname in C.WANT_TYPES:
-            label = C.WANT_TYPES[vr.version_type.hashname]
+        if vr.version_type.hashname in C.WANT_TYPES or vr.version_type.hashname in C.AUX_TYPES:
+            label = C.WANT_TYPES.get(vr.version_type.hashname) or C.AUX_TYPES[vr.version_type.hashname]
             csv = None
             for attempt in range(5):
                 try:
