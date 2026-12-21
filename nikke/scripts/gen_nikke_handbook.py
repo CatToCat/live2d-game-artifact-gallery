@@ -35,6 +35,33 @@ def pick_name(n):
     return n.get("zh-TW") or n.get("en") or n.get("ko") or ""
 
 
+def burst_info(cut, local, sid, rid):
+    """爆裂演出的图层合成信息（背景 / 人物 / 前景特效按同一时间轴叠加播放）。
+
+    API 里的 playback.layers 描述了游戏内的合成方式；骨骼文件用本地 skillcut。
+    皮肤没有自己的 skillcut 时沿用本体的。
+    """
+    if not cut or not cut.get("playback"):
+        return None
+    for owner in (sid, rid):
+        sc = local.get(owner, {}).get("poses", {}).get("skillcut")
+        if sc:
+            pb = cut["playback"]
+            return {
+                "dir": local[owner]["dir"],
+                "sub": sc.get("sub", ""),
+                "skel": sc["skel"],
+                "atlas": sc["atlas"],
+                "mode": pb.get("mode", "single"),
+                "duration": pb.get("duration"),
+                "layers": [
+                    {k: l[k] for k in ("role", "animation", "transform") if k in l}
+                    for l in pb.get("layers", [])
+                ],
+            }
+    return None
+
+
 def main():
     api = load_api(sys.argv[1] if len(sys.argv) > 1 else None)
     with open(MANIFEST_PATH, encoding="utf-8") as f:
@@ -50,6 +77,7 @@ def main():
             "name": "基础时装",
             "card": c["images"].get("medium"),
             "poses": list(local[rid]["poses"]),
+            "burst": burst_info(c.get("burstCutscene"), local, rid, rid),
         }]
         for k in sorted(c.get("costumes") or [], key=lambda k: k["skinIndex"]):
             sid = "%s_%02d" % (rid, k["skinIndex"])
@@ -61,6 +89,7 @@ def main():
                 "card": (k.get("images") or {}).get("medium"),
                 "desc": ((k.get("description") or {}).get("zh-TW") or "").replace("\n", " "),
                 "poses": list(local[sid]["poses"]),
+                "burst": burst_info(k.get("burstCutscene"), local, sid, rid),
             })
         out.append({
             "id": rid,

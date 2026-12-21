@@ -396,10 +396,10 @@ function renderSkin(){
   const c = list[cur.i], s = c.skins[cur.skin];
   document.getElementById('d-skin').textContent = s.name;
   document.getElementById('d-skin-desc').textContent = s.desc || '';
-  if(!s.poses.includes(cur.pose)) cur.pose = s.poses.includes('fb') ? 'fb' : s.poses[0];
+  if(!s.poses.includes(cur.pose) && !(cur.pose === 'skillcut' && s.burst)) cur.pose = s.poses.includes('fb') ? 'fb' : s.poses[0];
   const rail = document.getElementById('pose-rail');
   rail.innerHTML = '';
-  POSES.filter(([p]) => s.poses.includes(p)).forEach(([p,label,ic]) => {
+  POSES.filter(([p]) => s.poses.includes(p) || (p === 'skillcut' && s.burst)).forEach(([p,label,ic]) => {
     const b = document.createElement('button');
     b.className = p === cur.pose ? 'on' : '';
     b.innerHTML = `<span class="ic">${ic}</span><span class="tx">${label}</span>`;
@@ -467,6 +467,8 @@ function setLoading(on, msg, err){
 async function loadSpine(entry, pose){
   const tk = ++token;
   dispose();
+  const s = list[cur.i] && list[cur.i].skins[cur.skin];
+  if(pose === 'skillcut' && s && s.burst && s.burst.layers.length) return loadBurst(s.burst, tk);
   const info = entry && entry.poses[pose];
   if(!info){ setLoading(true, '无该姿势资源', true); return; }
   setLoading(true, '加载模型…');
@@ -496,6 +498,128 @@ async function loadSpine(entry, pose){
     });
   }catch(e){ if(tk === token) setLoading(true, '加载失败: ' + e.message, true); }
 }
+/* ───────── 爆裂演出合成播放 ─────────
+   同一份 skillcut 骨骼里拆成了 背景 / 人物 / 前景特效 多条动画，游戏内是同一时间轴叠加播放的。
+   这里按 playback.layers 为每层建一个独立 Skeleton，按顺序绘制到同一画布，并裁剪到演出画框。 */
+const ROLE_LABEL = { background:'背景', main:'人物', overlay:'特效' };
+async function loadBurst(b, tk){
+  setLoading(true, '加载爆裂演出…');
+  const base = `${b.dir}/${b.sub ? b.sub + '/' : ''}`;
+  try{
+    const [atlasText, buf] = await Promise.all([
+      fetch(base + b.atlas).then(r => { if(!r.ok) throw new Error(r.status); return r.text(); }),
+      fetch(base + b.skel).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
+    ]);
+    if(tk !== token) return;
+    const head = new TextDecoder().decode(new Uint8Array(buf).slice(0,16));
+    const rt = /4\.0\.\d/.test(head) ? spine40 : spine41;
+
+    const host = document.getElementById('player-container');
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'width:100%;height:100%;display:block';
+    host.appendChild(canvas);
+    const ctx = new rt.ManagedWebGLRenderingContext(canvas, { alpha:true, premultipliedAlpha:false });
+    const renderer = new rt.SceneRenderer(canvas, ctx, true);
+    const atlas = new rt.TextureAtlas(atlasText);
+    await Promise.all(atlas.pages.map(async page => {
+      const img = new Image();
+      img.src = base + page.name;
+      await img.decode();
+      const prev = rt.GLTexture.DISABLE_UNPACK_PREMULTIPLIED_ALPHA_WEBGL;
+      rt.GLTexture.DISABLE_UNPACK_PREMULTIPLIED_ALPHA_WEBGL = true;
+      try{ page.setTexture(new rt.GLTexture(ctx, img)); }
+      finally{ rt.GLTexture.DISABLE_UNPACK_PREMULTIPLIED_ALPHA_WEBGL = prev; }
+    }));
+    if(tk !== token){ renderer.dispose(); return; }
+    const pma = !!(atlas.pages[0] && atlas.pages[0].pma);
+    const data = new rt.SkeletonBinary(new rt.AtlasAttachmentLoader(atlas)).readSkeletonData(new Uint8Array(buf));
+
+    const names = new Set(data.animations.map(a => a.name));
+    const layers = b.layers.filter(l => names.has(l.animation)).map(l => {
+      const sk = new rt.Skeleton(data);
+      if(sk.drawOrder.every(x => !x.attachment) && data.skins.length) data.skins.forEach(x => sk.setSkin(x));
+      return { ...l, skeleton:sk, state:new rt.AnimationState(new rt.AnimationStateData(data)), on:true };
+    });
+    if(!layers.length) throw new Error('演出动画缺失');
+    const duration = b.duration || Math.max(...layers.map(l => data.findAnimation(l.animation).duration));
+
+    const seek = t => {
+      for(const l of layers){
+        l.skeleton.setToSetupPose();
+        l.state.clearTracks();
+        l.state.setAnimation(0, l.animation, false).trackTime = t;
+        l.state.apply(l.skeleton);
+        if(l.transform){
+          l.skeleton.x = l.transform[0]; l.skeleton.y = l.transform[1];
+          l.skeleton.scaleX = l.skeleton.scaleY = l.transform[2];
+        }
+        l.skeleton.updateWorldTransform();
+      }
+    };
+
+    // 画框：优先用骨骼数据自带的尺寸，缺失时对主层逐帧采样包围盒
+    let x0 = data.x, y0 = data.y, x1 = data.x + data.width, y1 = data.y + data.height;
+    if(![x0,y0,x1,y1].every(Number.isFinite) || data.width <= 0 || data.height <= 0){
+      const main = (layers.find(l => l.role === 'main') || layers[layers.length-1]).skeleton;
+      const off = new rt.Vector2(), size = new rt.Vector2(), tmp = [];
+      x0 = y0 = Infinity; x1 = y1 = -Infinity;
+      for(let i = 0; i <= 20; i++){
+        seek(duration * i / 20); main.getBounds(off, size, tmp);
+        x0 = Math.min(x0, off.x); y0 = Math.min(y0, off.y);
+        x1 = Math.max(x1, off.x + size.x); y1 = Math.max(y1, off.y + size.y);
+      }
+    }
+    const bw = x1 - x0, bh = y1 - y0, gl = ctx.gl;
+
+    let t = 0, playing = true, last = performance.now(), raf = 0, dead = false;
+    const draw = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const W = Math.max(1, Math.round(canvas.clientWidth * dpr)), H = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if(canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
+      const k = Math.min(W / bw, H / bh), vw = Math.round(bw * k), vh = Math.round(bh * k);
+      const vx = Math.floor((W - vw) / 2), vy = Math.floor((H - vh) / 2);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport(vx, vy, vw, vh);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, vy, vw, vh);
+      renderer.camera.setViewport(bw, bh);
+      renderer.camera.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0);
+      renderer.camera.update();
+      seek(t);
+      renderer.begin();
+      for(const l of layers) if(l.on) renderer.drawSkeleton(l.skeleton, pma);
+      renderer.end();
+      gl.disable(gl.SCISSOR_TEST);
+      updateClock();
+    };
+    const loop = now => {
+      if(dead) return;
+      if(playing) t = (t + Math.min((now - last) / 1000, .1)) % duration;
+      last = now; draw();
+      raf = requestAnimationFrame(loop);
+    };
+
+    // 控制面板：播放/暂停、重播、各图层显隐
+    const rail = document.getElementById('anim-rail');
+    rail.innerHTML = '<div class="lbl">爆裂演出</div>';
+    const btn = (label, fn, on) => { const e = document.createElement('button'); e.textContent = label; if(on) e.className = 'on'; e.onclick = fn; rail.appendChild(e); return e; };
+    const playBtn = btn('❚❚ 暂停', () => { playing = !playing; last = performance.now(); playBtn.textContent = playing ? '❚❚ 暂停' : '▶ 播放'; }, true);
+    btn('↻ 重播', () => { t = 0; playing = true; last = performance.now(); playBtn.textContent = '❚❚ 暂停'; });
+    const clock = document.createElement('div'); clock.className = 'lbl'; clock.style.margin = '.2rem 0 .4rem'; rail.appendChild(clock);
+    const updateClock = () => { clock.textContent = `${t.toFixed(1)} / ${duration.toFixed(1)} s`; };
+    if(layers.length > 1){
+      const lb = document.createElement('div'); lb.className = 'lbl'; lb.textContent = '图层'; rail.appendChild(lb);
+      layers.forEach(l => {
+        const e = btn(`${ROLE_LABEL[l.role] || l.role} · ${l.animation}`, () => { l.on = !l.on; e.classList.toggle('on', l.on); }, true);
+      });
+    }
+
+    player = { dispose(){ dead = true; cancelAnimationFrame(raf); try{ renderer.dispose(); }catch(e){} try{ gl.getExtension('WEBGL_lose_context')?.loseContext(); }catch(e){} } };
+    setLoading(false);
+    raf = requestAnimationFrame(loop);
+  }catch(e){ if(tk === token) setLoading(true, '加载失败: ' + e.message, true); }
+}
+
 function buildAnimRail(pl, anims, active){
   const rail = document.getElementById('anim-rail');
   if(anims.length < 2){ rail.innerHTML = ''; return; }
