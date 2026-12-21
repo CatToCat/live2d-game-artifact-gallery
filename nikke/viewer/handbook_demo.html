@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIKKE · 角色图鉴 (demo)</title>
+<link rel="stylesheet" href="../../shared/vendor/spine-player.css">
+<style>
+  :root{
+    --abyss:#13284a; --foam:#b4c6e6; --accent:#e0455f; --ivory:#eef3f8;
+    --line:rgba(180,198,230,.14);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    --header-h:66px; --page-x:clamp(1rem,3.5vw,2.6rem);
+    --chip:#3a3d44; --chip-on:#1aa6ef;
+    --e-Fire:#e2453b; --e-Water:#2f8de4; --e-Wind:#3fbf6a; --e-Electronic:#b25ee8; --e-Iron:#e8a42a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--abyss); color:var(--ivory); font-family:var(--sans); min-height:100vh; -webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+
+  header{
+    display:flex; align-items:center; gap:1.2rem; height:var(--header-h);
+    padding:0 var(--page-x); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:30; background:rgba(19,40,74,.96); backdrop-filter:blur(10px);
+  }
+  .home-link{font-family:var(--mono); font-size:.72rem; letter-spacing:.24em; color:var(--accent);
+    border:1px solid var(--accent); padding:.28rem .5rem; border-radius:2px; text-decoration:none}
+  .home-link:hover{background:var(--accent); color:var(--abyss)}
+  h1{font-size:1.28rem; font-weight:600}
+  h1 small{display:block; font-family:var(--mono); font-size:.66rem; color:var(--foam); letter-spacing:.18em; margin-top:.2rem; font-weight:400}
+  .nav-tabs{margin-left:auto; display:flex; gap:.3rem; background:rgba(8,20,44,.25); padding:.28rem; border-radius:8px}
+  .nav-tabs a{font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--foam);
+    padding:.42rem .8rem; border-radius:5px; text-decoration:none; white-space:nowrap}
+  .nav-tabs a:hover{color:var(--ivory)}
+  .nav-tabs a.on{background:var(--accent); color:var(--abyss); font-weight:600}
+
+  /* ───────── 列表（仿游戏内妮姬列表） ───────── */
+  #list-view{
+    min-height:calc(100vh - var(--header-h));
+    background:linear-gradient(180deg,#e9ebee,#f6f7f8 240px); color:#222;
+    padding:1.4rem var(--page-x) 3rem;
+  }
+  .fboard{
+    max-width:1500px; margin:0 auto 1.1rem; background:#fff; border-radius:6px;
+    box-shadow:0 2px 10px rgba(30,40,60,.08); border:1px solid #e1e4e8; overflow:hidden;
+  }
+  .fb-top{display:flex; align-items:center; gap:.8rem; padding:.75rem 1rem; background:#2b2d33; color:#fff; flex-wrap:wrap}
+  .fb-top .search{height:38px; width:240px; border:none; border-radius:4px; padding:0 .8rem; background:#fff; color:#222; outline:2px solid transparent}
+  .fb-top .search:focus{outline-color:var(--chip-on)}
+  .fb-top .count{font-size:.82rem; color:#c9ced6}
+  .fb-top .count b{color:#ffd34d; font-size:1rem; margin:0 .15rem}
+  .fb-top .sorts{margin-left:auto; display:flex; align-items:center; gap:.3rem}
+  .fb-top .sorts span{font-size:.75rem; color:#9aa3ad; margin-right:.2rem}
+  .fb-top .sorts button{height:32px; padding:0 .8rem; border:1px solid #4a4d55; background:transparent; color:#ddd; border-radius:3px; font-size:.78rem; font-weight:600; cursor:pointer; white-space:nowrap}
+  .fb-top .sorts button:hover{border-color:#8a8f99; color:#fff}
+  .fb-top .sorts button.on{background:var(--chip-on); border-color:var(--chip-on); color:#fff}
+  .fb-top .reset{height:32px; padding:0 .9rem; border:1px solid #c4323f; background:transparent; color:#ff8a95; border-radius:3px; font-size:.78rem; font-weight:700; cursor:pointer}
+  .fb-top .reset:hover{background:#c4323f; color:#fff}
+  .fb-top .reset[disabled]{opacity:.35; cursor:default; background:transparent; color:#ff8a95}
+
+  .fb-rows{display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fb-row{display:flex; align-items:center; gap:.8rem; padding:.6rem 1rem; border-top:1px solid #eef0f3}
+  .fb-row:nth-child(odd){border-right:1px solid #eef0f3}
+  .fb-row .lb{flex:0 0 3.2rem; font-size:.8rem; font-weight:800; color:#555; letter-spacing:.1em}
+  .chips{display:flex; flex-wrap:wrap; gap:.35rem}
+  .chip{
+    height:34px; min-width:64px; padding:0 .8rem; border:none; border-radius:3px; background:var(--chip); color:#fff;
+    font-size:.8rem; font-weight:700; cursor:pointer; box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem; transition:.12s;
+  }
+  .chip:hover{filter:brightness(1.25)}
+  .chip.on{background:var(--chip-on)}
+  .chip.roman{font-family:"Times New Roman",serif; font-size:1rem; min-width:56px}
+  .chip .dot{width:10px; height:10px; border-radius:50%; background:var(--ec); box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+  .chip .ct{font-size:.66rem; opacity:.6; font-weight:600}
+  @media (max-width:960px){
+    .fb-rows{grid-template-columns:1fr}
+    .fb-row:nth-child(odd){border-right:none}
+    .fb-top .sorts{margin-left:0}
+  }
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:.9rem .6rem; max-width:1500px; margin:0 auto}
+  .ncard{
+    position:relative; aspect-ratio:1/2; cursor:pointer; border-radius:3px; overflow:hidden;
+    background:linear-gradient(180deg,#d7dade,#b9bdc4);
+    border:3px solid var(--frame,#9aa0a8); transition:transform .15s;
+  }
+  .ncard[data-r="SSR"]{--frame:#f0a020; background:linear-gradient(180deg,#f6d79a,#d9a54a)}
+  .ncard[data-r="SR"]{--frame:#9b5de5; background:linear-gradient(180deg,#d9c6f3,#a888d8)}
+  .ncard[data-r="R"]{--frame:#3c8fe0; background:linear-gradient(180deg,#c7dcf3,#89aedc)}
+  .ncard:hover{transform:translateY(-4px); z-index:2; box-shadow:0 8px 18px rgba(0,0,0,.3)}
+  .ncard img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top}
+  .ncard .side{position:absolute; top:4px; left:3px; display:flex; flex-direction:column; gap:3px; z-index:1}
+  .ncard .side i{
+    width:20px; height:20px; display:grid; place-items:center; font-style:normal;
+    font-size:.6rem; font-weight:800; color:#fff; background:#2b2d33;
+    clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  }
+  .ncard .side i.el{background:var(--ec)}
+  .ncard .side i.bu{font-family:"Times New Roman",serif}
+  .ncard .wp{position:absolute; top:4px; right:3px; z-index:1; font-size:.56rem; font-weight:800; letter-spacing:.02em;
+    background:rgba(20,20,24,.78); color:#fff; padding:.08rem .28rem; border-radius:2px}
+  .ncard .foot{
+    position:absolute; left:0; right:0; bottom:0; z-index:1; padding:1.4rem .3rem .3rem;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 55%);
+    color:#ffd34d; font-size:.72rem; font-weight:700; text-align:center;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000;
+  }
+  .ncard .foot small{display:block; color:#ddd; font-size:.56rem; font-weight:400; margin-top:1px}
+  .ncard .skins{position:absolute; bottom:2.3rem; right:3px; z-index:1; font-size:.56rem; font-weight:700;
+    background:var(--chip-on); color:#fff; padding:.05rem .3rem; border-radius:2px}
+  .empty{text-align:center; color:#888; padding:4rem 0}
+
+  /* ───────── 详情（仿游戏内时装展示） ───────── */
+  #detail-view{
+    display:none; position:fixed; inset:0; z-index:40; color:#222; overflow:hidden;
+    background:
+      linear-gradient(rgba(150,170,190,.18) 1px,transparent 1px) 0 0/48px 48px,
+      linear-gradient(90deg,rgba(150,170,190,.18) 1px,transparent 1px) 0 0/48px 48px,
+      radial-gradient(1200px 700px at 50% 40%,#ffffff,#e7edf2);
+  }
+  #detail-view.on{display:block}
+  #player-container{position:absolute; inset:0 0 200px 0; transform-origin:0 0; cursor:grab; touch-action:none}
+  #player-container.dragging{cursor:grabbing}
+  #player-container .spine-player{background:transparent!important}
+  #player-container canvas{width:100%!important; height:100%!important; display:block}
+  .loading{position:absolute; inset:0; display:none; place-items:center; z-index:6; color:#556; letter-spacing:.2em; font-size:.85rem; pointer-events:none}
+  .loading.on{display:grid}
+  .loading.err{color:var(--accent)}
+
+  .d-title{position:absolute; top:22px; left:50%; transform:translateX(-50%); z-index:8; text-align:center; pointer-events:none}
+  .d-title .nm{font-size:1.5rem; font-weight:800; letter-spacing:.04em}
+  .d-title .meta{display:flex; flex-wrap:wrap; gap:.35rem; justify-content:center; margin-top:.35rem}
+  .d-title .meta span{font-size:.68rem; font-weight:700; color:#fff; background:#2b2d33; padding:.12rem .45rem; border-radius:2px; white-space:nowrap}
+  .d-title .meta span.el{background:var(--ec)}
+
+  .skin-label{
+    position:absolute; top:84px; right:0; z-index:8; min-width:230px; text-align:right;
+    background:#fff; border-radius:22px 0 0 22px; padding:.75rem 1.4rem .75rem 1.6rem;
+    box-shadow:0 6px 20px rgba(40,60,90,.15);
+  }
+  .skin-label small{display:block; font-size:.66rem; color:#888; font-weight:600}
+  .skin-label b{display:block; font-size:1.7rem; font-weight:900; color:#c4323f; line-height:1.15; letter-spacing:.02em}
+  .skin-label em{display:block; font-style:normal; font-size:.68rem; color:#666; margin-top:.25rem; max-width:260px; margin-left:auto}
+
+  .pose-rail{position:absolute; top:210px; right:0; z-index:8; display:flex; flex-direction:column; align-items:flex-end; gap:.7rem}
+  .pose-rail button{
+    height:54px; width:160px; border:none; cursor:pointer; border-radius:27px 0 0 27px;
+    background:#fff; color:#333; font-size:1.02rem; font-weight:800; padding:0 1.2rem 0 .9rem;
+    box-shadow:0 4px 14px rgba(40,60,90,.16); transition:.15s; display:flex; align-items:center; gap:.7rem;
+  }
+  .pose-rail button:hover{background:#f3e3e5; color:#c4323f}
+  .pose-rail button .ic{flex:0 0 auto; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:#2b2d33; color:#fff; font-size:.85rem}
+  .pose-rail button .tx{white-space:nowrap}
+  .pose-rail button.on{background:#c4323f; color:#fff; width:180px}
+  .pose-rail button.on .ic{background:#fff; color:#c4323f}
+  .pose-rail button.na{opacity:.45; cursor:not-allowed; background:#eef0f3}
+  .pose-rail button.na:hover{background:#eef0f3; color:#333}
+  .pose-rail button.na .tx::after{content:'（无资源）'; font-size:.7rem; font-weight:600; color:#889}
+
+  .anim-rail{position:absolute; top:200px; left:76px; z-index:8; display:flex; flex-direction:column; gap:.45rem; max-height:calc(100vh - 440px); overflow:auto; padding-right:4px}
+  .anim-rail button{min-width:150px; border:1px solid #c9d0d8; background:rgba(255,255,255,.9); color:#333; font-size:.92rem; padding:.55rem .9rem; border-radius:4px; cursor:pointer; text-align:left; font-family:var(--mono); transition:.12s}
+  .anim-rail button:hover{border-color:#c4323f; color:#c4323f}
+  .anim-rail button.on{background:#c4323f; color:#fff; border-color:#c4323f}
+  .anim-rail .lbl{font-size:.76rem; color:#889; letter-spacing:.15em; margin-bottom:.1rem}
+
+  .skin-strip{
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:8;
+    display:flex; align-items:flex-end; gap:10px; max-width:max(320px,calc(100vw - 300px)); overflow-x:auto; padding:10px 8px 6px;
+  }
+  .skin-strip .sk{
+    flex:0 0 auto; width:96px; height:150px; border-radius:4px; overflow:hidden; cursor:pointer; position:relative;
+    border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.22); opacity:.75; transition:.15s; background:#cfd5dc;
+  }
+  .skin-strip .sk img{width:100%; height:100%; object-fit:cover; object-position:top}
+  .skin-strip .sk:hover{opacity:1; transform:translateY(-4px)}
+  .skin-strip .sk.on{width:116px; height:180px; opacity:1; border-color:var(--chip-on); transform:none}
+  .skin-strip .sk span{position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.72); color:#fff; font-size:.74rem; font-weight:700; text-align:center; padding:4px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  .d-back{
+    position:absolute; left:0; bottom:22px; z-index:9; height:52px; padding:0 2.2rem 0 1.3rem; border:none; cursor:pointer;
+    background:linear-gradient(90deg,#1690e0,#29b6f6); color:#fff; font-weight:800; font-size:1.1rem; letter-spacing:.08em;
+    clip-path:polygon(0 0,100% 0,86% 100%,0 100%); transition:filter .12s;
+  }
+  .d-back:hover{filter:brightness(1.1)}
+  .d-nav{position:absolute; top:max(58%, 530px); z-index:8; transform:translateY(-50%); width:64px; height:110px; border:none; border-radius:6px; background:transparent; cursor:pointer; font-size:4.6rem; line-height:1; color:#9aa4b0; transition:.15s}
+  .d-nav:hover{color:#c4323f; background:rgba(255,255,255,.6)}
+  .d-nav.prev{left:4px} .d-nav.next{right:4px}
+  .d-hint{position:absolute; right:18px; bottom:22px; z-index:7; font-size:.66rem; color:#8a96a4; text-align:right; line-height:1.6}
+
+  .voice-btn{
+    position:absolute; top:22px; left:22px; z-index:9; height:46px; padding:0 1.1rem; border:none; border-radius:23px;
+    background:#2b2d33; color:#fff; font-size:.95rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:.5rem;
+    box-shadow:0 4px 14px rgba(0,0,0,.2); transition:.15s;
+  }
+  .voice-btn:hover{background:#c4323f}
+  .voice-btn span{font-size:.7rem; background:rgba(255,255,255,.18); padding:.05rem .45rem; border-radius:9px}
+  .voice-panel{
+    position:absolute; top:0; left:0; bottom:0; z-index:12; width:min(420px,92vw);
+    background:rgba(255,255,255,.97); box-shadow:6px 0 28px rgba(30,40,60,.2);
+    display:flex; flex-direction:column; transform:translateX(-105%); transition:transform .22s ease;
+  }
+  .voice-panel.open{transform:none}
+  .vp-head{display:flex; align-items:center; gap:.7rem; padding:1rem 1rem .6rem}
+  .vp-head b{font-size:1.1rem; font-weight:900}
+  .vp-lang{display:flex; gap:.25rem; margin-left:auto}
+  .vp-lang button{height:30px; padding:0 .7rem; border:1px solid #c9d0d8; background:#fff; border-radius:3px; font-size:.78rem; font-weight:700; cursor:pointer; color:#444}
+  .vp-lang button.on{background:#c4323f; border-color:#c4323f; color:#fff}
+  .vp-close{width:34px; height:34px; border:none; background:#eef0f3; border-radius:50%; cursor:pointer; font-size:.9rem; color:#555}
+  .vp-close:hover{background:#c4323f; color:#fff}
+  .vp-sub{display:flex; align-items:center; gap:.6rem; padding:0 1rem .7rem; font-size:.72rem; color:#778; border-bottom:1px solid #e6e9ed}
+  .vp-sub span{flex:1; line-height:1.5}
+  .vp-sub label{display:flex; align-items:center; gap:.3rem; white-space:nowrap}
+  .vp-sub input{width:80px; accent-color:#c4323f}
+  .vp-list{flex:1; overflow-y:auto; padding:.4rem .7rem 1.2rem}
+  .vp-list .vg{display:flex; justify-content:space-between; font-size:.74rem; font-weight:800; color:#889; letter-spacing:.15em; padding:.9rem .3rem .4rem}
+  .vp-list .vg span{font-weight:600; letter-spacing:0}
+  .vl{
+    width:100%; display:flex; gap:.7rem; align-items:flex-start; text-align:left; cursor:pointer;
+    background:#f5f6f8; border:1px solid transparent; border-radius:6px; padding:.6rem .7rem; margin-bottom:.35rem; transition:.12s; color:#333;
+  }
+  .vl:hover{border-color:#c4323f; background:#fff}
+  .vl .vi{flex:0 0 28px; height:28px; display:grid; place-items:center; border-radius:50%; background:#2b2d33; color:#fff; font-style:normal; font-size:.65rem}
+  .vl .vt{display:flex; flex-direction:column; gap:.2rem; min-width:0}
+  .vl b{font-size:.85rem; font-weight:800}
+  .vl b em{font-style:normal; font-size:.62rem; color:#fff; background:#e0457f; padding:.05rem .35rem; border-radius:3px; margin-left:.4rem; vertical-align:1px}
+  .vl small{font-size:.78rem; color:#667; line-height:1.5}
+  .vl.on{background:#c4323f; color:#fff; border-color:#c4323f}
+  .vl.on small{color:rgba(255,255,255,.85)}
+  .vl.on .vi{background:#fff; color:#c4323f}
+  .v-empty{text-align:center; color:#99a; padding:3rem 0}
+  .d-sub{
+    position:absolute; left:50%; bottom:230px; transform:translate(-50%,10px); z-index:11; max-width:min(720px,80vw);
+    background:rgba(20,22,28,.85); color:#fff; font-size:1.05rem; font-weight:600; line-height:1.6; text-align:center;
+    padding:.7rem 1.4rem; border-radius:6px; white-space:pre-line; opacity:0; pointer-events:none; transition:.2s;
+  }
+  .d-sub.on{opacity:1; transform:translate(-50%,0)}
+  @media (max-width:820px){
+    .pose-rail button{width:120px; height:46px; font-size:.9rem}
+    .pose-rail button.on{width:136px}
+    .anim-rail{left:60px; max-height:calc(100vh - 520px)}
+    .anim-rail button{min-width:110px; font-size:.8rem; padding:.45rem .7rem}
+    .skin-strip{bottom:90px}
+    .skin-strip .sk{width:72px; height:112px}
+    .skin-strip .sk.on{width:86px; height:134px}
+    .d-hint{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="../../index.html">← 首页</a>
+  <h1>NIKKE<small>角色图鉴 / HANDBOOK DEMO</small></h1>
+  <nav class="nav-tabs">
+    <a href="index.html">全部</a>
+    <a href="index.html">角色</a>
+    <a href="index.html">活动</a>
+    <a href="index.html">剧情</a>
+    <a href="index.html">其它</a>
+    <a class="on" href="handbook_demo.html">角色图鉴</a>
+  </nav>
+</header>
+
+<section id="list-view">
+  <div class="fboard">
+    <div class="fb-top">
+      <input class="search" id="q" placeholder="搜索妮姬（中/英名）…" autocomplete="off">
+      <span class="count" id="hint"></span>
+      <div class="sorts" id="f-sort"><span>排序</span></div>
+      <button class="reset" id="freset" disabled>重置筛选</button>
+    </div>
+    <div class="fb-rows">
+      <div class="fb-row"><span class="lb">阶段</span><div class="chips" id="f-burst"></div></div>
+      <div class="fb-row"><span class="lb">职业</span><div class="chips" id="f-class"></div></div>
+      <div class="fb-row"><span class="lb">代码</span><div class="chips" id="f-element"></div></div>
+      <div class="fb-row"><span class="lb">武器</span><div class="chips" id="f-weapon"></div></div>
+      <div class="fb-row"><span class="lb">企业</span><div class="chips" id="f-corp"></div></div>
+      <div class="fb-row"><span class="lb">稀有度</span><div class="chips" id="f-rarity"></div></div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="detail-view">
+  <div id="player-container"></div>
+  <div class="loading" id="loading">加载模型…</div>
+  <div class="d-title"><div class="nm" id="d-name"></div><div class="meta" id="d-meta"></div></div>
+  <div class="skin-label"><small>时装</small><b id="d-skin">基础时装</b><em id="d-skin-desc"></em></div>
+  <div class="pose-rail" id="pose-rail"></div>
+  <div class="anim-rail" id="anim-rail"></div>
+  <button class="d-nav prev" id="d-prev" title="上一位 (←)">‹</button>
+  <button class="d-nav next" id="d-next" title="下一位 (→)">›</button>
+  <div class="skin-strip" id="skin-strip"></div>
+  <button class="d-back" id="d-back">⇦ 返回</button>
+  <div class="d-hint">拖拽移动 · 滚轮缩放 · 双击复位<br>← → 切换妮姬 · Esc 返回</div>
+  <button class="voice-btn" id="voice-btn" title="角色语音">🎙 语音 <span id="voice-count">—</span></button>
+  <aside class="voice-panel" id="voice-panel">
+    <div class="vp-head">
+      <b>角色语音</b>
+      <div class="vp-lang" id="voice-lang"></div>
+      <button class="vp-close" id="voice-close" title="关闭">✕</button>
+    </div>
+    <div class="vp-sub"><span id="voice-cv"></span><label>🔈<input type="range" id="voice-vol" min="0" max="1" step="0.05"></label></div>
+    <div class="vp-list" id="voice-list"></div>
+  </aside>
+  <div class="d-sub" id="d-sub"></div>
+</section>
+
+<script src="../../shared/vendor/spine-player4.0.js"></script>
+<script src="../../shared/vendor/spine-player4.1.js"></script>
+<script>
+const L = {
+  burst:   { I:'I', II:'II', III:'III' },
+  class:   { Attacker:'火力型', Defender:'防御型', Supporter:'辅助型' },
+  element: { Fire:'燃烧', Water:'水冷', Wind:'风压', Electronic:'电击', Iron:'铁甲' },
+  weapon:  { AR:'AR', SMG:'SMG', SG:'SG', SR:'SR', RL:'RL', MG:'MG' },
+  corp:    { ELYSION:'极乐净土', MISSILIS:'米西利斯', TETRA:'泰特拉', PILGRIM:'朝圣者', ABNORMAL:'反常' },
+  rarity:  { SSR:'SSR', SR:'SR', R:'R' },
+};
+const CLASS_IC = { Attacker:'攻', Defender:'防', Supporter:'辅' };
+const POSES = [ ['fb','立绘','◆'], ['cover','掩体','▲'], ['aim','对战','✛'], ['skillcut','爆裂','✦'] ];
+const SORTS = [ ['rarity','稀有度'], ['name','名称'], ['id','编号'], ['skins','时装数'] ];
+const RANK = { SSR:3, SR:2, R:1 };
+
+const st = { burst:new Set(), class:new Set(), element:new Set(), weapon:new Set(), corp:new Set(), rarity:new Set(), q:'', sort:'rarity' };
+let data = [], manifest = {}, list = [];
+const cur = { i:-1, skin:0, pose:'fb' };
+let player = null, token = 0;
+
+async function boot(){
+  const [hb, mf] = await Promise.all([
+    fetch('nikke_handbook.json').then(r=>r.json()),
+    fetch('nikke_manifest.json').then(r=>r.json()),
+  ]);
+  data = hb.characters;
+  mf.characters.forEach(c => manifest[c.id] = c);
+  setupFilters();
+  setupStageDrag();
+  setupVoicePanel();
+  render();
+  document.getElementById('d-back').onclick = closeDetail;
+  document.getElementById('d-prev').onclick = () => step(-1);
+  document.getElementById('d-next').onclick = () => step(1);
+  addEventListener('keydown', e => {
+    if(!document.getElementById('detail-view').classList.contains('on')) return;
+    if(e.key === 'Escape'){
+      if(document.getElementById('voice-panel').classList.contains('open')) closeVoicePanel(); else closeDetail();
+    }
+    else if(e.key === 'ArrowLeft') step(-1);
+    else if(e.key === 'ArrowRight') step(1);
+  });
+}
+
+const FKEYS = ['burst','class','element','weapon','corp','rarity'];
+function setupFilters(){
+  for(const key of FKEYS){
+    const box = document.getElementById('f-'+key);
+    Object.entries(L[key]).forEach(([v,label]) => {
+      const n = data.filter(c => c[key] === v).length;
+      const b = document.createElement('button');
+      b.className = 'chip' + (key === 'burst' ? ' roman' : ''); b.dataset.v = v;
+      b.innerHTML = (key === 'element' ? `<i class="dot" style="--ec:var(--e-${v})"></i>` : '') +
+        `${label}<span class="ct">${n}</span>`;
+      b.onclick = () => { toggle(st[key], v); b.classList.toggle('on', st[key].has(v)); render(); };
+      box.appendChild(b);
+    });
+  }
+  const sb = document.getElementById('f-sort');
+  SORTS.forEach(([v,label]) => {
+    const b = document.createElement('button');
+    b.className = v === st.sort ? 'on' : ''; b.textContent = label;
+    b.onclick = () => { st.sort = v; sb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); render(); };
+    sb.appendChild(b);
+  });
+  document.getElementById('freset').onclick = () => {
+    FKEYS.forEach(k => st[k].clear());
+    st.q = ''; document.getElementById('q').value = '';
+    document.querySelectorAll('.fb-rows .chip').forEach(x=>x.classList.remove('on'));
+    render();
+  };
+  let t; document.getElementById('q').oninput = e => { clearTimeout(t); t = setTimeout(()=>{ st.q = e.target.value.trim().toLowerCase(); render(); }, 150); };
+}
+const toggle = (s,v) => s.has(v) ? s.delete(v) : s.add(v);
+
+function filtered(){
+  const has = (s,v) => !s.size || s.has(v);
+  let r = data.filter(c =>
+    (!st.burst.size || c.burst === 'All' || st.burst.has(c.burst)) &&
+    has(st.class,c.class) && has(st.element,c.element) && has(st.weapon,c.weapon) &&
+    has(st.corp,c.corp) && has(st.rarity,c.rarity) &&
+    (!st.q || c.name.toLowerCase().includes(st.q) || c.en.toLowerCase().includes(st.q) || c.id.includes(st.q))
+  );
+  const by = {
+    rarity: (a,b) => RANK[b.rarity]-RANK[a.rarity] || a.id.localeCompare(b.id),
+    name:   (a,b) => a.name.localeCompare(b.name,'zh'),
+    id:     (a,b) => a.id.localeCompare(b.id),
+    skins:  (a,b) => b.skins.length-a.skins.length || a.id.localeCompare(b.id),
+  }[st.sort];
+  return r.sort(by);
+}
+
+function render(){
+  list = filtered();
+  const n = FKEYS.reduce((s,k)=>s+st[k].size,0);
+  document.getElementById('freset').disabled = !n && !st.q;
+  document.getElementById('hint').innerHTML = `共<b>${list.length}</b>位妮姬` + (n ? ` · 已选 ${n} 项筛选` : '');
+  const grid = document.getElementById('grid');
+  if(!list.length){ grid.innerHTML = '<div class="empty" style="grid-column:1/-1">没有符合条件的妮姬</div>'; return; }
+  grid.innerHTML = list.map((c,i) => `
+    <div class="ncard" data-r="${c.rarity}" data-i="${i}" title="${c.name} / ${c.en}">
+      <img loading="lazy" src="${c.card}" alt="" referrerpolicy="no-referrer">
+      <div class="side">
+        <i class="el" style="--ec:var(--e-${c.element})">${L.element[c.element][0]}</i>
+        <i>${CLASS_IC[c.class]}</i>
+        <i class="bu">${c.burst==='All'?'A':c.burst}</i>
+      </div>
+      <span class="wp">${c.weapon}</span>
+      ${c.skins.length>1?`<span class="skins">${c.skins.length-1} 时装</span>`:''}
+      <div class="foot">${c.name}<small>${c.rarity} · ${L.corp[c.corp]}</small></div>
+    </div>`).join('');
+  grid.querySelectorAll('.ncard').forEach(el => el.onclick = () => openDetail(+el.dataset.i));
+}
+
+/* ───────── 详情 ───────── */
+function openDetail(i){
+  cur.i = i; cur.skin = 0; cur.pose = 'fb';
+  document.getElementById('detail-view').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  renderDetail();
+}
+function closeDetail(){
+  dispose(); token++; stopVoice(); closeVoicePanel();
+  document.getElementById('detail-view').classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+/* ───────── 语音 ───────── */
+const VOICE_LANGS = [ ['ja','日语'], ['ko','韩语'], ['en','英语'] ];
+const VOICE_GROUPS = { 1:'大厅', 2:'前哨基地', 3:'成长 / 好感', 4:'部队 / 出击', 5:'战斗' };
+const VOICE_KEY = 'nikke.handbook.voice';
+const voiceState = Object.assign({ lang:'ja', burstOn:true, volume:.8 }, JSON.parse(localStorage.getItem(VOICE_KEY) || '{}'));
+const saveVoiceState = () => localStorage.setItem(VOICE_KEY, JSON.stringify(voiceState));
+const voiceCache = {};
+const audio = new Audio();
+audio.volume = voiceState.volume;
+let playingLine = null;
+
+function loadVoices(id){
+  if(!voiceCache[id]) voiceCache[id] = fetch(`voices/${id}.json`).then(r => r.ok ? r.json() : { cv:{}, lines:[] }).catch(() => ({ cv:{}, lines:[] }));
+  return voiceCache[id];
+}
+// 当前时装的台词：时装序号取自皮肤目录后缀（c170_04 → 4）；时装无专属台词时回退到基础时装
+const skinIndex = s => { const m = /_(\d+)$/.exec(s.id); return m ? +m[1] : 0; };
+async function currentLines(){
+  const c = list[cur.i];
+  const v = await loadVoices(c.id);
+  const k = skinIndex(c.skins[cur.skin]);
+  const own = v.lines.filter(l => l.skin === k);
+  return own.length ? own : v.lines.filter(l => l.skin === 0);
+}
+function refreshVoices(){
+  const c = list[cur.i];
+  currentLines().then(lines => {
+    if(c !== list[cur.i]) return;
+    document.getElementById('voice-count').textContent = lines.length;
+    if(document.getElementById('voice-panel').classList.contains('open')) renderVoicePanel();
+  });
+}
+function playVoice(line, opt = {}){
+  const src = line.audio[voiceState.lang] || line.audio.ja || Object.values(line.audio)[0];
+  if(!src) return;
+  playingLine = line;
+  audio.src = src; audio.currentTime = 0;
+  audio.play().catch(() => {});
+  showSubtitle(line.text);
+  if(!opt.quiet) markPlaying();
+}
+function stopVoice(){ audio.pause(); playingLine = null; markPlaying(); hideSubtitle(); }
+audio.addEventListener('ended', () => { playingLine = null; markPlaying(); hideSubtitle(800); });
+
+let subTimer = 0;
+function showSubtitle(text){
+  const el = document.getElementById('d-sub');
+  clearTimeout(subTimer);
+  el.textContent = text; el.classList.toggle('on', !!text);
+}
+function hideSubtitle(delay = 0){
+  clearTimeout(subTimer);
+  subTimer = setTimeout(() => document.getElementById('d-sub').classList.remove('on'), delay);
+}
+function markPlaying(){
+  document.querySelectorAll('#voice-list .vl').forEach(el => el.classList.toggle('on', !!playingLine && el.dataset.key === playingLine.key && +el.dataset.skin === playingLine.skin));
+}
+
+function closeVoicePanel(){ document.getElementById('voice-panel').classList.remove('open'); }
+async function renderVoicePanel(){
+  const panel = document.getElementById('voice-panel');
+  const c = list[cur.i];
+  const v = await loadVoices(c.id);
+  const lines = await currentLines();
+  if(c !== list[cur.i]) return;
+  document.getElementById('voice-count').textContent = lines.length;
+  document.getElementById('voice-cv').textContent =
+    VOICE_LANGS.filter(([k]) => v.cv[k]).map(([k,n]) => `${n} CV：${v.cv[k]}`).join('  ·  ') || '暂无声优信息';
+  document.getElementById('voice-lang').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === voiceState.lang));
+  const box = document.getElementById('voice-list');
+  if(!lines.length){ box.innerHTML = '<div class="v-empty">该妮姬暂无语音数据</div>'; return; }
+  const groups = {};
+  lines.forEach(l => (groups[l.group] = groups[l.group] || []).push(l));
+  box.innerHTML = Object.keys(groups).sort((a,b)=>a-b).map(g =>
+    `<div class="vg">${VOICE_GROUPS[g] || '其它'}<span>${groups[g].length}</span></div>` +
+    groups[g].map(l => `
+      <button class="vl" data-key="${l.key}" data-skin="${l.skin}">
+        <i class="vi">▶</i>
+        <span class="vt"><b>${l.label}${l.love ? '<em>好感</em>' : ''}</b><small>${l.text.replace(/\n/g,' ')}</small></span>
+      </button>`).join('')).join('');
+  const byKey = new Map(lines.map(l => [l.key + '|' + l.skin, l]));
+  box.querySelectorAll('.vl').forEach(el => el.onclick = () => {
+    const l = byKey.get(el.dataset.key + '|' + el.dataset.skin);
+    if(playingLine === l && !audio.paused) stopVoice(); else playVoice(l);
+  });
+  markPlaying();
+}
+function setupVoicePanel(){
+  const panel = document.getElementById('voice-panel');
+  document.getElementById('voice-btn').onclick = () => {
+    panel.classList.toggle('open');
+    if(panel.classList.contains('open')) renderVoicePanel();
+  };
+  document.getElementById('voice-close').onclick = closeVoicePanel;
+  const lang = document.getElementById('voice-lang');
+  lang.innerHTML = VOICE_LANGS.map(([k,n]) => `<button data-lang="${k}">${n}</button>`).join('');
+  lang.querySelectorAll('button').forEach(b => b.onclick = () => {
+    voiceState.lang = b.dataset.lang; saveVoiceState();
+    lang.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    if(playingLine) playVoice(playingLine);
+  });
+  const vol = document.getElementById('voice-vol');
+  vol.value = voiceState.volume;
+  vol.oninput = () => { audio.volume = voiceState.volume = +vol.value; saveVoiceState(); };
+}
+function step(d){
+  if(!list.length) return;
+  cur.i = (cur.i + d + list.length) % list.length; cur.skin = 0; cur.pose = 'fb';
+  renderDetail();
+}
+
+function renderDetail(){
+  resetView(); stopVoice();
+  const c = list[cur.i];
+  document.getElementById('d-name').textContent = c.name;
+  document.getElementById('d-meta').innerHTML =
+    `<span>${c.rarity}</span><span class="el" style="--ec:var(--e-${c.element})">${L.element[c.element]}</span>`+
+    `<span>${L.class[c.class]}</span><span>${c.weapon}</span><span>${L.corp[c.corp]}</span><span>爆裂 ${c.burst}</span>`;
+  const strip = document.getElementById('skin-strip');
+  strip.innerHTML = c.skins.map((s,k) =>
+    `<div class="sk${k===cur.skin?' on':''}" data-k="${k}" title="${s.name}"><img src="${s.card||c.card}" referrerpolicy="no-referrer"><span>${s.name}</span></div>`).join('');
+  strip.querySelectorAll('.sk').forEach(el => el.onclick = () => {
+    const k = +el.dataset.k; if(k === cur.skin) return;
+    cur.skin = k; renderDetail();
+  });
+  renderSkin();
+}
+
+function renderSkin(){
+  const c = list[cur.i], s = c.skins[cur.skin];
+  document.getElementById('d-skin').textContent = s.name;
+  document.getElementById('d-skin-desc').textContent = s.desc || '';
+  refreshVoices();
+  if(!s.poses.includes(cur.pose) && !(cur.pose === 'skillcut' && s.burst)) cur.pose = s.poses.includes('fb') ? 'fb' : s.poses[0];
+  const rail = document.getElementById('pose-rail');
+  rail.innerHTML = '';
+  POSES.forEach(([p,label,ic]) => {
+    const has = s.poses.includes(p) || (p === 'skillcut' && s.burst);
+    if(!has && p !== 'skillcut') return;
+    const b = document.createElement('button');
+    b.className = p === cur.pose ? 'on' : '';
+    b.innerHTML = `<span class="ic">${ic}</span><span class="tx">${label}</span>`;
+    b.title = has ? label : '暂无爆裂演出资源';
+    if(!has){ b.disabled = true; b.classList.add('na'); rail.appendChild(b); return; }
+    b.onclick = () => { if(p===cur.pose) return; cur.pose = p; renderSkin(); };
+    rail.appendChild(b);
+  });
+  loadSpine(manifest[s.id], cur.pose);
+}
+
+/* ───────── Spine ───────── */
+const LOOP_RE = /(^|_)(idle|stand|standby|wait|loop)(\b|_|$)/i;
+const findIdle = a => a.find(x=>/(^|_)idle($|_)/i.test(x)) || a.find(x=>LOOP_RE.test(x)) || null;
+function playAnim(pl, anims, name){
+  const loop = LOOP_RE.test(name);
+  pl.setAnimation(name, loop);
+  const idle = findIdle(anims);
+  if(!loop && idle && idle !== name) try{ pl.addAnimation(idle, true, 0); }catch(e){}
+  pl.play();
+}
+function dispose(){
+  if(player){ try{ player.dispose(); }catch(e){} player = null; }
+  document.getElementById('player-container').innerHTML = '';
+  document.getElementById('anim-rail').innerHTML = '';
+}
+
+/* 拖拽平移 / 滚轮缩放 / 双击复位：直接变换画布容器 */
+const view = { x:0, y:0, s:1 };
+function applyView(){
+  document.getElementById('player-container').style.transform =
+    `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+}
+function resetView(){ view.x = 0; view.y = 0; view.s = 1; applyView(); }
+function setupStageDrag(){
+  const el = document.getElementById('player-container');
+  let drag = null;
+  el.addEventListener('pointerdown', e => {
+    if(e.button !== 0) return;
+    drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, x:view.x, y:view.y };
+    el.setPointerCapture(e.pointerId); el.classList.add('dragging');
+  });
+  el.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    view.x = drag.x + e.clientX - drag.sx; view.y = drag.y + e.clientY - drag.sy; applyView();
+  });
+  const end = e => { if(drag && e.pointerId === drag.id){ drag = null; el.classList.remove('dragging'); } };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const ns = Math.min(4, Math.max(.3, view.s * (e.deltaY < 0 ? 1.12 : 1/1.12)));
+    const r = el.parentElement.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    view.x = px - (px - view.x) * ns / view.s;
+    view.y = py - (py - view.y) * ns / view.s;
+    view.s = ns; applyView();
+  }, { passive:false });
+  el.addEventListener('dblclick', resetView);
+}
+function setLoading(on, msg, err){
+  const el = document.getElementById('loading');
+  el.classList.toggle('on', on); el.classList.toggle('err', !!err);
+  if(msg) el.textContent = msg;
+}
+async function loadSpine(entry, pose){
+  const tk = ++token;
+  dispose();
+  const s = list[cur.i] && list[cur.i].skins[cur.skin];
+  if(pose === 'skillcut' && s && s.burst && s.burst.layers.length) return loadBurst(s.burst, tk);
+  const info = entry && entry.poses[pose];
+  if(!info){ setLoading(true, '无该姿势资源', true); return; }
+  setLoading(true, '加载模型…');
+  const base = `${entry.dir}/${info.sub ? info.sub + '/' : ''}`;
+  try{
+    const buf = await (await fetch(base + info.skel)).arrayBuffer();
+    if(tk !== token) return;
+    const head = new TextDecoder().decode(new Uint8Array(buf).slice(0,16));
+    const rt = /4\.0\.\d/.test(head) ? spine40 : /4\.1\.\d/.test(head) ? spine41 : (info.version === '4.0' ? spine40 : spine41);
+    const uri = await new Promise((res,rej)=>{ const fr = new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(new Blob([buf])); });
+    if(tk !== token) return;
+    const key = `${entry.id}_${pose}`;
+    player = new rt.SpinePlayer('player-container', {
+      skelUrl: key, rawDataURIs: { [key]: uri }, atlasUrl: base + info.atlas,
+      premultipliedAlpha: true, alpha: true, backgroundColor: '#00000000',
+      mipmaps: pose === 'fb', showControls: false, defaultMix: 0.25,
+      success: pl => {
+        if(tk !== token) return;
+        setLoading(false);
+        const anims = pl.animationState.data.skeletonData.animations.map(a=>a.name);
+        if(!anims.length) return;
+        const pick = pose === 'skillcut' ? (anims.find(a=>/skillcut/i.test(a)) || anims[0]) : (findIdle(anims) || anims[0]);
+        playAnim(pl, anims, pick);
+        buildAnimRail(pl, anims, pick);
+      },
+      error: (pl, msg) => { if(tk === token) setLoading(true, '加载失败: ' + (msg||''), true); },
+    });
+  }catch(e){ if(tk === token) setLoading(true, '加载失败: ' + e.message, true); }
+}
+/* ───────── 爆裂演出合成播放 ─────────
+   同一份 skillcut 骨骼里拆成了 背景 / 人物 / 前景特效 多条动画，游戏内是同一时间轴叠加播放的。
+   这里按 playback.layers 为每层建一个独立 Skeleton，按顺序绘制到同一画布，并裁剪到演出画框。 */
+const ROLE_LABEL = { background:'背景', main:'人物', overlay:'特效' };
+async function loadBurst(b, tk){
+  setLoading(true, '加载爆裂演出…');
+  const base = `${b.dir}/${b.sub ? b.sub + '/' : ''}`;
+  try{
+    const [atlasText, buf] = await Promise.all([
+      fetch(base + b.atlas).then(r => { if(!r.ok) throw new Error(r.status); return r.text(); }),
+      fetch(base + b.skel).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
+    ]);
+    if(tk !== token) return;
+    const head = new TextDecoder().decode(new Uint8Array(buf).slice(0,16));
+    const rt = /4\.0\.\d/.test(head) ? spine40 : spine41;
+
+    const host = document.getElementById('player-container');
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'width:100%;height:100%;display:block';
+    host.appendChild(canvas);
+    const ctx = new rt.ManagedWebGLRenderingContext(canvas, { alpha:true, premultipliedAlpha:false });
+    const renderer = new rt.SceneRenderer(canvas, ctx, true);
+    const atlas = new rt.TextureAtlas(atlasText);
+    await Promise.all(atlas.pages.map(async page => {
+      const img = new Image();
+      img.src = base + page.name;
+      await img.decode();
+      const prev = rt.GLTexture.DISABLE_UNPACK_PREMULTIPLIED_ALPHA_WEBGL;
+      rt.GLTexture.DISABLE_UNPACK_PREMULTIPLIED_ALPHA_WEBGL = true;
+      try{ page.setTexture(new rt.GLTexture(ctx, img)); }
+      finally{ rt.GLTexture.DISABLE_UNPACK_PREMULTIPLIED_ALPHA_WEBGL = prev; }
+    }));
+    if(tk !== token){ renderer.dispose(); return; }
+    const pma = !!(atlas.pages[0] && atlas.pages[0].pma);
+    const data = new rt.SkeletonBinary(new rt.AtlasAttachmentLoader(atlas)).readSkeletonData(new Uint8Array(buf));
+
+    const names = new Set(data.animations.map(a => a.name));
+    const layers = b.layers.filter(l => names.has(l.animation)).map(l => {
+      const sk = new rt.Skeleton(data);
+      if(sk.drawOrder.every(x => !x.attachment) && data.skins.length) data.skins.forEach(x => sk.setSkin(x));
+      return { ...l, skeleton:sk, state:new rt.AnimationState(new rt.AnimationStateData(data)), on:true };
+    });
+    if(!layers.length) throw new Error('演出动画缺失');
+    const duration = b.duration || Math.max(...layers.map(l => data.findAnimation(l.animation).duration));
+
+    const seek = t => {
+      for(const l of layers){
+        l.skeleton.setToSetupPose();
+        l.state.clearTracks();
+        l.state.setAnimation(0, l.animation, false).trackTime = t;
+        l.state.apply(l.skeleton);
+        if(l.transform){
+          l.skeleton.x = l.transform[0]; l.skeleton.y = l.transform[1];
+          l.skeleton.scaleX = l.skeleton.scaleY = l.transform[2];
+        }
+        l.skeleton.updateWorldTransform();
+      }
+    };
+
+    // 画框：优先用骨骼数据自带的尺寸，缺失时对主层逐帧采样包围盒
+    let x0 = data.x, y0 = data.y, x1 = data.x + data.width, y1 = data.y + data.height;
+    if(![x0,y0,x1,y1].every(Number.isFinite) || data.width <= 0 || data.height <= 0){
+      const main = (layers.find(l => l.role === 'main') || layers[layers.length-1]).skeleton;
+      const off = new rt.Vector2(), size = new rt.Vector2(), tmp = [];
+      x0 = y0 = Infinity; x1 = y1 = -Infinity;
+      for(let i = 0; i <= 20; i++){
+        seek(duration * i / 20); main.getBounds(off, size, tmp);
+        x0 = Math.min(x0, off.x); y0 = Math.min(y0, off.y);
+        x1 = Math.max(x1, off.x + size.x); y1 = Math.max(y1, off.y + size.y);
+      }
+    }
+    const bw = x1 - x0, bh = y1 - y0, gl = ctx.gl;
+
+    let t = 0, playing = true, last = performance.now(), raf = 0, dead = false;
+    const draw = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const W = Math.max(1, Math.round(canvas.clientWidth * dpr)), H = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if(canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
+      const k = Math.min(W / bw, H / bh), vw = Math.round(bw * k), vh = Math.round(bh * k);
+      const vx = Math.floor((W - vw) / 2), vy = Math.floor((H - vh) / 2);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport(vx, vy, vw, vh);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, vy, vw, vh);
+      renderer.camera.setViewport(bw, bh);
+      renderer.camera.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0);
+      renderer.camera.update();
+      seek(t);
+      renderer.begin();
+      for(const l of layers) if(l.on) renderer.drawSkeleton(l.skeleton, pma);
+      renderer.end();
+      gl.disable(gl.SCISSOR_TEST);
+      updateClock();
+    };
+    const loop = now => {
+      if(dead) return;
+      if(playing){
+        const prev = t;
+        t = (t + Math.min((now - last) / 1000, .1)) % duration;
+        if(t < prev) burstVoice();
+      }
+      last = now; draw();
+      raf = requestAnimationFrame(loop);
+    };
+
+    // 爆裂台词：每轮演出开始时同步播放
+    let burstLine = null;
+    const burstVoice = () => { if(burstLine && voiceState.burstOn) playVoice(burstLine, { quiet:true }); };
+
+    // 控制面板：播放/暂停、重播、台词、各图层显隐
+    const rail = document.getElementById('anim-rail');
+    rail.innerHTML = '<div class="lbl">爆裂演出</div>';
+    const btn = (label, fn, on) => { const e = document.createElement('button'); e.textContent = label; if(on) e.className = 'on'; e.onclick = fn; rail.appendChild(e); return e; };
+    const playBtn = btn('❚❚ 暂停', () => {
+      playing = !playing; last = performance.now(); playBtn.textContent = playing ? '❚❚ 暂停' : '▶ 播放';
+      if(!playing) stopVoice();
+    }, true);
+    btn('↻ 重播', () => { t = 0; playing = true; last = performance.now(); playBtn.textContent = '❚❚ 暂停'; burstVoice(); });
+    const vBtn = btn(voiceState.burstOn ? '🔊 台词' : '🔇 台词', () => {
+      voiceState.burstOn = !voiceState.burstOn; saveVoiceState();
+      vBtn.textContent = voiceState.burstOn ? '🔊 台词' : '🔇 台词'; vBtn.classList.toggle('on', voiceState.burstOn);
+      voiceState.burstOn ? burstVoice() : stopVoice();
+    }, voiceState.burstOn);
+    vBtn.hidden = true;
+    const clock = document.createElement('div'); clock.className = 'lbl'; clock.style.margin = '.2rem 0 .4rem'; rail.appendChild(clock);
+    const updateClock = () => { clock.textContent = `${t.toFixed(1)} / ${duration.toFixed(1)} s`; };
+    if(layers.length > 1){
+      const lb = document.createElement('div'); lb.className = 'lbl'; lb.textContent = '图层'; rail.appendChild(lb);
+      layers.forEach(l => {
+        const e = btn(`${ROLE_LABEL[l.role] || l.role} · ${l.animation}`, () => { l.on = !l.on; e.classList.toggle('on', l.on); }, true);
+      });
+    }
+
+    player = { dispose(){ dead = true; cancelAnimationFrame(raf); try{ renderer.dispose(); }catch(e){} try{ gl.getExtension('WEBGL_lose_context')?.loseContext(); }catch(e){} } };
+    setLoading(false);
+    raf = requestAnimationFrame(loop);
+    currentLines().then(lines => {
+      if(tk !== token) return;
+      burstLine = lines.find(l => /_Ult_Skill_1$/i.test(l.key)) || null;
+      if(burstLine){ vBtn.hidden = false; vBtn.title = burstLine.text; if(t < .5) burstVoice(); }
+    });
+  }catch(e){ if(tk === token) setLoading(true, '加载失败: ' + e.message, true); }
+}
+
+function buildAnimRail(pl, anims, active){
+  const rail = document.getElementById('anim-rail');
+  if(anims.length < 2){ rail.innerHTML = ''; return; }
+  rail.innerHTML = '<div class="lbl">动作</div>';
+  anims.forEach(a => {
+    const b = document.createElement('button');
+    b.textContent = a; b.className = a === active ? 'on' : '';
+    b.onclick = () => { rail.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); playAnim(pl, anims, a); };
+    rail.appendChild(b);
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
