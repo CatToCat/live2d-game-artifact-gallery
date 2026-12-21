@@ -197,12 +197,11 @@
   }
   .nav-tabs button:hover{color:var(--ivory)}
   .nav-tabs button.on{background:var(--accent); color:var(--abyss); font-weight:600}
-  .nav-tabs .handbook-link{
-    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--accent-lit);
-    padding:.42rem .8rem; border-radius:5px; text-decoration:none; white-space:nowrap;
-    border-left:1px solid var(--line); margin-left:.2rem;
+  .nav-tabs a{
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--foam);
+    padding:.42rem .8rem; border-radius:5px; text-decoration:none; white-space:nowrap; transition:.15s;
   }
-  .nav-tabs .handbook-link:hover{background:var(--accent-dim); color:var(--ivory)}
+  .nav-tabs a:hover{color:var(--ivory)}
 
   /* 工具栏：计数 + 筛选下拉 + 搜索 */
   .controls{display:flex; align-items:center; gap:.5rem; margin-left:auto; flex-wrap:wrap}
@@ -221,11 +220,11 @@
   <h1>NIKKE<small>立绘 / SPINE VIEWER</small></h1>
   <nav class="nav-tabs" id="nav-tabs">
     <button class="on" data-cat="all">全部</button>
+    <a href="handbook.html">角色图鉴</a>
     <button data-cat="character">角色</button>
     <button data-cat="event">活动</button>
     <button data-cat="story">剧情</button>
     <button data-cat="misc">其它</button>
-    <a class="handbook-link" href="handbook_demo.html">角色图鉴</a>
   </nav>
 </header>
 
@@ -406,14 +405,17 @@ function buildGrid(){
   new IntersectionObserver(e=>{ if(e[0].isIntersecting && shown<filtered.length) append(); },{rootMargin:'400px'})
     .observe(document.getElementById('sentinel'));
 
-  // 顶部分类导航
+  // 顶部分类导航（支持 index.html#character 这种从图鉴页跳回的地址）
+  const pickCat = cat => {
+    const btn = document.querySelector(`#nav-tabs button[data-cat="${cat}"]`);
+    if(!btn) return false;
+    document.querySelectorAll('#nav-tabs button').forEach(b=>b.classList.toggle('on', b === btn));
+    ui.cat = cat; return true;
+  };
   document.querySelectorAll('#nav-tabs button').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('#nav-tabs button').forEach(b=>b.classList.remove('on'));
-      btn.classList.add('on');
-      ui.cat = btn.dataset.cat; reset();
-    };
+    btn.onclick = () => { pickCat(btn.dataset.cat); reset(); };
   });
+  pickCat(location.hash.slice(1));
   // 筛选/排序下拉
   document.getElementById('filter-pose').onchange = e => { ui.pose = e.target.value; reset(); };
   document.getElementById('filter-ver').onchange  = e => { ui.ver = e.target.value; reset(); };

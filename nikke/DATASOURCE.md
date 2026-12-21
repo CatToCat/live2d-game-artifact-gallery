@@ -92,7 +92,7 @@ nikke/
 ├── MISSING_BURST.md            # 缺少爆裂演出的皮肤清单（自动生成）
 └── viewer/
     ├── nikke_manifest.json     # 查看器清单（姿态/Spine版本/分类/封面）
-    ├── handbook_demo.html      # 角色图鉴
+    ├── handbook.html      # 角色图鉴
     ├── nikke_handbook.json     # 图鉴数据（属性/时装/爆裂图层）
     └── voices/<cXXX>.json      # 图鉴语音（按角色拆分，按需加载）
 ```
@@ -137,7 +137,7 @@ CHROMIUM_PATH=<chrome路径> node gen_thumbs.mjs http://127.0.0.1:8000 ../data
 
 `update.py` = 第 1、2 步 + 图鉴数据（`gen_nikke_handbook.py`、`gen_nikke_voices.py`）。
 
-### 角色图鉴（`viewer/handbook_demo.html`）
+### 角色图鉴（`viewer/handbook.html`）
 
 图鉴的角色属性、时装、语音来自社区 API [`nikke-api.pages.dev`](https://nikke-api-docs.pages.dev)：
 

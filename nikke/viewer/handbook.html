@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NIKKE · 角色图鉴 (demo)</title>
+<title>NIKKE · 角色图鉴</title>
 <link rel="stylesheet" href="../../shared/vendor/spine-player.css">
 <style>
   :root{
@@ -251,14 +251,14 @@
 <body>
 <header>
   <a class="home-link" href="../../index.html">← 首页</a>
-  <h1>NIKKE<small>角色图鉴 / HANDBOOK DEMO</small></h1>
+  <h1>NIKKE<small>角色图鉴 / HANDBOOK</small></h1>
   <nav class="nav-tabs">
-    <a href="index.html">全部</a>
-    <a href="index.html">角色</a>
-    <a href="index.html">活动</a>
-    <a href="index.html">剧情</a>
-    <a href="index.html">其它</a>
-    <a class="on" href="handbook_demo.html">角色图鉴</a>
+    <a href="index.html#all">全部</a>
+    <a class="on" href="handbook.html">角色图鉴</a>
+    <a href="index.html#character">角色</a>
+    <a href="index.html#event">活动</a>
+    <a href="index.html#story">剧情</a>
+    <a href="index.html#misc">其它</a>
   </nav>
 </header>
 
@@ -770,27 +770,29 @@ async function loadBurst(b, tk){
     const loop = now => {
       if(dead) return;
       if(playing){
-        const prev = t;
-        t = (t + Math.min((now - last) / 1000, .1)) % duration;
-        if(t < prev) burstVoice();
+        t = Math.min(duration, t + Math.min((now - last) / 1000, .1));
+        if(t >= duration){ playing = false; playBtn.textContent = '▶ 播放'; playBtn.classList.remove('on'); }
       }
       last = now; draw();
       raf = requestAnimationFrame(loop);
     };
 
-    // 爆裂台词：每轮演出开始时同步播放
+    // 爆裂台词：演出开始时同步播放
     let burstLine = null;
     const burstVoice = () => { if(burstLine && voiceState.burstOn) playVoice(burstLine, { quiet:true }); };
 
-    // 控制面板：播放/暂停、重播、台词、各图层显隐
+    // 控制面板：播放/暂停、重播、台词、各图层显隐。默认只播放一遍，播完停在最后一帧
     const rail = document.getElementById('anim-rail');
     rail.innerHTML = '<div class="lbl">爆裂演出</div>';
     const btn = (label, fn, on) => { const e = document.createElement('button'); e.textContent = label; if(on) e.className = 'on'; e.onclick = fn; rail.appendChild(e); return e; };
+    const replay = () => { t = 0; playing = true; last = performance.now(); playBtn.textContent = '❚❚ 暂停'; playBtn.classList.add('on'); burstVoice(); };
     const playBtn = btn('❚❚ 暂停', () => {
-      playing = !playing; last = performance.now(); playBtn.textContent = playing ? '❚❚ 暂停' : '▶ 播放';
+      if(!playing && t >= duration) return replay();
+      playing = !playing; last = performance.now();
+      playBtn.textContent = playing ? '❚❚ 暂停' : '▶ 播放'; playBtn.classList.toggle('on', playing);
       if(!playing) stopVoice();
     }, true);
-    btn('↻ 重播', () => { t = 0; playing = true; last = performance.now(); playBtn.textContent = '❚❚ 暂停'; burstVoice(); });
+    btn('↻ 重播', replay);
     const vBtn = btn(voiceState.burstOn ? '🔊 台词' : '🔇 台词', () => {
       voiceState.burstOn = !voiceState.burstOn; saveVoiceState();
       vBtn.textContent = voiceState.burstOn ? '🔊 台词' : '🔇 台词'; vBtn.classList.toggle('on', voiceState.burstOn);
