@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIKKE · 角色图鉴 (demo)</title>
+<link rel="stylesheet" href="../../shared/vendor/spine-player.css">
+<style>
+  :root{
+    --abyss:#13284a; --foam:#b4c6e6; --accent:#e0455f; --ivory:#eef3f8;
+    --line:rgba(180,198,230,.14);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    --header-h:66px; --page-x:clamp(1rem,3.5vw,2.6rem);
+    --chip:#3a3d44; --chip-on:#1aa6ef;
+    --e-Fire:#e2453b; --e-Water:#2f8de4; --e-Wind:#3fbf6a; --e-Electronic:#b25ee8; --e-Iron:#e8a42a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--abyss); color:var(--ivory); font-family:var(--sans); min-height:100vh; -webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+
+  header{
+    display:flex; align-items:center; gap:1.2rem; height:var(--header-h);
+    padding:0 var(--page-x); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:30; background:rgba(19,40,74,.96); backdrop-filter:blur(10px);
+  }
+  .home-link{font-family:var(--mono); font-size:.72rem; letter-spacing:.24em; color:var(--accent);
+    border:1px solid var(--accent); padding:.28rem .5rem; border-radius:2px; text-decoration:none}
+  .home-link:hover{background:var(--accent); color:var(--abyss)}
+  h1{font-size:1.28rem; font-weight:600}
+  h1 small{display:block; font-family:var(--mono); font-size:.66rem; color:var(--foam); letter-spacing:.18em; margin-top:.2rem; font-weight:400}
+  .nav-tabs{margin-left:auto; display:flex; gap:.3rem; background:rgba(8,20,44,.25); padding:.28rem; border-radius:8px}
+  .nav-tabs a{font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--foam);
+    padding:.42rem .8rem; border-radius:5px; text-decoration:none; white-space:nowrap}
+  .nav-tabs a:hover{color:var(--ivory)}
+  .nav-tabs a.on{background:var(--accent); color:var(--abyss); font-weight:600}
+
+  /* ───────── 列表（仿游戏内妮姬列表） ───────── */
+  #list-view{
+    min-height:calc(100vh - var(--header-h));
+    background:linear-gradient(180deg,#e9ebee,#f6f7f8 240px); color:#222;
+    padding:1.4rem var(--page-x) 3rem;
+  }
+  .toolbar{display:flex; justify-content:center; align-items:center; gap:.45rem; flex-wrap:wrap; position:relative}
+  .tb-btn{
+    height:40px; min-width:44px; padding:0 .8rem; border:none; border-radius:4px;
+    background:var(--chip); color:#fff; font-size:1rem; font-weight:700; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); transition:.12s;
+  }
+  .tb-btn:hover{filter:brightness(1.2)}
+  .tb-btn.on{background:var(--chip-on)}
+  .tb-btn.roman{font-family:"Times New Roman",serif; letter-spacing:-.05em; width:44px}
+  .tb-gap{width:.6rem}
+  .search{height:40px; width:200px; border:none; border-radius:4px; padding:0 .8rem;
+    background:#fff; color:#222; outline:2px solid transparent; box-shadow:inset 0 0 0 1px #c9ccd2}
+  .search:focus{outline-color:var(--chip-on)}
+  .sort-btn{min-width:150px; justify-content:space-between; font-size:.85rem; font-weight:600}
+  .sort-btn .n{background:var(--chip-on); border-radius:9px; padding:0 .45rem; font-size:.7rem; margin-left:.3rem}
+  .hint{text-align:center; font-size:.74rem; color:#777; margin:.5rem 0 1.2rem}
+
+  .fpanel{
+    position:absolute; top:46px; right:max(0px,calc(50% - 360px)); z-index:20; width:320px;
+    background:rgba(240,241,243,.97); border-radius:4px; padding:.9rem 1rem 1rem;
+    box-shadow:0 10px 30px rgba(0,0,0,.25); display:none; color:#333;
+  }
+  .fpanel.open{display:block}
+  .fpanel h4{font-size:.8rem; font-weight:700; margin:.2rem 0 .55rem}
+  .fpanel h5{font-size:.74rem; font-weight:700; text-align:center; margin:.7rem 0 .4rem; color:#555}
+  .fpanel hr{border:none; border-top:1px solid #bbb; margin:.7rem 0 0}
+  .chips{display:grid; grid-template-columns:repeat(4,1fr); gap:.35rem}
+  .chip{height:32px; border:none; border-radius:3px; background:var(--chip); color:#fff;
+    font-size:.74rem; font-weight:600; cursor:pointer; box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
+  .chip:hover{filter:brightness(1.25)}
+  .chip.on{background:var(--chip-on)}
+  .fpanel .reset{margin-top:.9rem; width:100%; height:30px; border:1px solid #999; background:transparent; border-radius:3px; cursor:pointer; color:#444}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:.9rem .6rem; max-width:1500px; margin:0 auto}
+  .ncard{
+    position:relative; aspect-ratio:1/2; cursor:pointer; border-radius:3px; overflow:hidden;
+    background:linear-gradient(180deg,#d7dade,#b9bdc4);
+    border:3px solid var(--frame,#9aa0a8); transition:transform .15s;
+  }
+  .ncard[data-r="SSR"]{--frame:#f0a020; background:linear-gradient(180deg,#f6d79a,#d9a54a)}
+  .ncard[data-r="SR"]{--frame:#9b5de5; background:linear-gradient(180deg,#d9c6f3,#a888d8)}
+  .ncard[data-r="R"]{--frame:#3c8fe0; background:linear-gradient(180deg,#c7dcf3,#89aedc)}
+  .ncard:hover{transform:translateY(-4px); z-index:2; box-shadow:0 8px 18px rgba(0,0,0,.3)}
+  .ncard img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top}
+  .ncard .side{position:absolute; top:4px; left:3px; display:flex; flex-direction:column; gap:3px; z-index:1}
+  .ncard .side i{
+    width:20px; height:20px; display:grid; place-items:center; font-style:normal;
+    font-size:.6rem; font-weight:800; color:#fff; background:#2b2d33;
+    clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  }
+  .ncard .side i.el{background:var(--ec)}
+  .ncard .side i.bu{font-family:"Times New Roman",serif}
+  .ncard .wp{position:absolute; top:4px; right:3px; z-index:1; font-size:.56rem; font-weight:800; letter-spacing:.02em;
+    background:rgba(20,20,24,.78); color:#fff; padding:.08rem .28rem; border-radius:2px}
+  .ncard .foot{
+    position:absolute; left:0; right:0; bottom:0; z-index:1; padding:1.4rem .3rem .3rem;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 55%);
+    color:#ffd34d; font-size:.72rem; font-weight:700; text-align:center;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000;
+  }
+  .ncard .foot small{display:block; color:#ddd; font-size:.56rem; font-weight:400; margin-top:1px}
+  .ncard .skins{position:absolute; bottom:2.3rem; right:3px; z-index:1; font-size:.56rem; font-weight:700;
+    background:var(--chip-on); color:#fff; padding:.05rem .3rem; border-radius:2px}
+  .empty{text-align:center; color:#888; padding:4rem 0}
+
+  /* ───────── 详情（仿游戏内时装展示） ───────── */
+  #detail-view{
+    display:none; position:fixed; inset:0; z-index:40; color:#222; overflow:hidden;
+    background:
+      linear-gradient(rgba(150,170,190,.18) 1px,transparent 1px) 0 0/48px 48px,
+      linear-gradient(90deg,rgba(150,170,190,.18) 1px,transparent 1px) 0 0/48px 48px,
+      radial-gradient(1200px 700px at 50% 40%,#ffffff,#e7edf2);
+  }
+  #detail-view.on{display:block}
+  #player-container{position:absolute; inset:0 0 120px 0}
+  #player-container .spine-player{background:transparent!important}
+  #player-container canvas{width:100%!important; height:100%!important; display:block}
+  .loading{position:absolute; inset:0; display:none; place-items:center; z-index:6; color:#556; letter-spacing:.2em; font-size:.85rem; pointer-events:none}
+  .loading.on{display:grid}
+  .loading.err{color:var(--accent)}
+
+  .d-title{position:absolute; top:22px; left:50%; transform:translateX(-50%); z-index:8; text-align:center; pointer-events:none}
+  .d-title .nm{font-size:1.5rem; font-weight:800; letter-spacing:.04em}
+  .d-title .meta{display:flex; flex-wrap:wrap; gap:.35rem; justify-content:center; margin-top:.35rem}
+  .d-title .meta span{font-size:.68rem; font-weight:700; color:#fff; background:#2b2d33; padding:.12rem .45rem; border-radius:2px; white-space:nowrap}
+  .d-title .meta span.el{background:var(--ec)}
+
+  .skin-label{
+    position:absolute; top:84px; right:0; z-index:8; min-width:230px; text-align:right;
+    background:#fff; border-radius:22px 0 0 22px; padding:.75rem 1.4rem .75rem 1.6rem;
+    box-shadow:0 6px 20px rgba(40,60,90,.15);
+  }
+  .skin-label small{display:block; font-size:.66rem; color:#888; font-weight:600}
+  .skin-label b{display:block; font-size:1.7rem; font-weight:900; color:#c4323f; line-height:1.15; letter-spacing:.02em}
+  .skin-label em{display:block; font-style:normal; font-size:.68rem; color:#666; margin-top:.25rem; max-width:260px; margin-left:auto}
+
+  .pose-rail{position:absolute; top:210px; right:0; z-index:8; display:flex; flex-direction:column; align-items:flex-end; gap:.7rem}
+  .pose-rail button{
+    height:54px; width:160px; border:none; cursor:pointer; border-radius:27px 0 0 27px;
+    background:#fff; color:#333; font-size:1.02rem; font-weight:800; padding:0 1.2rem 0 .9rem;
+    box-shadow:0 4px 14px rgba(40,60,90,.16); transition:.15s; display:flex; align-items:center; gap:.7rem;
+  }
+  .pose-rail button:hover{background:#f3e3e5; color:#c4323f}
+  .pose-rail button .ic{flex:0 0 auto; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:#2b2d33; color:#fff; font-size:.85rem}
+  .pose-rail button .tx{white-space:nowrap}
+  .pose-rail button.on{background:#c4323f; color:#fff; width:180px}
+  .pose-rail button.on .ic{background:#fff; color:#c4323f}
+
+  .anim-rail{position:absolute; top:200px; left:76px; z-index:8; display:flex; flex-direction:column; gap:.45rem; max-height:calc(100vh - 360px); overflow:auto; padding-right:4px}
+  .anim-rail button{min-width:150px; border:1px solid #c9d0d8; background:rgba(255,255,255,.9); color:#333; font-size:.92rem; padding:.55rem .9rem; border-radius:4px; cursor:pointer; text-align:left; font-family:var(--mono); transition:.12s}
+  .anim-rail button:hover{border-color:#c4323f; color:#c4323f}
+  .anim-rail button.on{background:#c4323f; color:#fff; border-color:#c4323f}
+  .anim-rail .lbl{font-size:.76rem; color:#889; letter-spacing:.15em; margin-bottom:.1rem}
+
+  .skin-strip{
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:8;
+    display:flex; align-items:flex-end; gap:6px; max-width:max(320px,calc(100vw - 260px)); overflow-x:auto; padding:8px 6px 4px;
+  }
+  .skin-strip .sk{
+    flex:0 0 auto; width:62px; height:96px; border-radius:3px; overflow:hidden; cursor:pointer; position:relative;
+    border:2px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.2); opacity:.7; transition:.15s; background:#cfd5dc;
+  }
+  .skin-strip .sk img{width:100%; height:100%; object-fit:cover; object-position:top}
+  .skin-strip .sk:hover{opacity:1}
+  .skin-strip .sk.on{width:76px; height:112px; opacity:1; border-color:var(--chip-on)}
+  .skin-strip .sk span{position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.7); color:#fff; font-size:.52rem; text-align:center; padding:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  .d-back{
+    position:absolute; left:0; bottom:22px; z-index:9; height:52px; padding:0 2.2rem 0 1.3rem; border:none; cursor:pointer;
+    background:linear-gradient(90deg,#1690e0,#29b6f6); color:#fff; font-weight:800; font-size:1.1rem; letter-spacing:.08em;
+    clip-path:polygon(0 0,100% 0,86% 100%,0 100%); transition:filter .12s;
+  }
+  .d-back:hover{filter:brightness(1.1)}
+  .d-nav{position:absolute; top:max(58%, 530px); z-index:8; transform:translateY(-50%); width:64px; height:110px; border:none; border-radius:6px; background:transparent; cursor:pointer; font-size:4.6rem; line-height:1; color:#9aa4b0; transition:.15s}
+  .d-nav:hover{color:#c4323f; background:rgba(255,255,255,.6)}
+  .d-nav.prev{left:4px} .d-nav.next{right:4px}
+  .d-hint{position:absolute; right:18px; bottom:22px; z-index:7; font-size:.66rem; color:#8a96a4; text-align:right; line-height:1.6}
+  @media (max-width:820px){
+    .pose-rail button{width:120px; height:46px; font-size:.9rem}
+    .pose-rail button.on{width:136px}
+    .anim-rail{left:60px}
+    .anim-rail button{min-width:110px; font-size:.8rem; padding:.45rem .7rem}
+    .skin-strip{bottom:90px}
+    .d-hint{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="../../index.html">← 首页</a>
+  <h1>NIKKE<small>角色图鉴 / HANDBOOK DEMO</small></h1>
+  <nav class="nav-tabs">
+    <a href="index.html">全部</a>
+    <a href="index.html">角色</a>
+    <a href="index.html">活动</a>
+    <a href="index.html">剧情</a>
+    <a href="index.html">其它</a>
+    <a class="on" href="handbook_demo.html">角色图鉴</a>
+  </nav>
+</header>
+
+<section id="list-view">
+  <div class="toolbar">
+    <input class="search" id="q" placeholder="搜索妮姬…" autocomplete="off">
+    <button class="tb-btn roman" data-burst="I">I</button>
+    <button class="tb-btn roman" data-burst="II">II</button>
+    <button class="tb-btn roman" data-burst="III">III</button>
+    <span class="tb-gap"></span>
+    <button class="tb-btn sort-btn" id="fbtn">▼ <span id="sort-label">稀有度</span><span class="n" id="fcount" hidden></span></button>
+    <div class="fpanel" id="fpanel">
+      <h4>排序</h4>
+      <div class="chips" id="f-sort"></div>
+      <hr>
+      <h4 style="margin-top:.7rem">筛选</h4>
+      <h5>职业</h5><div class="chips" id="f-class"></div>
+      <h5>代码</h5><div class="chips" id="f-element"></div>
+      <h5>武器</h5><div class="chips" id="f-weapon"></div>
+      <h5>企业</h5><div class="chips" id="f-corp"></div>
+      <h5>稀有度</h5><div class="chips" id="f-rarity"></div>
+      <button class="reset" id="freset">重置筛选</button>
+    </div>
+  </div>
+  <p class="hint" id="hint">可查看所有妮姬。</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="detail-view">
+  <div id="player-container"></div>
+  <div class="loading" id="loading">加载模型…</div>
+  <div class="d-title"><div class="nm" id="d-name"></div><div class="meta" id="d-meta"></div></div>
+  <div class="skin-label"><small>时装</small><b id="d-skin">基础时装</b><em id="d-skin-desc"></em></div>
+  <div class="pose-rail" id="pose-rail"></div>
+  <div class="anim-rail" id="anim-rail"></div>
+  <button class="d-nav prev" id="d-prev" title="上一位 (←)">‹</button>
+  <button class="d-nav next" id="d-next" title="下一位 (→)">›</button>
+  <div class="skin-strip" id="skin-strip"></div>
+  <button class="d-back" id="d-back">⇦ 返回</button>
+  <div class="d-hint">滚轮缩放 · 拖拽平移<br>← → 切换妮姬 · Esc 返回</div>
+</section>
+
+<script src="../../shared/vendor/spine-player4.0.js"></script>
+<script src="../../shared/vendor/spine-player4.1.js"></script>
+<script>
+const L = {
+  class:   { Attacker:'火力型', Defender:'防御型', Supporter:'辅助型' },
+  element: { Fire:'燃烧', Water:'水冷', Wind:'风压', Electronic:'电击', Iron:'铁甲' },
+  weapon:  { AR:'AR', SMG:'SMG', SG:'SG', SR:'SR', RL:'RL', MG:'MG' },
+  corp:    { ELYSION:'极乐净土', MISSILIS:'米西利斯', TETRA:'泰特拉', PILGRIM:'朝圣者', ABNORMAL:'反常' },
+  rarity:  { SSR:'SSR', SR:'SR', R:'R' },
+};
+const CLASS_IC = { Attacker:'攻', Defender:'防', Supporter:'辅' };
+const POSES = [ ['fb','立绘','◆'], ['cover','掩体','▲'], ['aim','对战','✛'], ['skillcut','爆裂','✦'] ];
+const SORTS = [ ['rarity','稀有度'], ['name','名称'], ['id','编号'], ['skins','时装数'] ];
+const RANK = { SSR:3, SR:2, R:1 };
+
+const st = { burst:new Set(), class:new Set(), element:new Set(), weapon:new Set(), corp:new Set(), rarity:new Set(), q:'', sort:'rarity' };
+let data = [], manifest = {}, list = [];
+const cur = { i:-1, skin:0, pose:'fb' };
+let player = null, token = 0;
+
+async function boot(){
+  const [hb, mf] = await Promise.all([
+    fetch('nikke_handbook.json').then(r=>r.json()),
+    fetch('nikke_manifest.json').then(r=>r.json()),
+  ]);
+  data = hb.characters;
+  mf.characters.forEach(c => manifest[c.id] = c);
+  setupFilters();
+  render();
+  document.getElementById('d-back').onclick = closeDetail;
+  document.getElementById('d-prev').onclick = () => step(-1);
+  document.getElementById('d-next').onclick = () => step(1);
+  addEventListener('keydown', e => {
+    if(!document.getElementById('detail-view').classList.contains('on')) return;
+    if(e.key === 'Escape') closeDetail();
+    else if(e.key === 'ArrowLeft') step(-1);
+    else if(e.key === 'ArrowRight') step(1);
+  });
+}
+
+function setupFilters(){
+  document.querySelectorAll('[data-burst]').forEach(b => b.onclick = () => {
+    toggle(st.burst, b.dataset.burst); b.classList.toggle('on', st.burst.has(b.dataset.burst)); render();
+  });
+  for(const key of ['class','element','weapon','corp','rarity']){
+    const box = document.getElementById('f-'+key);
+    Object.entries(L[key]).forEach(([v,label]) => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.textContent = label; b.dataset.v = v;
+      b.onclick = () => { toggle(st[key], v); b.classList.toggle('on', st[key].has(v)); render(); };
+      box.appendChild(b);
+    });
+  }
+  const sb = document.getElementById('f-sort');
+  SORTS.forEach(([v,label]) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (v===st.sort?' on':''); b.textContent = label;
+    b.onclick = () => {
+      st.sort = v; sb.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b));
+      document.getElementById('sort-label').textContent = label; render();
+    };
+    sb.appendChild(b);
+  });
+  const panel = document.getElementById('fpanel');
+  document.getElementById('fbtn').onclick = e => { e.stopPropagation(); panel.classList.toggle('open'); };
+  panel.onclick = e => e.stopPropagation();
+  document.addEventListener('click', () => panel.classList.remove('open'));
+  document.getElementById('freset').onclick = () => {
+    ['class','element','weapon','corp','rarity','burst'].forEach(k => st[k].clear());
+    document.querySelectorAll('.fpanel .chips:not(#f-sort) .chip, [data-burst]').forEach(x=>x.classList.remove('on'));
+    render();
+  };
+  let t; document.getElementById('q').oninput = e => { clearTimeout(t); t = setTimeout(()=>{ st.q = e.target.value.trim().toLowerCase(); render(); }, 150); };
+}
+const toggle = (s,v) => s.has(v) ? s.delete(v) : s.add(v);
+
+function filtered(){
+  const has = (s,v) => !s.size || s.has(v);
+  let r = data.filter(c =>
+    (!st.burst.size || c.burst === 'All' || st.burst.has(c.burst)) &&
+    has(st.class,c.class) && has(st.element,c.element) && has(st.weapon,c.weapon) &&
+    has(st.corp,c.corp) && has(st.rarity,c.rarity) &&
+    (!st.q || c.name.toLowerCase().includes(st.q) || c.en.toLowerCase().includes(st.q) || c.id.includes(st.q))
+  );
+  const by = {
+    rarity: (a,b) => RANK[b.rarity]-RANK[a.rarity] || a.id.localeCompare(b.id),
+    name:   (a,b) => a.name.localeCompare(b.name,'zh'),
+    id:     (a,b) => a.id.localeCompare(b.id),
+    skins:  (a,b) => b.skins.length-a.skins.length || a.id.localeCompare(b.id),
+  }[st.sort];
+  return r.sort(by);
+}
+
+function render(){
+  list = filtered();
+  const n = ['class','element','weapon','corp','rarity'].reduce((s,k)=>s+st[k].size,0);
+  const fc = document.getElementById('fcount'); fc.hidden = !n; fc.textContent = n;
+  document.getElementById('hint').textContent = `共 ${list.length} 位妮姬`;
+  const grid = document.getElementById('grid');
+  if(!list.length){ grid.innerHTML = '<div class="empty" style="grid-column:1/-1">没有符合条件的妮姬</div>'; return; }
+  grid.innerHTML = list.map((c,i) => `
+    <div class="ncard" data-r="${c.rarity}" data-i="${i}" title="${c.name} / ${c.en}">
+      <img loading="lazy" src="${c.card}" alt="" referrerpolicy="no-referrer">
+      <div class="side">
+        <i class="el" style="--ec:var(--e-${c.element})">${L.element[c.element][0]}</i>
+        <i>${CLASS_IC[c.class]}</i>
+        <i class="bu">${c.burst==='All'?'A':c.burst}</i>
+      </div>
+      <span class="wp">${c.weapon}</span>
+      ${c.skins.length>1?`<span class="skins">${c.skins.length-1} 时装</span>`:''}
+      <div class="foot">${c.name}<small>${c.rarity} · ${L.corp[c.corp]}</small></div>
+    </div>`).join('');
+  grid.querySelectorAll('.ncard').forEach(el => el.onclick = () => openDetail(+el.dataset.i));
+}
+
+/* ───────── 详情 ───────── */
+function openDetail(i){
+  cur.i = i; cur.skin = 0; cur.pose = 'fb';
+  document.getElementById('detail-view').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  renderDetail();
+}
+function closeDetail(){
+  dispose(); token++;
+  document.getElementById('detail-view').classList.remove('on');
+  document.body.style.overflow = '';
+}
+function step(d){
+  if(!list.length) return;
+  cur.i = (cur.i + d + list.length) % list.length; cur.skin = 0; cur.pose = 'fb';
+  renderDetail();
+}
+
+function renderDetail(){
+  const c = list[cur.i];
+  document.getElementById('d-name').textContent = c.name;
+  document.getElementById('d-meta').innerHTML =
+    `<span>${c.rarity}</span><span class="el" style="--ec:var(--e-${c.element})">${L.element[c.element]}</span>`+
+    `<span>${L.class[c.class]}</span><span>${c.weapon}</span><span>${L.corp[c.corp]}</span><span>爆裂 ${c.burst}</span>`;
+  const strip = document.getElementById('skin-strip');
+  strip.innerHTML = c.skins.map((s,k) =>
+    `<div class="sk${k===cur.skin?' on':''}" data-k="${k}" title="${s.name}"><img src="${s.card||c.card}" referrerpolicy="no-referrer"><span>${s.name}</span></div>`).join('');
+  strip.querySelectorAll('.sk').forEach(el => el.onclick = () => {
+    const k = +el.dataset.k; if(k === cur.skin) return;
+    cur.skin = k; renderDetail();
+  });
+  renderSkin();
+}
+
+function renderSkin(){
+  const c = list[cur.i], s = c.skins[cur.skin];
+  document.getElementById('d-skin').textContent = s.name;
+  document.getElementById('d-skin-desc').textContent = s.desc || '';
+  if(!s.poses.includes(cur.pose)) cur.pose = s.poses.includes('fb') ? 'fb' : s.poses[0];
+  const rail = document.getElementById('pose-rail');
+  rail.innerHTML = '';
+  POSES.filter(([p]) => s.poses.includes(p)).forEach(([p,label,ic]) => {
+    const b = document.createElement('button');
+    b.className = p === cur.pose ? 'on' : '';
+    b.innerHTML = `<span class="ic">${ic}</span><span class="tx">${label}</span>`;
+    b.title = label;
+    b.onclick = () => { if(p===cur.pose) return; cur.pose = p; renderSkin(); };
+    rail.appendChild(b);
+  });
+  loadSpine(manifest[s.id], cur.pose);
+}
+
+/* ───────── Spine ───────── */
+const LOOP_RE = /(^|_)(idle|stand|standby|wait|loop)(\b|_|$)/i;
+const findIdle = a => a.find(x=>/(^|_)idle($|_)/i.test(x)) || a.find(x=>LOOP_RE.test(x)) || null;
+function playAnim(pl, anims, name){
+  const loop = LOOP_RE.test(name);
+  pl.setAnimation(name, loop);
+  const idle = findIdle(anims);
+  if(!loop && idle && idle !== name) try{ pl.addAnimation(idle, true, 0); }catch(e){}
+  pl.play();
+}
+function dispose(){
+  if(player){ try{ player.dispose(); }catch(e){} player = null; }
+  document.getElementById('player-container').innerHTML = '';
+  document.getElementById('anim-rail').innerHTML = '';
+}
+function setLoading(on, msg, err){
+  const el = document.getElementById('loading');
+  el.classList.toggle('on', on); el.classList.toggle('err', !!err);
+  if(msg) el.textContent = msg;
+}
+async function loadSpine(entry, pose){
+  const tk = ++token;
+  dispose();
+  const info = entry && entry.poses[pose];
+  if(!info){ setLoading(true, '无该姿势资源', true); return; }
+  setLoading(true, '加载模型…');
+  const base = `${entry.dir}/${info.sub ? info.sub + '/' : ''}`;
+  try{
+    const buf = await (await fetch(base + info.skel)).arrayBuffer();
+    if(tk !== token) return;
+    const head = new TextDecoder().decode(new Uint8Array(buf).slice(0,16));
+    const rt = /4\.0\.\d/.test(head) ? spine40 : /4\.1\.\d/.test(head) ? spine41 : (info.version === '4.0' ? spine40 : spine41);
+    const uri = await new Promise((res,rej)=>{ const fr = new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(new Blob([buf])); });
+    if(tk !== token) return;
+    const key = `${entry.id}_${pose}`;
+    player = new rt.SpinePlayer('player-container', {
+      skelUrl: key, rawDataURIs: { [key]: uri }, atlasUrl: base + info.atlas,
+      premultipliedAlpha: true, alpha: true, backgroundColor: '#00000000',
+      mipmaps: pose === 'fb', showControls: false, defaultMix: 0.25,
+      success: pl => {
+        if(tk !== token) return;
+        setLoading(false);
+        const anims = pl.animationState.data.skeletonData.animations.map(a=>a.name);
+        if(!anims.length) return;
+        const pick = pose === 'skillcut' ? (anims.find(a=>/skillcut/i.test(a)) || anims[0]) : (findIdle(anims) || anims[0]);
+        playAnim(pl, anims, pick);
+        buildAnimRail(pl, anims, pick);
+      },
+      error: (pl, msg) => { if(tk === token) setLoading(true, '加载失败: ' + (msg||''), true); },
+    });
+  }catch(e){ if(tk === token) setLoading(true, '加载失败: ' + e.message, true); }
+}
+function buildAnimRail(pl, anims, active){
+  const rail = document.getElementById('anim-rail');
+  if(anims.length < 2){ rail.innerHTML = ''; return; }
+  rail.innerHTML = '<div class="lbl">动作</div>';
+  anims.forEach(a => {
+    const b = document.createElement('button');
+    b.textContent = a; b.className = a === active ? 'on' : '';
+    b.onclick = () => { rail.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); playAnim(pl, anims, a); };
+    rail.appendChild(b);
+  });
+}
+
+boot();
+</script>
+</body>
+</html>

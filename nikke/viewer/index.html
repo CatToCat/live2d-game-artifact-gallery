@@ -197,6 +197,12 @@
   }
   .nav-tabs button:hover{color:var(--ivory)}
   .nav-tabs button.on{background:var(--accent); color:var(--abyss); font-weight:600}
+  .nav-tabs .handbook-link{
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--accent-lit);
+    padding:.42rem .8rem; border-radius:5px; text-decoration:none; white-space:nowrap;
+    border-left:1px solid var(--line); margin-left:.2rem;
+  }
+  .nav-tabs .handbook-link:hover{background:var(--accent-dim); color:var(--ivory)}
 
   /* 工具栏：计数 + 筛选下拉 + 搜索 */
   .controls{display:flex; align-items:center; gap:.5rem; margin-left:auto; flex-wrap:wrap}
@@ -219,6 +225,7 @@
     <button data-cat="event">活动</button>
     <button data-cat="story">剧情</button>
     <button data-cat="misc">其它</button>
+    <a class="handbook-link" href="handbook_demo.html">角色图鉴</a>
   </nav>
 </header>
 
