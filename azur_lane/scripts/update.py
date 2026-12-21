@@ -10,7 +10,7 @@
 依赖: azlassets(拿版本/清单), UnityPy, Pillow, numpy, requests, PySocks(代理)
       图鉴语音另需 ffmpeg(PATH)；vgmstream 自动下载到 azur_lane/tools/
 """
-import os, sys, shutil, glob, hashlib
+import os, sys, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config as C
 
@@ -30,14 +30,10 @@ def _rows(csv_path):
 
 
 def changed_files(label):
-    """对比新旧清单，返回 (变化的 path 集合)。首次全量。"""
+    """对比新旧清单，返回变化的 path 集合。首次全量。"""
     new = _rows(os.path.join(C.HASHES_DIR, f"{label}.csv"))
     old = _rows(os.path.join(PREV_HASHES, f"{label}.csv"))
-    changed = set()
-    for path, (size, md5) in new.items():
-        if path not in old or old[path][1] != md5:
-            changed.add(path)
-    return changed, new
+    return {path for path, (_, md5) in new.items() if path not in old or old[path][1] != md5}
 
 
 def main(full=False, skip_meta=False, skip_handbook=False, skip_voice=False):
@@ -66,11 +62,9 @@ def main(full=False, skip_meta=False, skip_handbook=False, skip_voice=False):
     to_download = {}     # label -> set(path)
     for label in C.WANT_TYPES.values():
         if full:
-            ch, new = None, _rows(os.path.join(C.HASHES_DIR, f"{label}.csv"))
-            to_download[label] = set(new.keys())
+            to_download[label] = set(_rows(os.path.join(C.HASHES_DIR, f"{label}.csv")))
         else:
-            ch, new = changed_files(label)
-            to_download[label] = ch
+            to_download[label] = changed_files(label)
         print(f"  {label}: {len(to_download[label])} 个变化")
 
     # 3) 增量下载 + 还原
@@ -91,7 +85,7 @@ def main(full=False, skip_meta=False, skip_handbook=False, skip_voice=False):
             elif paths:
                 download([label], verify=True, only=paths)
         # 还原：立绘变化则清除对应 done 记录使其重建；简单起见变化多就整体重建
-        paint_changed = to_download.get("PAINTING", set()) | to_download.get("PIC", set())
+        paint_changed = to_download.get("PAINTING", set())
         l2d_changed = to_download.get("L2D", set())
         if paint_changed or full:
             # 移除已变化立绘的 done 记录，触发重建

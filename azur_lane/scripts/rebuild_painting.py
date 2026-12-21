@@ -3,7 +3,7 @@
 用 PIL.Image.transform(AFFINE) 变换整张图集，再用三角形 mask 贴到画布。
 """
 import UnityPy, numpy as np
-from PIL import Image, ImageDraw, ImageChops
+from PIL import Image, ImageDraw
 import sys
 
 def get_mesh_data(mesh):
@@ -12,7 +12,7 @@ def get_mesh_data(mesh):
     V, VT, F = [], [], []
     for line in obj.splitlines():
         if line.startswith("v "):
-            _, x, y, z = line.split()
+            _, x, y, _ = line.split()
             V.append((float(x), float(y)))
         elif line.startswith("vt "):
             parts = line.split()
@@ -42,10 +42,6 @@ def affine_from_tri(src, dst):
     except np.linalg.LinAlgError:
         return None
     return tuple(coeffs)
-
-def _mesh_arrays(mesh):
-    verts, uvs, indices = get_mesh_data(mesh)
-    return verts, uvs, indices
 
 def _composite(canvas, atlas, verts, uvs, indices, minx, maxy):
     aw, ah = atlas.size
@@ -93,7 +89,7 @@ def rebuild(tex_file, out_png):
     uniq = []
     seen = set()
     for m in meshes:
-        v, u, idx = _mesh_arrays(m)
+        v, u, idx = get_mesh_data(m)
         if len(v) == 0 or len(idx) < 3:
             continue
         key = (getattr(m, "m_Name", ""), len(v), len(idx),

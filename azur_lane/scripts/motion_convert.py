@@ -2,7 +2,7 @@
 处理 BLHX Live2D 的 AnimationClip：解 StreamedClip + ConstantClip 曲线，
 用 binding path 的 CRC32 反查 Live2D 参数名，生成标准 motion3.json。
 """
-import struct, json, binascii, math
+import struct, json, binascii
 
 
 def crc32(s):
@@ -37,30 +37,22 @@ class StreamedClipReader:
                 if self.pos + 20 > self.n:
                     return curves
                 idx = self._u32()
-                # coeff[0..3]，coeff[3] 是 value（Hermite 常数项）
-                c0 = self._f32(); c1 = self._f32(); c2 = self._f32(); c3 = self._f32()
-                curves.setdefault(idx, []).append((time, c3))
+                # coeff[0..3]，coeff[3] 是 value（Hermite 常数项），前三个系数用不到
+                self.pos += 12
+                curves.setdefault(idx, []).append((time, self._f32()))
         return curves
 
 
 def build_path_map(env):
     """建立 {crc32(相对路径): 参数名} 映射。
     Unity binding path 是 Transform 相对路径(去掉根节点)的 CRC32，如 'Parameters/ParamAngleX'。"""
-    gos = {}     # transform pathid -> gameobject 名
-    trans = {}   # transform pathid -> typetree
-    for o in env.objects:
-        if o.type.name == "GameObject":
-            gos[o.path_id] = o.read().m_Name
-    go_by_pid = {}
+    go_by_pid = {}   # gameobject pathid -> 名字
+    trans = {}       # transform pathid -> typetree
     for o in env.objects:
         if o.type.name == "GameObject":
             go_by_pid[o.path_id] = o.read().m_Name
-    tr_of_go = {}
-    for o in env.objects:
-        if o.type.name == "Transform":
-            d = o.read_typetree()
-            trans[o.path_id] = d
-            tr_of_go[d["m_GameObject"]["m_PathID"]] = o.path_id
+        elif o.type.name == "Transform":
+            trans[o.path_id] = o.read_typetree()
 
     def full_path(tr_pid):
         parts = []
@@ -115,9 +107,6 @@ def clip_to_motion3(tt, path_map, fps=30.0):
         name = bind_name(idx)
         if not name or not kfs:
             continue
-        seg = []
-        for t, v in kfs:
-            seg += [t, v]
         curves_out.append(("Parameter", name, kfs))
 
     # 2) ConstantClip 曲线（恒定值，从 streamCount 之后的 index 开始）

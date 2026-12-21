@@ -130,7 +130,6 @@
 .hb-vtab.on{color:var(--brass-lit);border-bottom-color:var(--brass);font-weight:600}
 .hb-vtab small{font-family:var(--mono);font-size:var(--fx1);opacity:.6;margin-left:.25rem}
 .hb-vtabs:empty{display:none}
-.hb-vgroup{grid-column:1/-1;font-family:var(--mono);font-size:var(--fx1);letter-spacing:.18em;color:var(--foam-dim);padding:.4rem .2rem .05rem}
 .hb-vbtn{position:relative;min-height:2.3rem;font-size:var(--fx3);background:rgba(39,72,115,.85);border:1px solid var(--line-lit);color:var(--ivory);
   padding:.52rem .5rem .52rem 1.1rem;border-radius:var(--r1);cursor:pointer;text-align:left;transition:.12s;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -39,7 +39,7 @@ PROXY_HTTP = "http://127.0.0.1:7897"
 PROXY_SOCKS = ("127.0.0.1", 7897)
 
 # 要处理的资源类型（版本 hashname -> 本地清单名）
-WANT_TYPES = {"paintinghash": "PAINTING", "l2dhash": "L2D", "pichash": "PIC"}
+WANT_TYPES = {"paintinghash": "PAINTING", "l2dhash": "L2D"}
 # 只拉清单、按需挑文件下载的类型（不参与 update.py 的整包增量下载）
 #   AZL: 杂项总清单，角色图鉴从中取 shipyardicon/<painting>
 #   CV : 语音清单，角色图鉴从中取 cue/cv-<voice_key>[-battle|-gift].b

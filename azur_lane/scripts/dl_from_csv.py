@@ -1,6 +1,6 @@
 """按 config/hashes/<TYPE>.csv 下载 bundle 到 cache/AssetBundles/。
 requests 多线程，断点续传(已存在且大小一致则跳过)。
-用法: python dl_from_csv.py [PAINTING|L2D|PIC ...]  不传则全下。
+用法: python dl_from_csv.py [PAINTING|L2D ...]  不传则全下。
       python dl_from_csv.py --verify L2D    # 额外校验 md5(慢，但能发现同尺寸改动)
 """
 import os, sys, hashlib, requests, concurrent.futures as cf

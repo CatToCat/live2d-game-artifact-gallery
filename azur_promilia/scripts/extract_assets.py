@@ -32,13 +32,17 @@ def configure():
 UNITYFS = re.compile(rb"UnityFS\x00")
 
 
+def split_parts(data):
+    """按 UnityFS 头切分：YooAsset 会把多个 UnityFS 首尾拼接进同一文件，UnityPy 只读第一段。
+    返回各段 bytes；找不到 UnityFS 头时把整个文件当作一段。"""
+    offsets = [m.start() for m in UNITYFS.finditer(data)] or [0]
+    return [data[start:end] for start, end in zip(offsets, offsets[1:] + [len(data)])]
+
+
 def load_parts(path):
-    """逐段加载 .r：YooAsset 会把多个 UnityFS 首尾拼接进同一文件，UnityPy 只读第一段。"""
-    data = path.read_bytes()
-    offsets = [m.start() for m in UNITYFS.finditer(data)]
-    for index, start in enumerate(offsets):
-        end = offsets[index + 1] if index + 1 < len(offsets) else len(data)
-        yield UnityPy.load(data[start:end])
+    """逐段加载 .r。"""
+    for part in split_parts(path.read_bytes()):
+        yield UnityPy.load(part)
 
 
 def classify(path):

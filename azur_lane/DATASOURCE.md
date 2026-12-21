@@ -34,13 +34,12 @@ GATE = ("blhxusgate.yo-star.com", 80)
 - **资源文件**：`{CDN}/resource/{md5}`
   （`md5` 取自 hash 清单 CSV 的第 3 列）
 
-我们关注三类资源（`config.py` 的 `WANT_TYPES`）：
+我们关注两类整包资源（`config.py` 的 `WANT_TYPES`），另有两类只按需取文件（`AUX_TYPES`）：
 
 | 版本 hashname | 本地清单名 | 内容 |
 |---------------|-----------|------|
 | `paintinghash` | `PAINTING` | 立绘贴图碎片图集 |
 | `l2dhash` | `L2D` | Live2D 模型包（moc3 / 贴图 / physics / 动作） |
-| `pichash` | `PIC` | 立绘相关图片 |
 | `azhash` | `AZL` | 杂项总清单（只按需取 `shipyardicon/*` 图鉴头像，不整包下载） |
 | `cvhash` | `CV` | 语音清单（`cue/cv-<语音键>[-battle/-gift].b`，角色图鉴用） |
 
@@ -102,14 +101,15 @@ azur_lane/
 │   ├── hashes/                 # 拉下来的版本清单 CSV（path,size,md5）
 │   │   ├── PAINTING.csv
 │   │   ├── L2D.csv
-│   │   ├── PIC.csv
-│   │   └── AZL.csv
+│   │   ├── AZL.csv
+│   │   └── CV.csv
 │   ├── hashes_prev/            # 上一次的清单，用于增量对比（update.py 生成）
 │   └── cfg_json/
 │       └── ship_skin_template.json   # 社区元数据（分组/排序）
 ├── cache/
 │   ├── cfg_lua/                # 图鉴用 CN 配置表 Lua 原文
-│   └── AssetBundles/           # 下载的原始 Unity bundle（增量对比用，可达 ~10GB）
+│   ├── l2d_events.json         # Live2D 动作事件缓存（动作语音/结束点，gen_l2d_touch.py）
+│   └── AssetBundles/           # 下载的原始 Unity bundle（还原后可删，见下方注意）
 │       ├── painting/           #   立绘 bundle（*_tex）
 │       └── live2d/             #   Live2D bundle
 ├── data/                       # 还原产物（查看器直接读）
@@ -130,8 +130,12 @@ azur_lane/
     └── handbook.js / .css      # 图鉴前端
 ```
 
-> **注意**：`cache/AssetBundles/` 是原始下载缓存，用于增量更新比对；`data/` 才是
-> 还原后可直接展示的产物。清单 CSV 的每行是 `path,size,md5`。
+> **注意**：`cache/AssetBundles/` 是原始下载缓存，`data/` 才是还原后可直接展示的产物。
+> 增量对比靠 `config/hashes_prev/` 和 `scripts/.paint_done.txt`，不依赖这里的 bundle，
+> 所以还原完成后可以删掉它（约 11 GB）：之后的增量更新只会重新下载有变化的包。
+> 但 `--full` 全量重建或 `build.py` 单独重跑时需要重新下载全部 bundle。
+> `cache/l2d_events.json` 要保留：删了 bundle 后，动作语音和结束点只能从这份缓存里读。
+> 清单 CSV 的每行是 `path,size,md5`。
 
 ---
 
@@ -169,7 +173,7 @@ python update.py --full   # 全量重下重建
 |------|------|
 | `fetch_metadata.py` | 拉社区皮肤元数据（多源回落 + 完整性校验 + 原子写入） |
 | `fetch_manifests.py` | gate 握手拿版本 → 下载各类型 hash 清单 CSV |
-| `dl_from_csv.py [PAINTING\|L2D\|PIC]` | 按清单多线程下载 bundle（断点续传，按 size 跳过已有） |
+| `dl_from_csv.py [PAINTING\|L2D]` | 按清单多线程下载 bundle（断点续传，按 size 跳过已有） |
 | `dl_from_csv.py --verify L2D` | 同上但额外比对 md5，可发现「内容变了但字节数没变」的改动 |
 | `build.py painting` | 立绘还原（子进程串行，防内存崩溃，可断点续传） |
 | `build.py live2d` | Live2D 还原（moc3 + 贴图 + physics + 动作） |
@@ -180,6 +184,7 @@ python update.py --full   # 全量重下重建
 | `fetch_handbook_meta.py` | 拉图鉴用 CN 配置表（Lua）到 `cache/cfg_lua/` |
 | `fetch_handbook_assets.py [--icons] [--voice <键...>] [--limit N]` | 下载图鉴头像 / 解码语音包 |
 | `gen_handbook.py` | 生成 `viewer/handbook.json` 与 `viewer/handbook/*.json` |
+| `gen_l2d_touch.py` | 生成 `viewer/l2d_touch/*.json`（动作语音 / 分步触摸规则） |
 
 ### 元数据为何不自己解官方文件
 

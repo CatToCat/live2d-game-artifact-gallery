@@ -70,7 +70,6 @@ def extract_model(bundle, out_dir, model_name):
 
 if __name__ == "__main__":
     # 单文件调试：python extract_live2d.py <bundle路径> <输出目录> <模型名>
-    import sys
     if len(sys.argv) >= 4:
         extract_model(sys.argv[1], sys.argv[2], sys.argv[3])
     else:

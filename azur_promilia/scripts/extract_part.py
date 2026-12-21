@@ -12,9 +12,7 @@ from pathlib import Path
 import UnityPy
 
 import config as C
-from extract_assets import configure
-
-UNITYFS = re.compile(rb"UnityFS\x00")
+from extract_assets import configure, split_parts
 
 
 def main():
@@ -34,7 +32,6 @@ def main():
         record = json.loads(line)
         if "error" in record or not any(rx.search(p) for p in record["container"]):
             continue
-        key = record["bundle"] if record["scope"] == "incr" else None
         path = C.bundle_dirs(args.game, record["package"])[record["scope"]] / record["bundle"]
         for container in record["container"]:
             if rx.search(container):
@@ -46,11 +43,8 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     for path, wanted in by_file.items():
-        data = path.read_bytes()
-        offsets = [m.start() for m in UNITYFS.finditer(data)]
-        for index, start in enumerate(offsets):
-            end = offsets[index + 1] if index + 1 < len(offsets) else len(data)
-            env = UnityPy.load(data[start:end])
+        for index, part in enumerate(split_parts(path.read_bytes())):
+            env = UnityPy.load(part)
             hit = wanted & set(env.container)
             if not hit:
                 continue

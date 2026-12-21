@@ -14,20 +14,15 @@ from pathlib import Path
 import UnityPy
 
 import config as C
-from extract_assets import configure
-
-UNITYFS = re.compile(rb"UnityFS\x00")
+from extract_assets import configure, split_parts
 
 
 def scan(path):
     configure()
-    data = path.read_bytes()
     found = []
-    offsets = [m.start() for m in UNITYFS.finditer(data)] or [0]
-    for index, start in enumerate(offsets):
-        end = offsets[index + 1] if index + 1 < len(offsets) else len(data)
+    for part in split_parts(path.read_bytes()):
         try:
-            env = UnityPy.load(data[start:end])
+            env = UnityPy.load(part)
         except Exception:
             continue
         container = next(iter(env.container), "")

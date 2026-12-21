@@ -259,7 +259,7 @@ def fetch_voices(keys, workers=6):
         for i, fut in enumerate(cf.as_completed(futs), 1):
             vk = futs[fut]
             try:
-                _, st, n = fut.result()
+                _, st, _ = fut.result()
                 key = st.split()[0]
             except Exception as e:
                 st, key = f"err {type(e).__name__}: {e}", "err"

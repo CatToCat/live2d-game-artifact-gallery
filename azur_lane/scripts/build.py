@@ -20,25 +20,34 @@ def build_paintings():
     texs = sorted(f for f in glob.glob(os.path.join(C.PAINTING_BUNDLE, "*_tex")) if os.path.isfile(f))
     os.makedirs(C.PAINTINGS_DIR, exist_ok=True)
     done_file = os.path.join(SCRIPTS, ".paint_done.txt")
-    done = set(x for x in open(done_file).read().split("\n") if x) if os.path.exists(done_file) else set()
+
+    def read_done():
+        return set(x for x in open(done_file).read().split("\n") if x) if os.path.exists(done_file) else set()
+
+    done = read_done()
     todo = [f for f in texs if f not in done]
     print(f"立绘: 总 {len(texs)}, 待处理 {len(todo)}", flush=True)
-    while todo:
-        NPAR = 2
-        chunks = [todo[i::NPAR] for i in range(NPAR)]
-        lists = []
-        for i, ch in enumerate(chunks):
-            lf = os.path.join(SCRIPTS, f".paint_chunk_{i}.txt")
-            open(lf, "w").write("\n".join(ch))
-            lists.append(lf)
-        procs = [subprocess.Popen([PY, "-u", os.path.join(SCRIPTS, "_paint_worker.py"), lf]) for lf in lists]
-        for p in procs:
-            p.wait()
-        done = set(x for x in open(done_file).read().split("\n") if x) if os.path.exists(done_file) else set()
-        todo = [f for f in texs if f not in done]
-        print(f"  本轮后完成 {len(done)}/{len(texs)}", flush=True)
-        if not procs:
-            break
+    npar = 2
+    lists = [os.path.join(SCRIPTS, f".paint_chunk_{i}.txt") for i in range(npar)]
+    try:
+        while todo:
+            for i, lf in enumerate(lists):
+                open(lf, "w").write("\n".join(todo[i::npar]))
+            procs = [subprocess.Popen([PY, "-u", os.path.join(SCRIPTS, "_paint_worker.py"), lf]) for lf in lists]
+            for p in procs:
+                p.wait()
+            before = len(todo)
+            done = read_done()
+            todo = [f for f in texs if f not in done]
+            print(f"  本轮后完成 {len(done)}/{len(texs)}", flush=True)
+            # 子进程崩溃时下一轮接着处理剩余文件；一轮毫无进展说明剩下的都是坏文件
+            if len(todo) == before:
+                print(f"  {len(todo)} 个立绘无法还原，已跳过", flush=True)
+                break
+    finally:
+        for lf in lists:
+            if os.path.exists(lf):
+                os.remove(lf)
     print("立绘还原完成", flush=True)
 
 

@@ -8,8 +8,6 @@ import json
 import re
 from pathlib import Path
 
-import UnityPy
-
 import config as C
 from extract_assets import configure, load_parts
 

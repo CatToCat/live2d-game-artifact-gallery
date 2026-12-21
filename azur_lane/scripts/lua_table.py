@@ -104,11 +104,3 @@ def parse_table(src, table):
 def parse_file(path, table):
     with open(path, encoding="utf-8") as f:
         return parse_table(f.read(), table)
-
-
-def parse_all_list(src, table):
-    """读取 `pg.<table>.all = { ... }`（游戏内的顺序表）。"""
-    m = re.search(r"pg\.%s\.all\s*=\s*\{" % re.escape(table), src)
-    if not m:
-        return []
-    return _Parser(src, m.end()).table()

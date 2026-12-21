@@ -37,7 +37,7 @@ def _sig(path):
 
 def _clip_events(bundle):
     import UnityPy
-    UnityPy.config.FALLBACK_UNITY_VERSION = "2022.3.51f1"
+    UnityPy.config.FALLBACK_UNITY_VERSION = C.UNITY_FALLBACK_VERSION
     env = UnityPy.load(bundle)
     out = {}
     for o in env.objects:

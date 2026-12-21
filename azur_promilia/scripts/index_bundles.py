@@ -5,7 +5,6 @@
 """
 import argparse
 import json
-import re
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -14,11 +13,10 @@ from pathlib import Path
 import UnityPy
 
 import config as C
-from extract_assets import configure
+from extract_assets import configure, split_parts
 
 PACKAGES = ("default_package", "raw_streaming_package", "raw_nostreaming_package",
             "raw_base_package", "static_package")
-UNITYFS = re.compile(rb"UnityFS\x00")
 
 
 def index_one(path):
@@ -31,18 +29,17 @@ def index_one(path):
             record["error"] = f"not UnityFS ({data[:7]!r})"
             return record
         # YooAsset 会把多个 UnityFS 首尾拼接进一个 .r，需要逐段加载
-        offsets = [m.start() for m in UNITYFS.finditer(data)]
+        parts = split_parts(data)
         types, container, failed = Counter(), [], 0
-        for index, start in enumerate(offsets):
-            end = offsets[index + 1] if index + 1 < len(offsets) else len(data)
+        for part in parts:
             try:
-                env = UnityPy.load(data[start:end])
+                env = UnityPy.load(part)
             except Exception:
                 failed += 1
                 continue
             types.update(obj.type.name for obj in env.objects)
             container.extend(env.container.keys())
-        record["parts"] = len(offsets)
+        record["parts"] = len(parts)
         if failed:
             record["failed_parts"] = failed
         record["types"] = dict(types)

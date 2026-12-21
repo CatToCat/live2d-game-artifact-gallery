@@ -20,7 +20,6 @@ __pycache__/
 # 运行中间产物
 **/.paint_done.txt
 **/.paint_chunk_*.txt
-**/.ch2_*.txt
 **/hashes_prev/
 
 # 系统
