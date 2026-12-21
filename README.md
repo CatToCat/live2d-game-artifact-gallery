@@ -4,7 +4,7 @@
 
 | 游戏 | 当前可浏览 | 资源与提取说明 |
 | --- | --- | --- |
-| 碧蓝航线 | 按皮肤分组的立绘、可交互的 Live2D 模型与动作 | [资源说明](azur_lane/DATASOURCE.md) |
+| 碧蓝航线 | 仿游戏的角色图鉴（换装 + 台词语音联动 Live2D 动作）、按皮肤分组的立绘、可交互的 Live2D 模型与动作 | [资源说明](azur_lane/DATASOURCE.md) |
 | 胜利女神：NIKKE | Spine 全身、掩体、瞄准姿态，以及技能与剧情演出 | [资源说明](nikke/DATASOURCE.md) |
 | 蓝色星原：旅谣 | 角色界面图、图片、立绘候选、头像、时装、魂粹图、原始 Live2D 贴图与可播放的 Spine 4.2 动画 | [资源说明](azur_promilia/DATASOURCE.md) |
 
@@ -50,6 +50,7 @@ python azur_lane/scripts/update.py --skip-meta # 跳过社区元数据更新
 
 - **立绘**：6301 张（按皮肤分组，3254 个皮肤组）
 - **Live2D**：276 个模型，支持动作选择、平移、缩放和视线跟随。
+- **角色图鉴**：915 名角色（按游戏图鉴顺序与分类/筛选），点击台词播放官方语音并触发对应 Live2D 动作。语音转码需 `ffmpeg`，全量约 4~5 GB；`--skip-voice` 可跳过。
 
 更新脚本默认使用国际服资源源；代理与服务器配置见 [`azur_lane/scripts/config.py`](azur_lane/scripts/config.py)。更新会比对资源清单，只下载变化的包，重建图片/模型后刷新查看器清单和计数。角色分组与发布顺序来自社区元数据，详情见 [碧蓝航线资源说明](azur_lane/DATASOURCE.md)。
 
