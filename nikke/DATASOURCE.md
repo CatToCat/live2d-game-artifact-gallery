@@ -86,9 +86,15 @@ nikke/
 │       ├── cover/              #     半身姿态
 │       ├── aim/                #     瞄准姿态
 │       └── skillcut/           #     技能演出（本地解包才有）
+│   ├── _burst/<skillcut id>/   #   图鉴补下载的爆裂演出（gen_nikke_handbook.py）
+│   ├── _api/<cXXX>.json        #   社区 API 角色详情缓存（gen_nikke_voices.py）
 │   └── _l2d_index.json         #   缓存的 l2d.json 索引（角色名来源，索引拉取失败时兜底）
+├── MISSING_BURST.md            # 缺少爆裂演出的皮肤清单（自动生成）
 └── viewer/
-    └── nikke_manifest.json     # 查看器清单（姿态/Spine版本/分类/封面）
+    ├── nikke_manifest.json     # 查看器清单（姿态/Spine版本/分类/封面）
+    ├── handbook_demo.html      # 角色图鉴
+    ├── nikke_handbook.json     # 图鉴数据（属性/时装/爆裂图层）
+    └── voices/<cXXX>.json      # 图鉴语音（按角色拆分，按需加载）
 ```
 
 **姿态 / 分类命名规律**：
@@ -129,7 +135,31 @@ python gen_nikke_manifest.py
 CHROMIUM_PATH=<chrome路径> node gen_thumbs.mjs http://127.0.0.1:8000 ../data
 ```
 
-`update.py` = 第 1、2 步。
+`update.py` = 第 1、2 步 + 图鉴数据（`gen_nikke_handbook.py`、`gen_nikke_voices.py`）。
+
+### 角色图鉴（`viewer/handbook_demo.html`）
+
+图鉴的角色属性、时装、语音来自社区 API [`nikke-api.pages.dev`](https://nikke-api-docs.pages.dev)：
+
+| 用途 | 地址 |
+|------|------|
+| 角色列表（职业 / 代码 / 武器 / 企业 / 爆裂阶段 / 时装 / 爆裂演出图层） | `https://nikke-api.pages.dev/api/nikkes` |
+| 单个角色详情（台词 / 字幕 / 语音 / 声优） | `https://nikke-api.pages.dev/api/nikkes/<resourceId>` |
+| 卡面图、语音音频（页面直接外链） | `https://sg-tools-cdn.blablalink.com/...` |
+| 缺失的爆裂演出 Spine 文件 | `https://pub-bdd986c6ec274f53b01df62ac49e02e2.r2.dev/nikki/spine_carved/<id>/` |
+
+```bash
+cd nikke/scripts
+python gen_nikke_handbook.py   # 在 gen_nikke_manifest.py 之后运行
+python gen_nikke_voices.py     # 依赖 nikke_handbook.json；已缓存的角色不会重复请求，--refresh 强制刷新
+```
+
+- 角色 `resourceId` → `data/c%03d`，时装 `skinIndex` → `data/c%03d_%02d`。
+- 爆裂演出在游戏里是**多层合成**的（背景 / 人物 / 前景特效三段动画同一时间轴叠加），
+  API 的 `playback.layers` 给出了每层的动画名和背景层位移缩放，图鉴按此合成播放。
+- 爆裂文件按 skillcut id 精确匹配本地：皮肤 / 本体的 `skillcut/` → 同名独立目录
+  （如官方拼错的 `c017_00_slillcut`）→ 从 R2 下载到 `data/_burst/<id>/`。
+- 仍然缺爆裂资源的皮肤见 [`MISSING_BURST.md`](./MISSING_BURST.md)，图鉴里「爆裂」按钮显示为禁用。
 
 ### 路线 B：从本地客户端缓存解包（旧版 naps 格式）
 
@@ -152,11 +182,13 @@ python gen_nikke_manifest.py          # 再生成 manifest
 
 | 脚本 | 作用 |
 |------|------|
-| `update.py` | 一键更新：`fetch_nikke.py` + `gen_nikke_manifest.py` |
+| `update.py` | 一键更新：`fetch_nikke.py` + `gen_nikke_manifest.py` + 图鉴数据 |
 | `fetch_nikke.py` | 路线 A：从 Nikke-db CDN 增量拉 Spine 资源（多线程，跳过本地已完整的姿态，自动补漏索引外角色） |
 | `extract_local.py` | 路线 B：从旧版客户端 naps 缓存解包明文 Unity 包 |
 | `gen_nikke_manifest.py` | 扫 `data/` → 识别姿态 + Spine 版本 + 分类 + 封面 → 生成 manifest，同步计数 |
 | `gen_thumbs.mjs` | 无头浏览器渲染 Spine → 自动裁剪透明边 → 生成头像缩略图 |
+| `gen_nikke_handbook.py` | 角色图鉴数据：社区 API 属性 / 时装 / 卡面 / 爆裂合成图层 → `viewer/nikke_handbook.json`；缺失的爆裂演出下载到 `data/_burst/`，仍缺的写入 `MISSING_BURST.md` |
+| `gen_nikke_voices.py` | 角色语音：社区 API 台词 / 字幕 / ja·ko·en 音频地址 / 声优 → `viewer/voices/<cXXX>.json`（原始响应缓存在 `data/_api/`） |
 | `common.py` | 共用小工具（atlas 贴图页解析等） |
 | `config.py` | 数据源 URL / 姿态 / 代理 / 本地资源目录配置 |
 

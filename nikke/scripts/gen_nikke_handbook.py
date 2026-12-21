@@ -1,9 +1,11 @@
 """生成 NIKKE 角色图鉴数据 nikke/viewer/nikke_handbook.json。
 
 元数据来源：社区 API https://nikke-api.pages.dev/api/nikkes
-    (职业 / 代码 / 武器 / 企业 / 爆裂阶段 / 稀有度 / 时装 / 卡面图)
+    (职业 / 代码 / 武器 / 企业 / 爆裂阶段 / 稀有度 / 时装 / 卡面图 / 爆裂演出图层)
 映射规则：resourceId -> 本地 data 目录 c%03d；时装 skinIndex -> c%03d_%02d。
 只保留本地 manifest 里存在 Spine 资源的条目。
+爆裂演出按 skillcut id 精确匹配本地文件，缺失的从 API 给的 CDN 下载到 data/_burst/；
+仍然没有资源的皮肤写入 nikke/MISSING_BURST.md。
 
 用法：
     python gen_nikke_handbook.py              # 在线拉取
@@ -19,6 +21,7 @@ from config import DATA_DIR, MANIFEST_PATH, PROXY, VIEWER_DIR
 
 API_URL = "https://nikke-api.pages.dev/api/nikkes"
 OUT_PATH = os.path.join(VIEWER_DIR, "nikke_handbook.json")
+MISSING_PATH = os.path.join(os.path.dirname(VIEWER_DIR), "MISSING_BURST.md")
 
 
 def load_api(src):
@@ -151,10 +154,34 @@ def main():
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump({"characters": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"wrote {len(out)} nikke / {sum(len(x['skins']) for x in out)} skins -> {OUT_PATH}")
-    no_cut = [s["id"] for x in out for s in x["skins"] if not s["burst"]]
-    print(f"burst: {sum(len(x['skins']) for x in out) - len(no_cut)} ok, {len(no_cut)} without cutscene")
+    no_cut = [(x, s) for x in out for s in x["skins"] if not s["burst"]]
+    print(f"burst: {sum(len(x['skins']) for x in out) - len(no_cut)} ok, {len(no_cut)} without cutscene -> {MISSING_PATH}")
     for m in missing:
         print("  ", m)
+    write_missing(no_cut, missing)
+
+
+def write_missing(no_cut, failed):
+    lines = [
+        "# NIKKE 图鉴：缺少爆裂演出的角色",
+        "",
+        "由 `nikke/scripts/gen_nikke_handbook.py` 自动生成，请勿手改。",
+        "",
+        "以下皮肤在社区 API（nikke-api.pages.dev）、ArtHub 清单、Nikke-db CDN 中都没有 skillcut 资源，",
+        "图鉴里「爆裂」按钮显示为禁用。社区补档后重新运行脚本即可自动补上。",
+        "",
+        f"共 {len(no_cut)} 项。",
+        "",
+        "| 皮肤 id | 角色 | 稀有度 | 企业 | 爆裂阶段 |",
+        "|---|---|---|---|---|",
+    ]
+    for c, s in no_cut:
+        lines.append(f"| `{s['id']}` | {c['name']} / {c['en']} | {c['rarity']} | {c['corp']} | {c['burst']} |")
+    if failed:
+        lines += ["", "## 下载失败（API 有记录但文件拉取失败，重跑脚本会重试）", ""]
+        lines += [f"- {m}" for m in failed]
+    with open(MISSING_PATH, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
