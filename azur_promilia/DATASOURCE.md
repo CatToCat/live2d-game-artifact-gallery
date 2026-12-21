@@ -26,6 +26,11 @@
 
 - UnityFS 包中能找到的组成部分：角色动作 `Character/Animation/3C/<ID>/Base/anim_*@Skill*.anim`、武器动作 `Character/Weapon/Battle/<ID>/Animation/*@Skill3*.fbx`、特效 `Effect/Battle/Skill/Characters/<ID>/`、少量 cut-in Timeline（如 `pre_108005_skill1_cutin.prefab`）、界面用的 `@UISkill` 动作。
 - 这些都是分散的零件，需要在 Unity 或 Blender 中把模型、动作、特效、镜头组合起来才能还原，网页 Spine 播放器无法直接播放。`python azur_promilia/scripts/index_bundles.py` 可生成全量路径和类型索引 `data/bundle_index.jsonl`，用于定位资源。
+- **已验证（104001 的 p1 时装）**：动作可以绑定播放。角色是部件式拼装：`Program/Avatar/PV/Prefab/pre_1_06_104001_p1.prefab` 提供骨架和 Animator，mesh 引用为空；prefab 里的 MonoBehaviour 列出部件名（`1_06_cloth_012`、`1_06_hair_010`、`1_06_head_001`），网格分别在 `Character/Avatar/1/Mesh/<部位>/06/<编号>/Model/*.fbx` 或 `Character/Part/ast_*.asset` 中。
+  1. `python azur_promilia/scripts/decrypt_bundles.py <PV prefab 包> <部件包...> <动作包...> --out <dir>`：去掉 UnityCN 加密，另存为标准 bundle。
+  2. 用 [AssetStudioMod](https://github.com/aelurum/AssetStudio) CLI 导出：`AssetStudioModCLI <dir> -m animator --unity-version 2022.3.62f1 --fbx-animation all`。动作是 Humanoid 曲线，要和含 Animator 的 PV prefab 一起加载才会烘焙进 FBX；只加载 mesh 包时导不出动作。
+  3. 在 Blender 5.3 中导入并渲染检查：`blender -b --python azur_promilia/scripts/blender/render_action.py -- <fbx> <输出目录> <动作名关键字>`。FBX 导入后是 1/100 比例，脚本里已放大。
+  - 实测 cloth_012、hair_010 加 `Skill0_34`、`Skill_Block_01/03`、`Personal3` 能正确驱动身体、衣服和头发；`head_001` 在本地包中找不到，可能在未下载的资源里，所以导出结果没有头。染色参数在 `MeshRecipe/ast_*.asset` 中（`_SkinColor`、`_MaskColor0x` 等），FBX 不包含这些，材质颜色需要手动还原。
 
 ## 运行
 
