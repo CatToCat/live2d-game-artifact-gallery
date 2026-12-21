@@ -115,12 +115,12 @@ GitHub 下架，访问返回 HTTP 451）。基于该算法的开源实现是
 **当前采用方案**：`fetch_nikke.py` 从 Nikke-db CDN 拉取已解密的 fb/cover/aim。
 
 由于 Nikke-db 的索引 `l2d.json` 收录不全（如 c515 等未收录，但 CDN 上资源实际存在），
-已用 `--scan-existing --only-missing` 模式绕过索引、按已有目录逐个探测补抓：
+`fetch_nikke.py` 会把 `data/` 下已有、索引里没有的 `cNNN[_NN]` 目录一并探测补抓：
 
 ```bash
 cd nikke/scripts
 export NIKKE_PROXY=<代理>          # 如需代理
-python fetch_nikke.py --scan-existing --only-missing
+python fetch_nikke.py
 python gen_nikke_manifest.py
 ```
 

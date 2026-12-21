@@ -59,12 +59,12 @@ python azur_lane/scripts/update.py --skip-meta # 跳过社区元数据更新
 常规角色姿态可从社区 [Nikke-db](https://github.com/Nikke-db/Nikke-db.github.io) 获取。也可读取自己的本地客户端缓存，补充技能演出和活动场景；本地 `NKAB` 包当前不支持。
 
 ```bash
-python nikke/scripts/update.py             # 一键从 CDN 拉取新资源并刷新清单
+python nikke/scripts/update.py             # 一键从 CDN 增量拉取新资源并刷新清单
 python nikke/scripts/fetch_nikke.py        # 底层拉取脚本；可指定角色 ID 或 --limit N
 python nikke/scripts/gen_nikke_manifest.py
 ```
 
-使用本地缓存时，先将环境变量 `NIKKE_LOCAL_ASSETS` 指向包含 `naps/` 的目录，再执行：
+使用本地缓存时，先将环境变量 `NIKKE_LOCAL_ASSETS` 指向包含 `naps/` 的目录（默认 `nikke/raw/`），再执行：
 
 ```bash
 python nikke/scripts/extract_local.py
