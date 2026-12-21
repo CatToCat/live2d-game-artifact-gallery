@@ -339,7 +339,7 @@ async function loadModel(path){
   const wrap = $('hb-canvas-wrap');
   if(wrap.clientWidth) hbApp.renderer.resize(wrap.clientWidth, wrap.clientHeight);
   let m = modelCache.get(path);
-  if(m){ modelCache.delete(path); modelCache.set(path, m); }
+  if(m){ modelCache.delete(path); modelCache.set(path, m); window.refreshCoreViews?.(m); }
   else{
     loading.classList.add('on');
     loading.textContent = '加载模型…';

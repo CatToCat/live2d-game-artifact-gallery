@@ -116,6 +116,8 @@ def main(full=False, skip_meta=False, skip_handbook=False, skip_voice=False):
                 fetch_handbook_meta.fetch()
             fetch_handbook_assets.fetch(voice=not skip_voice)
             gen_handbook.generate()
+            import gen_l2d_touch
+            gen_l2d_touch.generate()
         except SystemExit as e:
             print(f"  图鉴跳过: {e}")
         except Exception as e:

@@ -29,6 +29,7 @@ TABLE_OF = {
     "character_voice.lua": "character_voice",
     "voice_actor_cn.lua": "voice_actor_CN",
     "name_code.lua": "name_code",
+    "ship_l2d.lua": "ship_l2d",
 }
 
 
