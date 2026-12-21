@@ -41,39 +41,44 @@
     background:linear-gradient(180deg,#e9ebee,#f6f7f8 240px); color:#222;
     padding:1.4rem var(--page-x) 3rem;
   }
-  .toolbar{display:flex; justify-content:center; align-items:center; gap:.45rem; flex-wrap:wrap; position:relative}
-  .tb-btn{
-    height:40px; min-width:44px; padding:0 .8rem; border:none; border-radius:4px;
-    background:var(--chip); color:#fff; font-size:1rem; font-weight:700; cursor:pointer;
-    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
-    box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); transition:.12s;
+  .fboard{
+    max-width:1500px; margin:0 auto 1.1rem; background:#fff; border-radius:6px;
+    box-shadow:0 2px 10px rgba(30,40,60,.08); border:1px solid #e1e4e8; overflow:hidden;
   }
-  .tb-btn:hover{filter:brightness(1.2)}
-  .tb-btn.on{background:var(--chip-on)}
-  .tb-btn.roman{font-family:"Times New Roman",serif; letter-spacing:-.05em; width:44px}
-  .tb-gap{width:.6rem}
-  .search{height:40px; width:200px; border:none; border-radius:4px; padding:0 .8rem;
-    background:#fff; color:#222; outline:2px solid transparent; box-shadow:inset 0 0 0 1px #c9ccd2}
-  .search:focus{outline-color:var(--chip-on)}
-  .sort-btn{min-width:150px; justify-content:space-between; font-size:.85rem; font-weight:600}
-  .sort-btn .n{background:var(--chip-on); border-radius:9px; padding:0 .45rem; font-size:.7rem; margin-left:.3rem}
-  .hint{text-align:center; font-size:.74rem; color:#777; margin:.5rem 0 1.2rem}
+  .fb-top{display:flex; align-items:center; gap:.8rem; padding:.75rem 1rem; background:#2b2d33; color:#fff; flex-wrap:wrap}
+  .fb-top .search{height:38px; width:240px; border:none; border-radius:4px; padding:0 .8rem; background:#fff; color:#222; outline:2px solid transparent}
+  .fb-top .search:focus{outline-color:var(--chip-on)}
+  .fb-top .count{font-size:.82rem; color:#c9ced6}
+  .fb-top .count b{color:#ffd34d; font-size:1rem; margin:0 .15rem}
+  .fb-top .sorts{margin-left:auto; display:flex; align-items:center; gap:.3rem}
+  .fb-top .sorts span{font-size:.75rem; color:#9aa3ad; margin-right:.2rem}
+  .fb-top .sorts button{height:32px; padding:0 .8rem; border:1px solid #4a4d55; background:transparent; color:#ddd; border-radius:3px; font-size:.78rem; font-weight:600; cursor:pointer; white-space:nowrap}
+  .fb-top .sorts button:hover{border-color:#8a8f99; color:#fff}
+  .fb-top .sorts button.on{background:var(--chip-on); border-color:var(--chip-on); color:#fff}
+  .fb-top .reset{height:32px; padding:0 .9rem; border:1px solid #c4323f; background:transparent; color:#ff8a95; border-radius:3px; font-size:.78rem; font-weight:700; cursor:pointer}
+  .fb-top .reset:hover{background:#c4323f; color:#fff}
+  .fb-top .reset[disabled]{opacity:.35; cursor:default; background:transparent; color:#ff8a95}
 
-  .fpanel{
-    position:absolute; top:46px; right:max(0px,calc(50% - 360px)); z-index:20; width:320px;
-    background:rgba(240,241,243,.97); border-radius:4px; padding:.9rem 1rem 1rem;
-    box-shadow:0 10px 30px rgba(0,0,0,.25); display:none; color:#333;
+  .fb-rows{display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fb-row{display:flex; align-items:center; gap:.8rem; padding:.6rem 1rem; border-top:1px solid #eef0f3}
+  .fb-row:nth-child(odd){border-right:1px solid #eef0f3}
+  .fb-row .lb{flex:0 0 3.2rem; font-size:.8rem; font-weight:800; color:#555; letter-spacing:.1em}
+  .chips{display:flex; flex-wrap:wrap; gap:.35rem}
+  .chip{
+    height:34px; min-width:64px; padding:0 .8rem; border:none; border-radius:3px; background:var(--chip); color:#fff;
+    font-size:.8rem; font-weight:700; cursor:pointer; box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem; transition:.12s;
   }
-  .fpanel.open{display:block}
-  .fpanel h4{font-size:.8rem; font-weight:700; margin:.2rem 0 .55rem}
-  .fpanel h5{font-size:.74rem; font-weight:700; text-align:center; margin:.7rem 0 .4rem; color:#555}
-  .fpanel hr{border:none; border-top:1px solid #bbb; margin:.7rem 0 0}
-  .chips{display:grid; grid-template-columns:repeat(4,1fr); gap:.35rem}
-  .chip{height:32px; border:none; border-radius:3px; background:var(--chip); color:#fff;
-    font-size:.74rem; font-weight:600; cursor:pointer; box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
   .chip:hover{filter:brightness(1.25)}
   .chip.on{background:var(--chip-on)}
-  .fpanel .reset{margin-top:.9rem; width:100%; height:30px; border:1px solid #999; background:transparent; border-radius:3px; cursor:pointer; color:#444}
+  .chip.roman{font-family:"Times New Roman",serif; font-size:1rem; min-width:56px}
+  .chip .dot{width:10px; height:10px; border-radius:50%; background:var(--ec); box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+  .chip .ct{font-size:.66rem; opacity:.6; font-weight:600}
+  @media (max-width:960px){
+    .fb-rows{grid-template-columns:1fr}
+    .fb-row:nth-child(odd){border-right:none}
+    .fb-top .sorts{margin-left:0}
+  }
 
   .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:.9rem .6rem; max-width:1500px; margin:0 auto}
   .ncard{
@@ -116,7 +121,8 @@
       radial-gradient(1200px 700px at 50% 40%,#ffffff,#e7edf2);
   }
   #detail-view.on{display:block}
-  #player-container{position:absolute; inset:0 0 120px 0}
+  #player-container{position:absolute; inset:0 0 200px 0; transform-origin:0 0; cursor:grab; touch-action:none}
+  #player-container.dragging{cursor:grabbing}
   #player-container .spine-player{background:transparent!important}
   #player-container canvas{width:100%!important; height:100%!important; display:block}
   .loading{position:absolute; inset:0; display:none; place-items:center; z-index:6; color:#556; letter-spacing:.2em; font-size:.85rem; pointer-events:none}
@@ -150,7 +156,7 @@
   .pose-rail button.on{background:#c4323f; color:#fff; width:180px}
   .pose-rail button.on .ic{background:#fff; color:#c4323f}
 
-  .anim-rail{position:absolute; top:200px; left:76px; z-index:8; display:flex; flex-direction:column; gap:.45rem; max-height:calc(100vh - 360px); overflow:auto; padding-right:4px}
+  .anim-rail{position:absolute; top:200px; left:76px; z-index:8; display:flex; flex-direction:column; gap:.45rem; max-height:calc(100vh - 440px); overflow:auto; padding-right:4px}
   .anim-rail button{min-width:150px; border:1px solid #c9d0d8; background:rgba(255,255,255,.9); color:#333; font-size:.92rem; padding:.55rem .9rem; border-radius:4px; cursor:pointer; text-align:left; font-family:var(--mono); transition:.12s}
   .anim-rail button:hover{border-color:#c4323f; color:#c4323f}
   .anim-rail button.on{background:#c4323f; color:#fff; border-color:#c4323f}
@@ -158,16 +164,16 @@
 
   .skin-strip{
     position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:8;
-    display:flex; align-items:flex-end; gap:6px; max-width:max(320px,calc(100vw - 260px)); overflow-x:auto; padding:8px 6px 4px;
+    display:flex; align-items:flex-end; gap:10px; max-width:max(320px,calc(100vw - 300px)); overflow-x:auto; padding:10px 8px 6px;
   }
   .skin-strip .sk{
-    flex:0 0 auto; width:62px; height:96px; border-radius:3px; overflow:hidden; cursor:pointer; position:relative;
-    border:2px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.2); opacity:.7; transition:.15s; background:#cfd5dc;
+    flex:0 0 auto; width:96px; height:150px; border-radius:4px; overflow:hidden; cursor:pointer; position:relative;
+    border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.22); opacity:.75; transition:.15s; background:#cfd5dc;
   }
   .skin-strip .sk img{width:100%; height:100%; object-fit:cover; object-position:top}
-  .skin-strip .sk:hover{opacity:1}
-  .skin-strip .sk.on{width:76px; height:112px; opacity:1; border-color:var(--chip-on)}
-  .skin-strip .sk span{position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.7); color:#fff; font-size:.52rem; text-align:center; padding:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .skin-strip .sk:hover{opacity:1; transform:translateY(-4px)}
+  .skin-strip .sk.on{width:116px; height:180px; opacity:1; border-color:var(--chip-on); transform:none}
+  .skin-strip .sk span{position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.72); color:#fff; font-size:.74rem; font-weight:700; text-align:center; padding:4px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 
   .d-back{
     position:absolute; left:0; bottom:22px; z-index:9; height:52px; padding:0 2.2rem 0 1.3rem; border:none; cursor:pointer;
@@ -182,9 +188,11 @@
   @media (max-width:820px){
     .pose-rail button{width:120px; height:46px; font-size:.9rem}
     .pose-rail button.on{width:136px}
-    .anim-rail{left:60px}
+    .anim-rail{left:60px; max-height:calc(100vh - 520px)}
     .anim-rail button{min-width:110px; font-size:.8rem; padding:.45rem .7rem}
     .skin-strip{bottom:90px}
+    .skin-strip .sk{width:72px; height:112px}
+    .skin-strip .sk.on{width:86px; height:134px}
     .d-hint{display:none}
   }
 </style>
@@ -204,27 +212,22 @@
 </header>
 
 <section id="list-view">
-  <div class="toolbar">
-    <input class="search" id="q" placeholder="搜索妮姬…" autocomplete="off">
-    <button class="tb-btn roman" data-burst="I">I</button>
-    <button class="tb-btn roman" data-burst="II">II</button>
-    <button class="tb-btn roman" data-burst="III">III</button>
-    <span class="tb-gap"></span>
-    <button class="tb-btn sort-btn" id="fbtn">▼ <span id="sort-label">稀有度</span><span class="n" id="fcount" hidden></span></button>
-    <div class="fpanel" id="fpanel">
-      <h4>排序</h4>
-      <div class="chips" id="f-sort"></div>
-      <hr>
-      <h4 style="margin-top:.7rem">筛选</h4>
-      <h5>职业</h5><div class="chips" id="f-class"></div>
-      <h5>代码</h5><div class="chips" id="f-element"></div>
-      <h5>武器</h5><div class="chips" id="f-weapon"></div>
-      <h5>企业</h5><div class="chips" id="f-corp"></div>
-      <h5>稀有度</h5><div class="chips" id="f-rarity"></div>
-      <button class="reset" id="freset">重置筛选</button>
+  <div class="fboard">
+    <div class="fb-top">
+      <input class="search" id="q" placeholder="搜索妮姬（中/英名）…" autocomplete="off">
+      <span class="count" id="hint"></span>
+      <div class="sorts" id="f-sort"><span>排序</span></div>
+      <button class="reset" id="freset" disabled>重置筛选</button>
+    </div>
+    <div class="fb-rows">
+      <div class="fb-row"><span class="lb">阶段</span><div class="chips" id="f-burst"></div></div>
+      <div class="fb-row"><span class="lb">职业</span><div class="chips" id="f-class"></div></div>
+      <div class="fb-row"><span class="lb">代码</span><div class="chips" id="f-element"></div></div>
+      <div class="fb-row"><span class="lb">武器</span><div class="chips" id="f-weapon"></div></div>
+      <div class="fb-row"><span class="lb">企业</span><div class="chips" id="f-corp"></div></div>
+      <div class="fb-row"><span class="lb">稀有度</span><div class="chips" id="f-rarity"></div></div>
     </div>
   </div>
-  <p class="hint" id="hint">可查看所有妮姬。</p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -239,13 +242,14 @@
   <button class="d-nav next" id="d-next" title="下一位 (→)">›</button>
   <div class="skin-strip" id="skin-strip"></div>
   <button class="d-back" id="d-back">⇦ 返回</button>
-  <div class="d-hint">滚轮缩放 · 拖拽平移<br>← → 切换妮姬 · Esc 返回</div>
+  <div class="d-hint">拖拽移动 · 滚轮缩放 · 双击复位<br>← → 切换妮姬 · Esc 返回</div>
 </section>
 
 <script src="../../shared/vendor/spine-player4.0.js"></script>
 <script src="../../shared/vendor/spine-player4.1.js"></script>
 <script>
 const L = {
+  burst:   { I:'I', II:'II', III:'III' },
   class:   { Attacker:'火力型', Defender:'防御型', Supporter:'辅助型' },
   element: { Fire:'燃烧', Water:'水冷', Wind:'风压', Electronic:'电击', Iron:'铁甲' },
   weapon:  { AR:'AR', SMG:'SMG', SG:'SG', SR:'SR', RL:'RL', MG:'MG' },
@@ -270,6 +274,7 @@ async function boot(){
   data = hb.characters;
   mf.characters.forEach(c => manifest[c.id] = c);
   setupFilters();
+  setupStageDrag();
   render();
   document.getElementById('d-back').onclick = closeDetail;
   document.getElementById('d-prev').onclick = () => step(-1);
@@ -282,15 +287,16 @@ async function boot(){
   });
 }
 
+const FKEYS = ['burst','class','element','weapon','corp','rarity'];
 function setupFilters(){
-  document.querySelectorAll('[data-burst]').forEach(b => b.onclick = () => {
-    toggle(st.burst, b.dataset.burst); b.classList.toggle('on', st.burst.has(b.dataset.burst)); render();
-  });
-  for(const key of ['class','element','weapon','corp','rarity']){
+  for(const key of FKEYS){
     const box = document.getElementById('f-'+key);
     Object.entries(L[key]).forEach(([v,label]) => {
+      const n = data.filter(c => c[key] === v).length;
       const b = document.createElement('button');
-      b.className = 'chip'; b.textContent = label; b.dataset.v = v;
+      b.className = 'chip' + (key === 'burst' ? ' roman' : ''); b.dataset.v = v;
+      b.innerHTML = (key === 'element' ? `<i class="dot" style="--ec:var(--e-${v})"></i>` : '') +
+        `${label}<span class="ct">${n}</span>`;
       b.onclick = () => { toggle(st[key], v); b.classList.toggle('on', st[key].has(v)); render(); };
       box.appendChild(b);
     });
@@ -298,20 +304,14 @@ function setupFilters(){
   const sb = document.getElementById('f-sort');
   SORTS.forEach(([v,label]) => {
     const b = document.createElement('button');
-    b.className = 'chip' + (v===st.sort?' on':''); b.textContent = label;
-    b.onclick = () => {
-      st.sort = v; sb.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b));
-      document.getElementById('sort-label').textContent = label; render();
-    };
+    b.className = v === st.sort ? 'on' : ''; b.textContent = label;
+    b.onclick = () => { st.sort = v; sb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); render(); };
     sb.appendChild(b);
   });
-  const panel = document.getElementById('fpanel');
-  document.getElementById('fbtn').onclick = e => { e.stopPropagation(); panel.classList.toggle('open'); };
-  panel.onclick = e => e.stopPropagation();
-  document.addEventListener('click', () => panel.classList.remove('open'));
   document.getElementById('freset').onclick = () => {
-    ['class','element','weapon','corp','rarity','burst'].forEach(k => st[k].clear());
-    document.querySelectorAll('.fpanel .chips:not(#f-sort) .chip, [data-burst]').forEach(x=>x.classList.remove('on'));
+    FKEYS.forEach(k => st[k].clear());
+    st.q = ''; document.getElementById('q').value = '';
+    document.querySelectorAll('.fb-rows .chip').forEach(x=>x.classList.remove('on'));
     render();
   };
   let t; document.getElementById('q').oninput = e => { clearTimeout(t); t = setTimeout(()=>{ st.q = e.target.value.trim().toLowerCase(); render(); }, 150); };
@@ -337,9 +337,9 @@ function filtered(){
 
 function render(){
   list = filtered();
-  const n = ['class','element','weapon','corp','rarity'].reduce((s,k)=>s+st[k].size,0);
-  const fc = document.getElementById('fcount'); fc.hidden = !n; fc.textContent = n;
-  document.getElementById('hint').textContent = `共 ${list.length} 位妮姬`;
+  const n = FKEYS.reduce((s,k)=>s+st[k].size,0);
+  document.getElementById('freset').disabled = !n && !st.q;
+  document.getElementById('hint').innerHTML = `共<b>${list.length}</b>位妮姬` + (n ? ` · 已选 ${n} 项筛选` : '');
   const grid = document.getElementById('grid');
   if(!list.length){ grid.innerHTML = '<div class="empty" style="grid-column:1/-1">没有符合条件的妮姬</div>'; return; }
   grid.innerHTML = list.map((c,i) => `
@@ -376,6 +376,7 @@ function step(d){
 }
 
 function renderDetail(){
+  resetView();
   const c = list[cur.i];
   document.getElementById('d-name').textContent = c.name;
   document.getElementById('d-meta').innerHTML =
@@ -423,6 +424,40 @@ function dispose(){
   if(player){ try{ player.dispose(); }catch(e){} player = null; }
   document.getElementById('player-container').innerHTML = '';
   document.getElementById('anim-rail').innerHTML = '';
+}
+
+/* 拖拽平移 / 滚轮缩放 / 双击复位：直接变换画布容器 */
+const view = { x:0, y:0, s:1 };
+function applyView(){
+  document.getElementById('player-container').style.transform =
+    `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+}
+function resetView(){ view.x = 0; view.y = 0; view.s = 1; applyView(); }
+function setupStageDrag(){
+  const el = document.getElementById('player-container');
+  let drag = null;
+  el.addEventListener('pointerdown', e => {
+    if(e.button !== 0) return;
+    drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, x:view.x, y:view.y };
+    el.setPointerCapture(e.pointerId); el.classList.add('dragging');
+  });
+  el.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    view.x = drag.x + e.clientX - drag.sx; view.y = drag.y + e.clientY - drag.sy; applyView();
+  });
+  const end = e => { if(drag && e.pointerId === drag.id){ drag = null; el.classList.remove('dragging'); } };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const ns = Math.min(4, Math.max(.3, view.s * (e.deltaY < 0 ? 1.12 : 1/1.12)));
+    const r = el.parentElement.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    view.x = px - (px - view.x) * ns / view.s;
+    view.y = py - (py - view.y) * ns / view.s;
+    view.s = ns; applyView();
+  }, { passive:false });
+  el.addEventListener('dblclick', resetView);
 }
 function setLoading(on, msg, err){
   const el = document.getElementById('loading');
