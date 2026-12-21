@@ -44,6 +44,10 @@
   .motion-tools{display:flex;flex-direction:column;gap:.8rem;min-width:0;padding:1rem;background:#0d141b}.motion-heading{display:flex;align-items:center;justify-content:space-between;color:var(--brass);font:.62rem var(--mono);letter-spacing:.16em}.motion-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.motion-tools button,.motion-tools label{min-height:38px;padding:.45rem .65rem;border:1px solid var(--line-hot);background:rgba(255,255,255,.025);color:var(--mist);font:.63rem var(--mono);letter-spacing:.05em}.motion-tools label{display:flex;align-items:center;gap:.45rem;cursor:pointer}.motion-tools input{accent-color:var(--brass)}.motion-tools button:hover,.motion-tools button[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
   #motion-list{display:grid;grid-template-columns:1fr;align-content:start;gap:.45rem;max-height:100%;overflow:auto;overscroll-behavior:contain;padding-right:.15rem}#motion-status{min-height:2.5em;margin:auto 0 0;color:var(--mist);font:.63rem/1.6 var(--mono)}
   .image-dialog{width:min(1200px,96vw);height:min(900px,92dvh)}.image-dialog[open]{display:flex;flex-direction:column}.image-viewer{display:flex;flex-direction:column;align-items:center;min-height:0;flex:1;margin:0;padding:clamp(.8rem,3vw,2rem);background:radial-gradient(ellipse at center,rgba(44,68,82,.35),transparent 68%),#090d12}.image-viewer img{display:block;min-height:0;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;flex:1;filter:drop-shadow(0 20px 46px rgba(0,0,0,.5))}.image-caption{padding:.75rem 1rem;color:var(--mist);font:.65rem var(--mono);letter-spacing:.08em}.empty-message{color:var(--mist);font-size:.85rem}
+  .video-filters{display:inline-flex;margin-bottom:1rem}.video-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+  .video-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#080c11}.video-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s var(--ease)}.card:hover .video-thumb img{transform:scale(1.035)}
+  .video-duration{position:absolute;z-index:3;right:.62rem;bottom:.62rem;padding:.2rem .4rem;background:rgba(9,13,18,.82);color:var(--ivory);font:.58rem var(--mono)}
+  .video-dialog{width:min(1600px,96vw);height:auto;max-height:94dvh}.video-dialog video{display:block;width:100%;max-height:calc(94dvh - 110px);background:#000}
   @media(max-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(min(44vw,210px),1fr))}.dialog-content{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#spine-stage{min-height:0}.motion-tools{max-height:38dvh}.motion-tools #motion-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:20dvh}}
   @media(max-width:520px){.topbar{min-height:60px}.toolbar{align-items:stretch}.view-tabs{flex:1}.view-tab{flex:1;white-space:nowrap}.search-box{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}.asset-info,.spine-info{padding:.6rem}.asset-name{font-size:.67rem}.asset-kind,.spine-version{top:.42rem;left:.42rem;font-size:.5rem}dialog{width:100%;height:100dvh;border:0}.dialog-head{min-height:58px}.motion-tools{max-height:42dvh}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.asset-thumb img,.spine-thumb.has-cover img,.view-tab,.home{transition:none}.card:hover,.card:hover img,.card:hover .spine-thumb.has-cover img{transform:none}}
@@ -62,12 +66,14 @@
       <button class="view-tab" type="button" data-view="魂粹图" aria-pressed="false">魂粹图</button>
       <button class="view-tab" type="button" data-view="live2d-texture" aria-pressed="false">Live2D 贴图</button>
       <button class="view-tab" type="button" data-view="spine" aria-pressed="false">Spine 动画</button>
+      <button class="view-tab" type="button" data-view="video" aria-pressed="false">视频</button>
     </div>
     <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label class="sr-only" for="search">搜索角色编号或资源名</label><input id="search" type="search" placeholder="搜索编号 / 名称"></div>
   </search>
   <p id="status" class="sr-only" role="status">正在读取资源</p>
   <section id="art-section" class="archive-section" aria-label="角色界面图"><p id="texture-note" class="texture-note" hidden>这里显示未还原的 Live2D 原始贴图。块状部件是模型用的纹理，不是完整立绘，也不能播放。</p><ul id="gallery" class="grid" role="list"></ul></section>
   <section id="spine-section" class="archive-section" hidden aria-label="角色动作"><ul id="spine-gallery" class="grid" role="list"></ul></section>
+  <section id="video-section" class="archive-section" hidden aria-label="视频"><p class="texture-note">游戏内 CRI USM 视频，已解密并无损封装为 WebM，没有音轨。视频没有原始文件名，按分辨率粗分为“玩法演示”和“过场 / CG”。</p><div id="video-filters" class="view-tabs video-filters" role="group" aria-label="视频分类"></div><ul id="video-gallery" class="grid video-grid" role="list"></ul></section>
   <p id="empty-message" class="empty-message" hidden></p>
 </main>
 <dialog id="spine-dialog" aria-labelledby="spine-dialog-title">
@@ -78,6 +84,7 @@
   </div>
 </dialog>
 <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-dialog-title"><div class="dialog-head"><h2 id="image-dialog-title"><span class="dialog-kicker">ARTWORK / ORIGINAL FILE</span><span id="image-dialog-name">角色图片</span></h2><form method="dialog"><button class="close-button" value="close" autofocus aria-label="关闭图片预览">✕</button></form></div><figure class="image-viewer"><img id="image-dialog-image" alt=""><figcaption id="image-dialog-caption" class="image-caption"></figcaption></figure></dialog>
+<dialog id="video-dialog" class="image-dialog video-dialog" aria-labelledby="video-dialog-title"><div class="dialog-head"><h2 id="video-dialog-title"><span class="dialog-kicker">CRI USM / VP9 WEBM</span><span id="video-dialog-name">视频</span></h2><form method="dialog"><button class="close-button" value="close" autofocus aria-label="关闭视频">✕</button></form></div><video id="video-player" controls playsinline preload="metadata"></video><p id="video-dialog-caption" class="image-caption"></p></dialog>
 <script src="../../shared/vendor/spine-player4.2.js"></script>
 <script>
 const gallery = document.querySelector('#gallery');
@@ -106,6 +113,16 @@ let spineModels = [];
 let spinePreviews = {};
 let currentView = '角色界面图';
 let resourcesLoaded = false;
+let videos = [];
+let videoFilter = '全部';
+const videoSection = document.querySelector('#video-section');
+const videoGallery = document.querySelector('#video-gallery');
+const videoFilters = document.querySelector('#video-filters');
+const videoDialog = document.querySelector('#video-dialog');
+const videoPlayer = document.querySelector('#video-player');
+// 1276×570 / 860×360 / 640×360 多为玩法与技能演示短片，其余为过场、CG 与 PV。
+const videoGroup = entry => entry.width <= 1276 ? '玩法演示' : '过场 / CG';
+const formatDuration = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const imageKind = item => item.kind || '图片';
 const imageKindLabel = item => imageKind(item) === 'live2d-texture' ? 'Live2D 原始贴图' : imageKind(item);
 const localPath = path => path.split('/').map(encodeURIComponent).join('/');
@@ -134,7 +151,7 @@ async function discoverExtractedImages() {
         if (!/\.(png|jpe?g)$/i.test(target.pathname)) continue;
         const relative = target.pathname.slice(root.pathname.length).split('/').map(decodeURIComponent).join('/');
         const stem = decodeURIComponent(target.pathname.split('/').pop().replace(/\.(png|jpe?g)$/i,''));
-        const kind = viewButtons.slice(0, -1).map(button => button.dataset.view)
+        const kind = viewButtons.map(button => button.dataset.view).filter(view => view !== 'spine' && view !== 'video')
           .find(type => relative.startsWith(type + '/')) || '图片';
         discovered.set(target.pathname, {id:stem.match(/(\d{5,6})/)?.[1] || '资源', name:stem, kind, image:relative});
       }
@@ -174,12 +191,14 @@ search.addEventListener('input', () => { if(resourcesLoaded) setView(currentView
 viewButtons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
 function setView(view){
   currentView = view;
-  artSection.hidden = view === 'spine';
+  artSection.hidden = view === 'spine' || view === 'video';
   spineSection.hidden = view !== 'spine';
+  videoSection.hidden = view !== 'video';
   textureNote.hidden = view !== 'live2d-texture';
   viewButtons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.view===view)));
   if (!resourcesLoaded) return;
   if(view==='spine') renderSpine();
+  else if(view==='video') renderVideos();
   else {
     artSection.setAttribute('aria-label', viewButtons.find(button => button.dataset.view === view).textContent);
     render();
@@ -199,16 +218,63 @@ async function loadItems() {
       return response.ok ? await response.json() : null;
     } catch (_) { return null; }
   };
-  const [art, spine, previews] = await Promise.all([
-    readManifest('manifest'), readManifest('spine_manifest'), readManifest('spine_previews')
+  const [art, spine, previews, video] = await Promise.all([
+    readManifest('manifest'), readManifest('spine_manifest'), readManifest('spine_previews'), readManifest('video_manifest')
   ]);
   items = Array.isArray(art?.items) ? art.items : await discoverExtractedImages();
   viewButtons.find(button => button.dataset.view === '立绘候选').hidden = !items.some(item => imageKind(item) === '立绘候选');
   spineModels = Array.isArray(spine?.items) ? spine.items : [];
   spinePreviews = previews?.items || {};
+  videos = Array.isArray(video?.videos) ? video.videos.filter(entry => entry.video && !entry.error) : [];
+  viewButtons.find(button => button.dataset.view === 'video').hidden = !videos.length;
   resourcesLoaded = true;
   setView(currentView);
 }
+
+function renderVideos() {
+  const groups = ['全部', '玩法演示', '过场 / CG', '本次更新'];
+  videoFilters.replaceChildren(...groups.map(group => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'view-tab'; button.textContent = group;
+    button.setAttribute('aria-pressed', String(group === videoFilter));
+    button.addEventListener('click', () => { videoFilter = group; renderVideos(); });
+    return button;
+  }));
+  const query = search.value.trim().toLowerCase();
+  const visible = videos.filter(entry =>
+    (videoFilter === '全部' || (videoFilter === '本次更新' ? entry.scope === 'incr' : videoGroup(entry) === videoFilter)) &&
+    `${entry.bundle} ${entry.width}x${entry.height}`.toLowerCase().includes(query));
+  const fragment = document.createDocumentFragment();
+  visible.forEach((entry, index) => {
+    const li = document.createElement('li'); li.className = 'card';
+    const thumb = document.createElement('div'); thumb.className = 'video-thumb';
+    const image = document.createElement('img'); image.alt = ''; image.width = 480; image.height = 270;
+    if (index >= 8) image.loading = 'lazy';
+    image.src = `../data/${localPath(entry.thumb)}`;
+    const badge = document.createElement('span'); badge.className = 'asset-kind'; badge.textContent = `${entry.width}×${entry.height}${entry.scope === 'incr' ? ' · 更新' : ''}`;
+    const duration = document.createElement('span'); duration.className = 'video-duration'; duration.textContent = formatDuration(entry.duration);
+    thumb.append(image, badge, duration);
+    const info = document.createElement('span'); info.className = 'spine-info';
+    const title = document.createElement('span'); title.className = 'spine-title'; title.textContent = entry.bundle.replace(/\.r$/, '');
+    const small = document.createElement('small'); small.textContent = `${videoGroup(entry)} · ${(entry.size / 1048576).toFixed(1)} MB`; title.append(small);
+    const playMark = document.createElement('span'); playMark.className = 'play-mark'; playMark.textContent = '▶'; playMark.setAttribute('aria-hidden', 'true');
+    info.append(title, playMark);
+    const button = document.createElement('button'); button.className = 'spine-card-button'; button.type = 'button'; button.setAttribute('aria-label', `播放视频 ${entry.bundle}`);
+    button.addEventListener('click', () => openVideo(entry));
+    li.append(thumb, info, button); fragment.append(li);
+  });
+  videoGallery.replaceChildren(fragment);
+  status.textContent = visible.length ? `已显示 ${visible.length} 个视频` : '没有匹配的视频';
+  emptyMessage.hidden = visible.length > 0;
+  emptyMessage.textContent = videos.length ? '没有匹配的视频。试试其他分类或关键词。' : '未找到视频，请先运行 extract_videos.py。';
+}
+function openVideo(entry) {
+  document.querySelector('#video-dialog-name').textContent = entry.bundle.replace(/\.r$/, '');
+  document.querySelector('#video-dialog-caption').textContent = `${entry.width}×${entry.height}  /  ${entry.fps} fps  /  ${formatDuration(entry.duration)}  /  ${entry.scope === 'incr' ? '更新包' : '基座'}`;
+  videoPlayer.src = `../data/${localPath(entry.video)}`;
+  videoDialog.showModal();
+  videoPlayer.play().catch(() => {});
+}
+videoDialog.addEventListener('close', () => { videoPlayer.pause(); videoPlayer.removeAttribute('src'); videoPlayer.load(); });
 
 function renderSpine() {
   const fragment = document.createDocumentFragment();
