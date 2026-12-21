@@ -15,6 +15,18 @@
 - 已盘点但未收录的路径：`SoulessenceBg`（37 张 2048×1153 界面虚化背景）、`SoulEssenceS` / `SoulEssenceB`（魂粹小图标与相框缩略图）、`tex_icon_item_hero_grade_head_*`（道具图标），以及 `Assets/Arts/Character/Avatar/**` 下约 2400 条 3D 模型网格贴图。它们不是可独立展示的立绘，因此仍留在本地包中。魂粹脸图为魂粹界面裁切图，部分带明显景深虚化，画廊按原样展示，不做修饰。
 - 早期全量扫描曾把整个 bundle 的贴图误放入每条匹配路径下；当前实现改为解析容器指针并优先 Sprite，但仍需继续验证。
 
+### 视频（CRI USM）
+
+- `raw_streaming_package` 不是 UnityFS：其中以 `CRID` 开头的是 CRI USM 视频（基座 378 个、增量 11 个），`AKPK` 是 Wwise 音频包，其余多为原始二进制或 Lua 数据。
+- 视频为 VP9，使用 CRI 传统 XOR 加密。key `0x0047FB45F9E40C93` 由 [UsmDiviner](https://github.com/Senkin219/UsmDiviner) 从视频流反推得到，本地 389 个 USM 全部能解码。所有样本都没有音轨。
+- `python azur_promilia/scripts/extract_videos.py` 用 wannacri 解密，再用 ffmpeg 无损封装为 WebM（不转码），输出到 `data/videos/` 和 `data/video_manifest.json`，全量约 9.7 GB。需要 `pip install wannacri` 并安装 ffmpeg。
+- USM 和清单里都没有原始文件名，目前只能按画面判断内容：1276×570 的短片（189 个）是玩法教学或技能演示；3440×1440 / 2560×1440 中有大量角色登场特写，以及剧情 CG 和 PV。还没有和角色 ID 或抽卡、大招逻辑对应起来。
+
+### 大招 / 技能动画
+
+- UnityFS 包中能找到的组成部分：角色动作 `Character/Animation/3C/<ID>/Base/anim_*@Skill*.anim`、武器动作 `Character/Weapon/Battle/<ID>/Animation/*@Skill3*.fbx`、特效 `Effect/Battle/Skill/Characters/<ID>/`、少量 cut-in Timeline（如 `pre_108005_skill1_cutin.prefab`）、界面用的 `@UISkill` 动作。
+- 这些都是分散的零件，需要在 Unity 或 Blender 中把模型、动作、特效、镜头组合起来才能还原，网页 Spine 播放器无法直接播放。`python azur_promilia/scripts/index_bundles.py` 可生成全量路径和类型索引 `data/bundle_index.jsonl`，用于定位资源。
+
 ## 运行
 
 ```bash

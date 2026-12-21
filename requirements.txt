@@ -5,3 +5,4 @@ numpy>=2
 requests>=2.31
 PySocks>=1.7
 azlassets>=4.6
+wannacri>=0.3.3
