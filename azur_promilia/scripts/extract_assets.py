@@ -29,6 +29,18 @@ def configure():
     BundleFile.parse_version = lambda self: (2022, 3, 62)
 
 
+UNITYFS = re.compile(rb"UnityFS\x00")
+
+
+def load_parts(path):
+    """逐段加载 .r：YooAsset 会把多个 UnityFS 首尾拼接进同一文件，UnityPy 只读第一段。"""
+    data = path.read_bytes()
+    offsets = [m.start() for m in UNITYFS.finditer(data)]
+    for index, start in enumerate(offsets):
+        end = offsets[index + 1] if index + 1 < len(offsets) else len(data)
+        yield UnityPy.load(data[start:end])
+
+
 def classify(path):
     p = path.lower().replace("\\", "/")
     name = p.rsplit("/", 1)[-1]
@@ -86,10 +98,10 @@ def extract_bundle(path, outdir):
     with path.open("rb") as f:
         if f.read(8) != b"UnityFS\0":
             return [], {"live2d": [], "animations": []}
-    env = UnityPy.load(str(path))
     candidates = {}
     refs = {"live2d": [], "animations": []}
-    for obj in env.objects:
+    envs = list(load_parts(path))
+    for obj in (o for env in envs for o in env.objects):
         if obj.type.name != "AssetBundle":
             continue
         for asset_path, info in obj.read().m_Container:

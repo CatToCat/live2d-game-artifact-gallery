@@ -20,7 +20,7 @@
 - `raw_streaming_package` 不是 UnityFS：其中以 `CRID` 开头的是 CRI USM 视频（基座 378 个、增量 11 个），`AKPK` 是 Wwise 音频包，其余多为原始二进制或 Lua 数据。
 - 视频为 VP9，使用 CRI 传统 XOR 加密。key `0x0047FB45F9E40C93` 由 [UsmDiviner](https://github.com/Senkin219/UsmDiviner) 从视频流反推得到，本地 389 个 USM 全部能解码。所有样本都没有音轨。
 - `python azur_promilia/scripts/extract_videos.py` 用 wannacri 解密，再用 ffmpeg 无损封装为 WebM（不转码），输出到 `data/videos/` 和 `data/video_manifest.json`，全量约 9.7 GB。需要 `pip install wannacri` 并安装 ffmpeg。
-- USM 和清单里都没有原始文件名，目前只能按画面判断内容：1276×570 的短片（189 个）是玩法教学或技能演示；3440×1440 / 2560×1440 中有大量角色登场特写，以及剧情 CG 和 PV。还没有和角色 ID 或抽卡、大招逻辑对应起来。
+- USM 和清单里都没有原始文件名。`python azur_promilia/scripts/scan_video_refs.py` 读取 Timeline 中 `CriManaClip` 的 `m_moviePath` / `m_clipDuration`，只接受时长双向唯一的匹配：106 个引用路径中有 46 个对上了视频（剧情 34、魂粹 7、抽卡角色登场 `Gacha/usm_hero_video_gacha_<ID>` 4、Boss 登场 1），并把路径写入 `video_manifest.json` 的 `movie_path`，画廊会显示该路径且可按它搜索。其余视频只能按画面判断：1276×570 的短片多为玩法和技能演示。
 
 ### 大招 / 技能动画
 
@@ -30,7 +30,11 @@
   1. `python azur_promilia/scripts/decrypt_bundles.py <PV prefab 包> <部件包...> <动作包...> --out <dir>`：去掉 UnityCN 加密，另存为标准 bundle。
   2. 用 [AssetStudioMod](https://github.com/aelurum/AssetStudio) CLI 导出：`AssetStudioModCLI <dir> -m animator --unity-version 2022.3.62f1 --fbx-animation all`。动作是 Humanoid 曲线，要和含 Animator 的 PV prefab 一起加载才会烘焙进 FBX；只加载 mesh 包时导不出动作。
   3. 在 Blender 5.3 中导入并渲染检查：`blender -b --python azur_promilia/scripts/blender/render_action.py -- <fbx> <输出目录> <动作名关键字>`。FBX 导入后是 1/100 比例，脚本里已放大。
-  - 实测 cloth_012、hair_010 加 `Skill0_34`、`Skill_Block_01/03`、`Personal3` 能正确驱动身体、衣服和头发；`head_001` 在本地包中找不到，可能在未下载的资源里，所以导出结果没有头。染色参数在 `MeshRecipe/ast_*.asset` 中（`_SkinColor`、`_MaskColor0x` 等），FBX 不包含这些，材质颜色需要手动还原。
+  - 实测 cloth_012、hair_010、head_001 加 `Skill0_34`、`Skill_Block_01/03`、`Personal3` 以及大招 `Skill1`（约 403 帧）都能正确驱动身体、衣服、头发和表情网格。大招镜头 `3C/<ID>/Camera/anim_<ID>@camera_Skill1.anim` 也是独立文件。染色参数在 `MeshRecipe/ast_*.asset` 中（`_SkinColor`、`_MaskColor0x` 等），FBX 不包含这些，材质颜色需要手动还原。
+
+  - Blender 5.3 自带的 FBX 导入器遇到 AssetStudio 导出的多骨架根 FBX 会报 `KeyError`（`import_fbx.py` 的 `link_hierarchy` 中 `mesh.armature_setup[self]`）。本地补丁：改为 `armature_setup.get(self)`，取不到时退回第一组绑定矩阵。
+- **拼接 bundle**：多数 default_package `.r` 是几十个 `UnityFS\x00` 段直接拼接而成（平均约 44 段），`UnityPy.load(path)` 只读第一段。`index_bundles.py` 现在会逐段加载（全量 665,304 条容器路径，0 失败），旧版本索引漏掉了大部分资源（例如 head_001）。`python azur_promilia/scripts/extract_part.py <容器路径正则> --out <dir>` 按路径切出单段、去掉加密，另存为标准 bundle；同一路径以增量包为准。`extract_assets.py` / `extract_spine.py` 已改为逐段加载：图片从 98 张增加到 875 张（200 个编号），Spine 从 82 套增加到 85 套（新增 `spi_101007_011`、`pre_hero_101008`、`spi_500371`），读取失败均为 0。新增的资源大多一直在基座里，只是之前没扫到，并非都是本次更新新加的。
+- 大招 cut-in Timeline 约 28 个角色都有：`Effect/Battle/Skill/Characters/<ID>/pre_<ID>_skill1_cutin.prefab` + `Playable/pla_<ID>_skill1_cutin.playable`（另有 `_mobile`/`_p1` 变体，以及 `Arts/Effect/Prefab/Timeline/Battle/<ID>/`）。Playable 里是特效挂载轨道和少量 Recorded 曲线（粒子、材质参数），prefab 主要是粒子系统；Unity 粒子和 shader 特效无法导出到 Blender，只能还原角色动作和镜头。
 
 ### Lua 脚本与配置表
 
@@ -64,4 +68,4 @@ python -m http.server 8000 --bind 127.0.0.1
 - [azurpromilia-downloader](https://github.com/mengdehong/azurpromilia-downloader) 关注客户端下载和官方索引，不提供角色级图鉴。
 - [UnityPy](https://github.com/K0lb3/UnityPy) 用于读取本地 UnityFS、Sprite 与纹理。蛮啾签名及密钥与标准 UnityCN 不同；本地样本已验证，但游戏更新后可能改变。
 
-当前 82 套完整 Spine 资源可在画廊中逐套播放；页面会按完整角色编号或资源名显示。98 张普通图片资源仍包含 UI 图标与界面裁切图，不应误认为 98 张完整角色立绘。Cubism 模型与动作、以及 3D 模型各需独立恢复管线。
+当前 85 套完整 Spine 资源可在画廊中逐套播放；页面会按完整角色编号或资源名显示。875 张普通图片资源仍包含 UI 图标与界面裁切图，不应误认为完整角色立绘。Cubism 模型与动作、以及 3D 模型各需独立恢复管线。

@@ -242,7 +242,7 @@ function renderVideos() {
   const query = search.value.trim().toLowerCase();
   const visible = videos.filter(entry =>
     (videoFilter === '全部' || (videoFilter === '本次更新' ? entry.scope === 'incr' : videoGroup(entry) === videoFilter)) &&
-    `${entry.bundle} ${entry.width}x${entry.height}`.toLowerCase().includes(query));
+    `${entry.bundle} ${entry.movie_path || ''} ${entry.width}x${entry.height}`.toLowerCase().includes(query));
   const fragment = document.createDocumentFragment();
   visible.forEach((entry, index) => {
     const li = document.createElement('li'); li.className = 'card';
@@ -254,8 +254,8 @@ function renderVideos() {
     const duration = document.createElement('span'); duration.className = 'video-duration'; duration.textContent = formatDuration(entry.duration);
     thumb.append(image, badge, duration);
     const info = document.createElement('span'); info.className = 'spine-info';
-    const title = document.createElement('span'); title.className = 'spine-title'; title.textContent = entry.bundle.replace(/\.r$/, '');
-    const small = document.createElement('small'); small.textContent = `${videoGroup(entry)} · ${(entry.size / 1048576).toFixed(1)} MB`; title.append(small);
+    const title = document.createElement('span'); title.className = 'spine-title'; title.textContent = videoName(entry);
+    const small = document.createElement('small'); small.textContent = `${videoGroup(entry)} · ${(entry.size / 1048576).toFixed(1)} MB${entry.movie_path ? ` · ${entry.bundle.replace(/\.r$/, '')}` : ''}`; title.append(small);
     const playMark = document.createElement('span'); playMark.className = 'play-mark'; playMark.textContent = '▶'; playMark.setAttribute('aria-hidden', 'true');
     info.append(title, playMark);
     const button = document.createElement('button'); button.className = 'spine-card-button'; button.type = 'button'; button.setAttribute('aria-label', `播放视频 ${entry.bundle}`);
@@ -267,9 +267,12 @@ function renderVideos() {
   emptyMessage.hidden = visible.length > 0;
   emptyMessage.textContent = videos.length ? '没有匹配的视频。试试其他分类或关键词。' : '未找到视频，请先运行 extract_videos.py。';
 }
+function videoName(entry) {
+  return entry.movie_path ? entry.movie_path.split('/').pop().replace(/\.usm$/i, '') : entry.bundle.replace(/\.r$/, '');
+}
 function openVideo(entry) {
-  document.querySelector('#video-dialog-name').textContent = entry.bundle.replace(/\.r$/, '');
-  document.querySelector('#video-dialog-caption').textContent = `${entry.width}×${entry.height}  /  ${entry.fps} fps  /  ${formatDuration(entry.duration)}  /  ${entry.scope === 'incr' ? '更新包' : '基座'}`;
+  document.querySelector('#video-dialog-name').textContent = videoName(entry);
+  document.querySelector('#video-dialog-caption').textContent = `${entry.movie_path ? `${entry.movie_path}  /  ` : ''}${entry.width}×${entry.height}  /  ${entry.fps} fps  /  ${formatDuration(entry.duration)}  /  ${entry.scope === 'incr' ? '更新包' : '基座'}`;
   videoPlayer.src = `../data/${localPath(entry.video)}`;
   videoDialog.showModal();
   videoPlayer.play().catch(() => {});

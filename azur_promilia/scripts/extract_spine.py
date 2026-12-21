@@ -11,7 +11,7 @@ from pathlib import Path
 import UnityPy
 
 import config as C
-from extract_assets import configure
+from extract_assets import configure, load_parts
 
 ID_RE = re.compile(r"(?<!\d)(\d{5,6})(?!\d)")
 VERSION_RE = re.compile(rb"([34]\.\d+\.\d+)")
@@ -41,10 +41,10 @@ def atlas_export_scale(atlas_bytes):
     return float(match.group(1)) if match else 1.0
 
 
-def collect_bundle(env):
+def collect_bundle(envs):
     """Return (complete sets, incomplete skeleton diagnostics) from one bundle."""
     texts, textures = {}, {}
-    for obj in env.objects:
+    for obj in (o for env in envs for o in env.objects):
         try:
             if obj.type.name == "TextAsset":
                 asset = obj.read()
@@ -146,8 +146,7 @@ def main(argv=None):
                         if stream.read(8) != b"UnityFS\0":
                             scanned += 1
                             continue
-                    env = UnityPy.load(str(path))
-                    resources, diagnostics = collect_bundle(env)
+                    resources, diagnostics = collect_bundle(list(load_parts(path)))
                     incomplete.extend({**entry, "bundle": path.name, "scope": scope, "package": package}
                                       for entry in diagnostics)
                     for resource in resources:

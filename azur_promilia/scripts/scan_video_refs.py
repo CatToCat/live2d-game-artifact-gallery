@@ -17,15 +17,11 @@ import config as C
 from extract_assets import configure
 
 UNITYFS = re.compile(rb"UnityFS\x00")
-NEEDLE = b"CriManaClip"
 
 
 def scan(path):
     configure()
     data = path.read_bytes()
-    if NEEDLE not in data and b".usm" not in data.lower():
-        # 压缩块里看不到明文时仍需加载；但只有容器为 Timeline 的包才会进来
-        pass
     found = []
     offsets = [m.start() for m in UNITYFS.finditer(data)] or [0]
     for index, start in enumerate(offsets):
@@ -75,12 +71,19 @@ def main():
     print(f"扫描 {len(jobs)} 个包", flush=True)
 
     refs = []
+    failed = 0
     with ProcessPoolExecutor(args.workers) as pool:
         futures = [pool.submit(scan, p) for p in jobs.values()]
         for done, future in enumerate(as_completed(futures), 1):
-            refs.extend(future.result())
+            try:
+                refs.extend(future.result())
+            except Exception as exc:  # 单个包失败（如内存不足）不影响其余结果
+                failed += 1
+                print(f"[失败] {exc}", flush=True)
             if done % 200 == 0:
                 print(f"{done}/{len(futures)}", flush=True)
+    if failed:
+        print(f"{failed} 个包扫描失败")
 
     by_path = {}
     for ref in refs:
