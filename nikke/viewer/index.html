@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="../../shared/vendor/spine-player.css">
 <style>
   :root{
-    --abyss:#12080e; --deep:#1e0f16; --panel:#2a1620;
-    --foam:#c79bb0; --foam-dim:#8f6478;
+    --abyss:#13284a; --deep:#1a3358; --panel:#1f3c66;
+    --foam:#b4c6e6; --foam-dim:#8098c0;
     --accent:#e0455f; --accent-lit:#ff6b82; --accent-dim:rgba(224,69,95,.14);
-    --ivory:#f3eef0; --line:rgba(199,155,176,.14); --line-lit:rgba(199,155,176,.3);
+    --ivory:#eef3f8; --line:rgba(180,198,230,.14); --line-lit:rgba(180,198,230,.3);
     --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
     --sans:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
     --page-x:clamp(1rem,3.5vw,2.6rem); --header-h:66px;
@@ -28,7 +28,7 @@
     display:flex; align-items:center; gap:1.2rem; height:var(--header-h);
     padding:0 var(--page-x); border-bottom:1px solid var(--line);
     position:sticky; top:0; z-index:20;
-    background:linear-gradient(180deg,rgba(18,8,14,.96),rgba(18,8,14,.82));
+    background:linear-gradient(180deg,rgba(19,40,74,.96),rgba(19,40,74,.82));
     backdrop-filter:blur(10px);
   }
   .home-link{
@@ -45,7 +45,7 @@
   .gallery-head h2{font-size:1rem; font-weight:600; letter-spacing:.04em}
   .gallery-head span{font-family:var(--mono); font-size:.72rem; color:var(--foam); letter-spacing:.12em}
   .search{
-    font-family:var(--mono); font-size:.78rem; background:rgba(18,8,14,.6);
+    font-family:var(--mono); font-size:.78rem; background:rgba(19,40,74,.6);
     border:1px solid var(--line); color:var(--ivory); padding:.5rem .7rem;
     border-radius:4px; outline:none;
   }
@@ -55,15 +55,15 @@
   #grid-view{padding:1.9rem var(--page-x) 2.6rem}
   .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem}
   .card{
-    background:linear-gradient(180deg,rgba(42,22,32,.5),rgba(30,15,22,.3)),
-      repeating-conic-gradient(#1b0e15 0% 25%,#241119 0% 50%) 50%/22px 22px;
+    background:linear-gradient(180deg,rgba(31,60,102,.5),rgba(26,51,88,.3)),
+      repeating-conic-gradient(#183052 0% 25%,#1d3760 0% 50%) 50%/22px 22px;
     border:1px solid var(--line); border-radius:6px; overflow:hidden;
     cursor:pointer; transition:.2s; position:relative;
   }
   .card:hover{border-color:var(--accent); transform:translateY(-3px)}
   .card .thumb{height:230px; display:grid; place-items:center; padding:.6rem; position:relative}
   .card img{max-width:100%; max-height:100%; object-fit:contain;
-    filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+    filter:drop-shadow(0 10px 18px rgba(8,20,44,.4))}
   .card .name{
     font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--foam);
     padding:.6rem .7rem; border-top:1px solid var(--line);
@@ -79,7 +79,7 @@
   }
   .card .poses i{
     font-family:var(--mono); font-size:.54rem; font-style:normal; letter-spacing:.05em;
-    background:rgba(18,8,14,.72); color:var(--foam); padding:.12rem .32rem; border-radius:3px;
+    background:rgba(19,40,74,.72); color:var(--foam); padding:.12rem .32rem; border-radius:3px;
     border:1px solid var(--line);
   }
   .card .poses i.hl{background:var(--accent); color:var(--abyss); border-color:var(--accent); font-weight:600}
@@ -88,7 +88,7 @@
   .back-btn{
     position:absolute; top:1.2rem; left:1.4rem; z-index:8;
     font-family:var(--mono); font-size:.78rem; letter-spacing:.06em;
-    background:rgba(42,22,32,.82); border:1px solid var(--line); color:var(--foam);
+    background:rgba(31,60,102,.82); border:1px solid var(--line); color:var(--foam);
     padding:.5rem .9rem; border-radius:4px; cursor:pointer; backdrop-filter:blur(6px); transition:.15s;
   }
   .back-btn:hover{border-color:var(--accent); color:var(--accent-lit)}
@@ -113,7 +113,7 @@
 
   .pose-tabs{
     position:absolute; top:1.2rem; left:50%; transform:translateX(-50%); z-index:8;
-    display:flex; gap:.4rem; background:rgba(30,15,22,.7); padding:.35rem;
+    display:flex; gap:.4rem; background:rgba(26,51,88,.7); padding:.35rem;
     border:1px solid var(--line); border-radius:6px; backdrop-filter:blur(6px);
   }
   .pose-tabs button{
@@ -132,7 +132,7 @@
   .ver-badge{
     position:absolute; top:1.2rem; right:1.4rem; z-index:8; font-family:var(--mono);
     font-size:.64rem; letter-spacing:.08em; color:var(--foam);
-    background:rgba(30,15,22,.7); border:1px solid var(--line);
+    background:rgba(26,51,88,.7); border:1px solid var(--line);
     padding:.3rem .55rem; border-radius:4px;
   }
 
@@ -144,10 +144,10 @@
   }
   .motions .m-toggle{
     font-family:var(--mono); font-size:.72rem; letter-spacing:.08em;
-    background:rgba(30,15,22,.88); border:1px solid var(--line-lit); color:var(--foam);
+    background:rgba(26,51,88,.88); border:1px solid var(--line-lit); color:var(--foam);
     padding:.5rem .9rem; border-radius:6px; cursor:pointer; transition:.15s;
     backdrop-filter:blur(10px); white-space:nowrap; display:inline-flex;
-    align-items:center; gap:.5rem; box-shadow:0 6px 18px rgba(0,0,0,.35);
+    align-items:center; gap:.5rem; box-shadow:0 6px 18px rgba(8,20,44,.35);
     pointer-events:auto;
   }
   .motions .m-toggle:hover{border-color:var(--accent); color:var(--accent-lit)}
@@ -163,8 +163,8 @@
     width:min(360px,calc(100vw - var(--page-x)*2));
     max-height:calc(100vh - var(--header-h) - 6rem); overflow-y:auto;
     padding:.75rem; border-radius:10px;
-    background:rgba(30,15,22,.9); border:1px solid var(--line-lit);
-    backdrop-filter:blur(12px); box-shadow:0 6px 18px rgba(0,0,0,.35);
+    background:rgba(26,51,88,.9); border:1px solid var(--line-lit);
+    backdrop-filter:blur(12px); box-shadow:0 6px 18px rgba(8,20,44,.35);
     pointer-events:auto;
   }
   .motions.open .m-list{display:grid}
@@ -176,11 +176,11 @@
   }
   .motions .mbtn{
     font-family:var(--mono); font-size:.68rem; letter-spacing:.04em;
-    background:rgba(42,22,32,.92); border:1px solid var(--line-lit); color:var(--ivory);
+    background:rgba(31,60,102,.92); border:1px solid var(--line-lit); color:var(--ivory);
     padding:.4rem .55rem; border-radius:4px; cursor:pointer; transition:.15s;
     text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .motions .mbtn:hover{border-color:var(--accent); color:var(--accent-lit); background:rgba(60,25,35,.95)}
+  .motions .mbtn:hover{border-color:var(--accent); color:var(--accent-lit); background:rgba(44,74,118,.95)}
   .motions .mbtn.on{background:var(--accent); color:var(--abyss); border-color:var(--accent); font-weight:600}
   @media(max-width:720px){
     .motions{top:3rem; right:.6rem}
@@ -188,7 +188,7 @@
   }
 
   /* 顶部分类导航 */
-  .nav-tabs{margin-left:auto; display:flex; gap:.3rem; background:rgba(0,0,0,.25);
+  .nav-tabs{margin-left:auto; display:flex; gap:.3rem; background:rgba(8,20,44,.25);
     padding:.28rem; border-radius:8px;}
   .nav-tabs button{
     font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--foam);
@@ -201,7 +201,7 @@
   /* 工具栏：计数 + 筛选下拉 + 搜索 */
   .controls{display:flex; align-items:center; gap:.5rem; margin-left:auto; flex-wrap:wrap}
   .sortsel{
-    font-family:var(--mono); font-size:.74rem; background:rgba(18,8,14,.6);
+    font-family:var(--mono); font-size:.74rem; background:rgba(19,40,74,.6);
     border:1px solid var(--line); color:var(--ivory); padding:.48rem .6rem;
     border-radius:4px; outline:none; cursor:pointer; transition:.15s;
   }
