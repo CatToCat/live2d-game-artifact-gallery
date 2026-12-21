@@ -155,6 +155,9 @@
   .pose-rail button .tx{white-space:nowrap}
   .pose-rail button.on{background:#c4323f; color:#fff; width:180px}
   .pose-rail button.on .ic{background:#fff; color:#c4323f}
+  .pose-rail button.na{opacity:.45; cursor:not-allowed; background:#eef0f3}
+  .pose-rail button.na:hover{background:#eef0f3; color:#333}
+  .pose-rail button.na .tx::after{content:'（无资源）'; font-size:.7rem; font-weight:600; color:#889}
 
   .anim-rail{position:absolute; top:200px; left:76px; z-index:8; display:flex; flex-direction:column; gap:.45rem; max-height:calc(100vh - 440px); overflow:auto; padding-right:4px}
   .anim-rail button{min-width:150px; border:1px solid #c9d0d8; background:rgba(255,255,255,.9); color:#333; font-size:.92rem; padding:.55rem .9rem; border-radius:4px; cursor:pointer; text-align:left; font-family:var(--mono); transition:.12s}
@@ -568,11 +571,14 @@ function renderSkin(){
   if(!s.poses.includes(cur.pose) && !(cur.pose === 'skillcut' && s.burst)) cur.pose = s.poses.includes('fb') ? 'fb' : s.poses[0];
   const rail = document.getElementById('pose-rail');
   rail.innerHTML = '';
-  POSES.filter(([p]) => s.poses.includes(p) || (p === 'skillcut' && s.burst)).forEach(([p,label,ic]) => {
+  POSES.forEach(([p,label,ic]) => {
+    const has = s.poses.includes(p) || (p === 'skillcut' && s.burst);
+    if(!has && p !== 'skillcut') return;
     const b = document.createElement('button');
     b.className = p === cur.pose ? 'on' : '';
     b.innerHTML = `<span class="ic">${ic}</span><span class="tx">${label}</span>`;
-    b.title = label;
+    b.title = has ? label : '暂无爆裂演出资源';
+    if(!has){ b.disabled = true; b.classList.add('na'); rail.appendChild(b); return; }
     b.onclick = () => { if(p===cur.pose) return; cur.pose = p; renderSkin(); };
     rail.appendChild(b);
   });

@@ -15,7 +15,7 @@ import sys
 
 import requests
 
-from config import MANIFEST_PATH, PROXY, VIEWER_DIR
+from config import DATA_DIR, MANIFEST_PATH, PROXY, VIEWER_DIR
 
 API_URL = "https://nikke-api.pages.dev/api/nikkes"
 OUT_PATH = os.path.join(VIEWER_DIR, "nikke_handbook.json")
@@ -35,37 +35,77 @@ def pick_name(n):
     return n.get("zh-TW") or n.get("en") or n.get("ko") or ""
 
 
-def burst_info(cut, local, sid, rid):
+def download_cut(cut):
+    """本地没有的 skillcut 从 API 给的 CDN 地址下载到 data/_burst/<cut id>/（已存在则跳过）。"""
+    cid = cut["id"]
+    folder = os.path.join(DATA_DIR, "_burst", cid)
+    skel = cut["skeleton"].rsplit("/", 1)[-1]
+    atlas = cut["atlas"].rsplit("/", 1)[-1]
+    files = [(cut["skeleton"], skel), (cut["atlas"], atlas)] + [
+        (t["url"], t["name"]) for t in cut.get("textures") or []
+    ]
+    os.makedirs(folder, exist_ok=True)
+    proxies = {"http": PROXY, "https": PROXY} if PROXY else None
+    for url, name in files:
+        path = os.path.join(folder, name)
+        if os.path.exists(path) and os.path.getsize(path) > 0:
+            continue
+        for attempt in range(4):
+            try:
+                r = requests.get(url, timeout=120, proxies=proxies)
+                r.raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt == 3:
+                    raise
+        with open(path + ".part", "wb") as f:
+            f.write(r.content)
+        os.replace(path + ".part", path)
+    return {"dir": "../data/_burst/" + cid, "sub": "", "skel": skel, "atlas": atlas}
+
+
+def find_cut(cut, local, sid, rid):
+    """按 skillcut id 精确找本地文件：皮肤/本体的 skillcut 姿态 → 同名独立目录 → 下载。"""
+    cid = cut["id"]
+    for owner in (sid, rid):
+        sc = local.get(owner, {}).get("poses", {}).get("skillcut")
+        if sc and sc["skel"][:-5] == cid:
+            return {"dir": local[owner]["dir"], "sub": sc.get("sub", ""), "skel": sc["skel"], "atlas": sc["atlas"]}
+    own = local.get(cid.lower(), {}).get("poses", {}).get("fb")
+    if own and own["skel"][:-5] == cid:
+        return {"dir": local[cid.lower()]["dir"], "sub": own.get("sub", ""), "skel": own["skel"], "atlas": own["atlas"]}
+    return download_cut(cut)
+
+
+def burst_info(cut, local, sid, rid, missing):
     """爆裂演出的图层合成信息（背景 / 人物 / 前景特效按同一时间轴叠加播放）。
 
-    API 里的 playback.layers 描述了游戏内的合成方式；骨骼文件用本地 skillcut。
-    皮肤没有自己的 skillcut 时沿用本体的。
+    API 里的 playback.layers 描述了游戏内的合成方式；骨骼文件优先用本地，缺失则下载。
     """
     if not cut or not cut.get("playback"):
         return None
-    for owner in (sid, rid):
-        sc = local.get(owner, {}).get("poses", {}).get("skillcut")
-        if sc:
-            pb = cut["playback"]
-            return {
-                "dir": local[owner]["dir"],
-                "sub": sc.get("sub", ""),
-                "skel": sc["skel"],
-                "atlas": sc["atlas"],
-                "mode": pb.get("mode", "single"),
-                "duration": pb.get("duration"),
-                "layers": [
-                    {k: l[k] for k in ("role", "animation", "transform") if k in l}
-                    for l in pb.get("layers", [])
-                ],
-            }
-    return None
+    try:
+        files = find_cut(cut, local, sid, rid)
+    except Exception as e:  # noqa: BLE001
+        missing.append(f"{sid} {cut['id']} 下载失败: {e}")
+        return None
+    pb = cut["playback"]
+    return {
+        **files,
+        "mode": pb.get("mode", "single"),
+        "duration": pb.get("duration"),
+        "layers": [
+            {k: l[k] for k in ("role", "animation", "transform") if k in l}
+            for l in pb.get("layers", [])
+        ],
+    }
 
 
 def main():
     api = load_api(sys.argv[1] if len(sys.argv) > 1 else None)
     with open(MANIFEST_PATH, encoding="utf-8") as f:
         local = {c["id"]: c for c in json.load(f)["characters"]}
+    missing = []
 
     out = []
     for c in api["characters"]:
@@ -77,7 +117,7 @@ def main():
             "name": "基础时装",
             "card": c["images"].get("medium"),
             "poses": list(local[rid]["poses"]),
-            "burst": burst_info(c.get("burstCutscene"), local, rid, rid),
+            "burst": burst_info(c.get("burstCutscene"), local, rid, rid, missing),
         }]
         for k in sorted(c.get("costumes") or [], key=lambda k: k["skinIndex"]):
             sid = "%s_%02d" % (rid, k["skinIndex"])
@@ -89,7 +129,7 @@ def main():
                 "card": (k.get("images") or {}).get("medium"),
                 "desc": ((k.get("description") or {}).get("zh-TW") or "").replace("\n", " "),
                 "poses": list(local[sid]["poses"]),
-                "burst": burst_info(k.get("burstCutscene"), local, sid, rid),
+                "burst": burst_info(k.get("burstCutscene"), local, sid, rid, missing),
             })
         out.append({
             "id": rid,
@@ -111,6 +151,10 @@ def main():
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump({"characters": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"wrote {len(out)} nikke / {sum(len(x['skins']) for x in out)} skins -> {OUT_PATH}")
+    no_cut = [s["id"] for x in out for s in x["skins"] if not s["burst"]]
+    print(f"burst: {sum(len(x['skins']) for x in out) - len(no_cut)} ok, {len(no_cut)} without cutscene")
+    for m in missing:
+        print("  ", m)
 
 
 if __name__ == "__main__":
