@@ -13,36 +13,48 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
+    background:var(--bg); color:var(--ivory); font-family:var(--sans); min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 全屏背景图 + 遮罩：左侧压暗承托卡片列，右上角轻压暗保证标题可读 */
+  body::before, body::after{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none}
+  body::before{
+    z-index:-2; background:url("shared/covers/home_bg.webp?v=2") 65% center / cover no-repeat #e9e4df;
+    animation:bg-in 1.2s var(--ease) both;
+  }
+  body::after{
     background:
-      radial-gradient(1200px 700px at 20% -10%, rgba(47,90,140,.28), transparent 60%),
-      radial-gradient(1200px 700px at 80% 110%, rgba(224,69,95,.16), transparent 60%),
-      var(--bg);
-    background-attachment:fixed;
-    color:var(--ivory); font-family:var(--sans); min-height:100vh;
-    display:flex; flex-direction:column; -webkit-font-smoothing:antialiased;
+      linear-gradient(90deg, rgba(10,22,44,.82) 0%, rgba(10,22,44,.5) 22%, rgba(10,22,44,0) 42%),
+      radial-gradient(42% 32% at 100% 0%, rgba(10,22,44,.55), rgba(10,22,44,0) 100%);
   }
-  header{padding:2.8rem clamp(1.5rem,5vw,4rem) 0}
-  .mark{
-    font-family:var(--mono); font-size:.72rem; letter-spacing:.32em; color:var(--dim);
-    border:1px solid rgba(169,195,228,.3); padding:.3rem .6rem; border-radius:2px;
-    text-transform:uppercase; display:inline-block;
-  }
-  h1{font-size:1.9rem; font-weight:600; margin-top:1.2rem; letter-spacing:.01em}
-  h1 small{display:block; font-family:var(--mono); font-size:.76rem; color:var(--dim);
-    letter-spacing:.14em; margin-top:.5rem; font-weight:400}
+  @keyframes bg-in{from{opacity:0; transform:scale(1.04)} to{opacity:1; transform:none}}
 
-  main{flex:1; display:flex; align-items:center; justify-content:center; padding:3rem clamp(1.5rem,5vw,4rem)}
-  .games{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));
-    gap:2rem; width:100%; max-width:940px;
+  header{
+    position:fixed; top:clamp(1.5rem,4vh,2.6rem); right:clamp(1.5rem,4vw,3.5rem); z-index:5;
+    text-align:right; text-shadow:0 2px 18px rgba(8,20,44,.75);
   }
+  h1{font-family:var(--mono); font-size:clamp(.9rem,1.6vw,1.25rem); font-weight:600;
+    letter-spacing:.32em; margin-right:-.32em; text-transform:uppercase}
+
+  /* 卡片纵向排在左侧，高度随视口收缩，三张始终在一屏内 */
+  main{min-height:100vh; display:flex; align-items:center;
+    padding:2rem clamp(1.5rem,4vw,3.5rem)}
+  .games{
+    display:flex; flex-direction:column; gap:1.1rem;
+    width:min(400px, 36vw, calc((100vh - 4rem - 2.2rem) / 3 * 1.6));
+  }
+  .games > *{animation:card-in .7s var(--ease) backwards}
+  .games > :nth-child(2){animation-delay:.08s}
+  .games > :nth-child(3){animation-delay:.16s}
+  @keyframes card-in{from{opacity:0; transform:translateX(-24px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){body::before,.games > *{animation:none}}
   .game-card{
     position:relative; display:block; text-decoration:none; color:inherit;
-    border:1px solid rgba(169,195,228,.18); border-radius:16px; overflow:hidden;
+    border:1px solid rgba(220,232,246,.28); border-radius:14px; overflow:hidden;
     aspect-ratio:16/10; transition:.3s var(--ease);
-    background:#1a3358; box-shadow:0 10px 30px rgba(8,20,44,.35);
+    background:#1a3358; box-shadow:0 14px 40px rgba(8,20,44,.55);
   }
-  .game-card:hover{transform:translateY(-8px); border-color:var(--card-accent);
+  .game-card:hover{transform:translateX(8px); border-color:var(--card-accent);
     box-shadow:0 22px 50px rgba(8,20,44,.5), 0 0 0 1px var(--card-accent)}
   /* 顶部渐隐遮罩，保证文字可读 */
   .game-card::after{
@@ -57,10 +69,10 @@
   .game-card .art{position:absolute; inset:0; z-index:1; opacity:.35; transition:.5s var(--ease); mix-blend-mode:screen}
   .game-card:hover .art{transform:scale(1.04) rotate(1deg); opacity:.5}
 
-  .game-card .info{position:absolute; left:0; right:0; bottom:0; z-index:3; padding:1.6rem 1.8rem; text-shadow:0 2px 12px rgba(8,20,44,.85)}
-  .game-card .title{font-size:1.4rem; font-weight:600; letter-spacing:.01em}
-  .game-card .sub{font-family:var(--mono); font-size:.72rem; color:var(--dim); letter-spacing:.1em; margin-top:.4rem}
-  .game-card .tags{margin-top:.85rem; display:flex; gap:.5rem; flex-wrap:wrap}
+  .game-card .info{position:absolute; left:0; right:0; bottom:0; z-index:3; padding:1.1rem 1.3rem; text-shadow:0 2px 12px rgba(8,20,44,.85)}
+  .game-card .title{font-size:1.2rem; font-weight:600; letter-spacing:.01em}
+  .game-card .sub{font-family:var(--mono); font-size:.68rem; color:var(--dim); letter-spacing:.1em; margin-top:.3rem}
+  .game-card .tags{margin-top:.6rem; display:flex; gap:.4rem; flex-wrap:wrap}
   .game-card .tag{
     font-family:var(--mono); font-size:.66rem; letter-spacing:.08em;
     padding:.24rem .6rem; border-radius:4px; border:1px solid; backdrop-filter:blur(3px);
@@ -105,15 +117,18 @@
   .promilia .tag{color:#b6edfa;border-color:rgba(125,216,236,.45);background:rgba(125,216,236,.08)}
   .promilia .arrow{color:#b6edfa}
 
-  footer{padding:1.5rem clamp(1.5rem,5vw,4rem); font-family:var(--mono);
-    font-size:.66rem; color:var(--dim); letter-spacing:.1em; text-align:center;
-    border-top:1px solid rgba(169,195,228,.1)}
+  @media (max-width:720px){
+    body::before{background-position:70% center}
+    body::after{background:linear-gradient(180deg, rgba(10,22,44,.5) 0%, rgba(10,22,44,.15) 30%, rgba(10,22,44,.75) 100%)}
+    header{position:static; padding:1.5rem 1.5rem 0}
+    main{min-height:0; padding:1.5rem}
+    .games{width:100%}
+  }
 </style>
 </head>
 <body>
 <header>
-  <span class="mark">UNPACK</span>
-  <h1>游戏解包资源查看器<small>GAME ARTIFACT GALLERY · 选择游戏</small></h1>
+  <h1>Game Artifact Gallery</h1>
 </header>
 
 <main>
@@ -161,7 +176,6 @@
   </div>
 </main>
 
-<footer>仅供个人学习研究 · 资源版权归各游戏方所有</footer>
 <script>
   async function setPromiliaCount(id, file, label, include) {
     try {
