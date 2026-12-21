@@ -3,10 +3,12 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 fbx, out_dir, action_key = argv[0], argv[1], argv[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=fbx, automatic_bone_orientation=True, global_scale=100.0)
+bpy.ops.import_scene.fbx(filepath=fbx, automatic_bone_orientation=True, ignore_leaf_bones=True, global_scale=100.0)
 scene = bpy.context.scene
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-action = next(a for a in bpy.data.actions if a.name.startswith(arm.name + "|") and action_key in a.name)
+# AssetStudio 导出的多骨架根 FBX 会把同一 clip 拆成多个 action（armature 一份、子根各一份）；取 armature 那份
+action = next(a for a in bpy.data.actions
+              if a.name.startswith(arm.name + "|") and a.name.split("|")[1].endswith("@" + action_key))
 arm.animation_data_create()
 arm.animation_data.action = action
 if hasattr(arm.animation_data, "action_slot") and action.slots:

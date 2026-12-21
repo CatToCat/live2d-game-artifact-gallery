@@ -5,6 +5,7 @@
 """
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -17,6 +18,7 @@ from extract_assets import configure
 
 PACKAGES = ("default_package", "raw_streaming_package", "raw_nostreaming_package",
             "raw_base_package", "static_package")
+UNITYFS = re.compile(rb"UnityFS\x00")
 
 
 def index_one(path):
@@ -24,14 +26,27 @@ def index_one(path):
     stat = path.stat()
     record = {"bundle": path.name, "size": stat.st_size, "mtime": int(stat.st_mtime)}
     try:
-        with open(path, "rb") as fh:
-            head = fh.read(8)
-        if not head.startswith(b"UnityFS"):
-            record["error"] = f"not UnityFS ({head[:7]!r})"
+        data = path.read_bytes()
+        if not data.startswith(b"UnityFS"):
+            record["error"] = f"not UnityFS ({data[:7]!r})"
             return record
-        env = UnityPy.load(str(path))
-        record["types"] = dict(Counter(obj.type.name for obj in env.objects))
-        record["container"] = sorted(env.container.keys())
+        # YooAsset 会把多个 UnityFS 首尾拼接进一个 .r，需要逐段加载
+        offsets = [m.start() for m in UNITYFS.finditer(data)]
+        types, container, failed = Counter(), [], 0
+        for index, start in enumerate(offsets):
+            end = offsets[index + 1] if index + 1 < len(offsets) else len(data)
+            try:
+                env = UnityPy.load(data[start:end])
+            except Exception:
+                failed += 1
+                continue
+            types.update(obj.type.name for obj in env.objects)
+            container.extend(env.container.keys())
+        record["parts"] = len(offsets)
+        if failed:
+            record["failed_parts"] = failed
+        record["types"] = dict(types)
+        record["container"] = sorted(set(container))
     except Exception as exc:  # 记录后继续，不中断全量扫描
         record["error"] = f"{type(exc).__name__}: {exc}"[:300]
     return record
