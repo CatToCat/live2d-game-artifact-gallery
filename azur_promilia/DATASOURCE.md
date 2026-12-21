@@ -32,6 +32,12 @@
   3. 在 Blender 5.3 中导入并渲染检查：`blender -b --python azur_promilia/scripts/blender/render_action.py -- <fbx> <输出目录> <动作名关键字>`。FBX 导入后是 1/100 比例，脚本里已放大。
   - 实测 cloth_012、hair_010 加 `Skill0_34`、`Skill_Block_01/03`、`Personal3` 能正确驱动身体、衣服和头发；`head_001` 在本地包中找不到，可能在未下载的资源里，所以导出结果没有头。染色参数在 `MeshRecipe/ast_*.asset` 中（`_SkinColor`、`_MaskColor0x` 等），FBX 不包含这些，材质颜色需要手动还原。
 
+### Lua 脚本与配置表
+
+- `raw_nostreaming_package` 中的 `.r` 文件：整个文件 XOR 0x40 后，跳过 128 字节头就是标准 Lua 5.3 字节码。`python azur_promilia/scripts/extract_lua.py --unluac <unluac.jar> --java <java>` 解出并反编译，本地 3688 个文件全部成功，输出到 `data/lua/`。另有约 400 个非 Lua 文件，是行为树 JSON 和 protobuf 描述。
+- Lua 里的 `configShell/*_shell.lua` 只是字段索引和访问代码。实际数据由 C# `Azur.Gameplay.Core.Table.TableMgr` 读取二进制表，存放位置还没找到。已知字段：`hero_clothing.clothingVideo`/`videoCover`、`soulessence.video`/`cgPath`，剧情视频路径规则是 `Video\Story\ast_video_<storyId>.usm`（`pageVideo.lua`）。播放统一走 CriMana（`C_SoulEssenceMovieHelper.PlaySoulEssenceMovie`）。
+- `global-metadata.dat` 已被加密（文件头不是 `AF1BB1FA`），不能直接做 il2cpp dump。
+
 ## 运行
 
 ```bash
