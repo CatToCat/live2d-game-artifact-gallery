@@ -71,7 +71,7 @@ python nikke/scripts/extract_local.py
 python nikke/scripts/gen_nikke_manifest.py
 ```
 
-画廊按资源版本加载 Spine 运行时，可切换动作。首页记录为 895 套 Spine、526 套角色资源；两者不是可相加的数量。更多参数和封面生成见 [NIKKE 资源说明](nikke/DATASOURCE.md)。
+画廊按资源版本加载 Spine 运行时，可切换动作。首页记录为 903 套 Spine、527 套角色资源；两者不是可相加的数量。更多参数和封面生成见 [NIKKE 资源说明](nikke/DATASOURCE.md)。
 
 ### 蓝色星原：旅谣
 
