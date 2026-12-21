@@ -94,6 +94,10 @@ def main(full=False, skip_meta=False, skip_handbook=False, skip_voice=False):
         if l2d_changed or full:
             build.build_live2d(only=None if full else l2d_changed)
 
+    # 卡片缩略图：只处理新增/变化的立绘，已有的跳过
+    import gen_thumbs
+    gen_thumbs.generate(["paintings"], force=full)
+
     # 4) 刷新 manifest + 保存本次清单供下次对比
     print("\n[5/6] 刷新 manifest...")
     import gen_manifest
@@ -105,10 +109,11 @@ def main(full=False, skip_meta=False, skip_handbook=False, skip_voice=False):
         print("  已跳过 (--skip-handbook)")
     else:
         try:
-            import fetch_handbook_meta, fetch_handbook_assets, gen_handbook
+            import fetch_handbook_meta, fetch_handbook_assets, gen_handbook, gen_thumbs
             if not skip_meta:
                 fetch_handbook_meta.fetch()
             fetch_handbook_assets.fetch(voice=not skip_voice)
+            gen_thumbs.generate(["icons"], force=full)
             gen_handbook.generate()
             import gen_l2d_touch
             gen_l2d_touch.generate()

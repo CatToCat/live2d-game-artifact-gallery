@@ -200,6 +200,16 @@ def _best_painting(p, paintings):
     return ""
 
 
+def _thumb(img, src_dir="paintings"):
+    """列表卡片用缩略图（gen_thumbs.py 生成）；没有就用原图。"""
+    prefix = f"../data/{src_dir}/"
+    thumbs = C.PAINT_THUMBS_DIR if src_dir == "paintings" else C.ICON_THUMBS_DIR
+    name = img[len(prefix):-len(".png")]
+    if img.startswith(prefix) and os.path.exists(os.path.join(thumbs, name + ".webp")):
+        return f"../data/thumbs/{src_dir}/{name}.webp"
+    return img
+
+
 def _listdir(d):
     return os.listdir(d) if os.path.isdir(d) else []
 
@@ -235,7 +245,7 @@ def generate():
              "team": bt.get("team_type", ""), "nation": nat,
              "nationName": NATION_NAME.get(nat, "联动" if nat >= 100 else "其他"),
              "special": "special" in (st.get("tag_list") or []),
-             "icon": f"../data/shipyardicon/{icon_key}.png" if icon_key in icons else "",
+             "icon": _thumb(f"../data/shipyardicon/{icon_key}.png", "shipyardicon") if icon_key in icons else "",
              "skins": []}
         skin_lines, voiced = {}, False
         cv_actor = ""
@@ -255,7 +265,7 @@ def generate():
                 a = t.actor.get(s.get("voice_actor"))
                 cv_actor = a.get("actor_name", "") if a else ""
         if not c["icon"]:
-            c["icon"] = next((x["img"] for x in c["skins"] if x["img"]), "")
+            c["icon"] = next((_thumb(x["img"]) for x in c["skins"] if x["img"]), "")
         c["voiced"] = voiced
         c["cv"] = cv_actor
         if skin_lines:

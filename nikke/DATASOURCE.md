@@ -76,7 +76,7 @@ aim  (瞄准):     {CDN}/l2d/{id}/aim/{id}_aim_00.skel | .atlas | .png
 ```
 nikke/
 ├── raw/
-│   └── naps/                   # (可选) 旧版客户端缓存的拷贝
+│   └── naps/                   # (可选) 旧版客户端缓存的拷贝；技能演出等已解包到 data/ 后可删
 ├── data/                       # 还原产物（查看器直接读）
 │   └── <id>/                   #   角色 id，如 c010 / c101_01(皮肤) / eventscene_*
 │       ├── <stem>.skel         #     骨骼数据（fb 姿态直接放根目录）
@@ -93,6 +93,7 @@ nikke/
 └── viewer/
     ├── nikke_manifest.json     # 查看器清单（姿态/Spine版本/分类/封面）
     ├── handbook.html      # 角色图鉴
+    ├── spine_loader.js         # 按骨骼版本按需加载 4.0 / 4.1 运行时（两个页面共用）
     ├── nikke_handbook.json     # 图鉴数据（属性/时装/爆裂图层）
     └── voices/<cXXX>.json      # 图鉴语音（按角色拆分，按需加载）
 ```
@@ -199,7 +200,8 @@ python gen_nikke_manifest.py          # 再生成 manifest
 **1. Spine 版本自适应**
 读 `.skel` 头部（前 64 字节内匹配 `[34]\.[0-9]+\.[0-9]+`）拿到版本串（`4.0.x` / `4.1.x`），
 只取主次版本（`4.0` / `4.1`）。前端据此选择 `spine-player4.0.js` / `spine-player4.1.js`
-（`shared/vendor/`，EsotericSoftware 官方 spine-player）。
+（`shared/vendor/`，EsotericSoftware 官方 spine-player）。两个运行时共约 1 MB，
+由 `viewer/spine_loader.js` 在第一次打开对应版本的模型时才加载，列表页不下载。
 
 **2. 正确渲染（预乘 alpha）**
 必须 `premultipliedAlpha: true` + 透明背景。早期用 pixi-spine 未处理预乘 alpha

@@ -51,6 +51,7 @@ async function init(){
   const grid = $('hb-grid');
   try{
     chars = (await (await fetch('handbook.json')).json()).chars;
+    chars.forEach((c, i) => { c._i = i; });
   }catch(e){
     grid.innerHTML = `<div class="hb-empty" style="grid-column:1/-1">未找到 handbook.json —— 先运行 <code>python azur_lane/scripts/update.py</code>
       （或 <code>gen_handbook.py</code>）生成图鉴数据</div>`;
@@ -77,6 +78,12 @@ async function init(){
     {rootMargin: '500px'}).observe($('hb-sentinel'));
   grid.onclick = e => { const el = e.target.closest('.hcard'); if(el) openProfile(chars[+el.dataset.i]); };
   grid.onkeydown = e => { if(e.key === 'Enter'){ const el = e.target.closest('.hcard'); if(el) openProfile(chars[+el.dataset.i]); } };
+  // 缩略图缺失时回落原图：data/thumbs/<目录>/<名>.webp -> data/<目录>/<名>.png（error 不冒泡，用捕获）
+  grid.addEventListener('error', e => {
+    const img = e.target;
+    if(img.tagName === 'IMG' && img.src.includes('/data/thumbs/'))
+      img.src = img.src.replace('/data/thumbs/', '/data/').replace(/\.webp$/, '.png');
+  }, true);
   $('hb-back').onclick = () => { if(pushed){ pushed = false; history.back(); } else closeProfile(); };
   window.addEventListener('hashchange', route);
   document.addEventListener('viewchange', e => { if(e.detail !== 'handbook-view') pauseStage(); else resumeStage(); });
@@ -112,13 +119,13 @@ function more(){
   filtered.slice(shown, shown + PAGE).forEach(c => {
     const el = document.createElement('div');
     el.className = `hcard r${c.rarity}`;
-    el.dataset.i = chars.indexOf(c);
+    el.dataset.i = c._i;
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', c.name);
     const hasL2d = c.skins.some(s => s.l2d);
     el.innerHTML = `<div class="face">
-        ${c.icon ? `<img loading="lazy" src="${escapeHtml(c.icon)}" alt="">` : '<div class="noimg">NO ICON</div>'}
+        ${c.icon ? `<img loading="lazy" decoding="async" src="${escapeHtml(c.icon)}" alt="">` : '<div class="noimg">NO ICON</div>'}
         <span class="type">${escapeHtml(c.type)}</span>
         <span class="tags">${c.voiced ? '<span class="tag v">CV</span>' : ''}${hasL2d ? '<span class="tag">L2D</span>' : ''}</span>
         <div class="nm" title="${escapeHtml(c.en)}">${escapeHtml(c.name)}</div></div>`;

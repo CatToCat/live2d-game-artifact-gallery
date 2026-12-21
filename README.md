@@ -51,6 +51,7 @@ python azur_lane/scripts/update.py --skip-meta # 跳过社区元数据更新
 - **立绘**：6301 张（按皮肤分组，3254 个皮肤组）
 - **Live2D**：276 个模型，支持动作选择、平移、缩放和视线跟随。
 - **角色图鉴**：915 名角色（按游戏图鉴顺序与分类/筛选），点击台词播放官方语音并触发对应 Live2D 动作。语音转码需 `ffmpeg`，全量约 2 GB；`--skip-voice` 可跳过。
+- 列表卡片读 `azur_lane/data/thumbs/` 下的 WebP 缩略图（更新时自动生成，也可单独运行 `python azur_lane/scripts/gen_thumbs.py`）；缺缩略图时回落原图。
 
 更新脚本默认使用国际服资源源；代理与服务器配置见 [`azur_lane/scripts/config.py`](azur_lane/scripts/config.py)。更新会比对资源清单，只下载变化的包，重建图片/模型后刷新查看器清单和计数。角色分组与发布顺序来自社区元数据，详情见 [碧蓝航线资源说明](azur_lane/DATASOURCE.md)。
 
@@ -94,7 +95,7 @@ python azur_promilia/scripts/gen_spine_previews.py
 - 本地样本包含 82 套完整配对的 Spine，以及 68 张角色相关图片和 8 张原始 Live2D 贴图。图片中有 UI、头像和时装，不能当作完整立绘计数。首页从本地清单读数，角色图片计数不包含原始贴图。
 - Live2D 原图的块状部件是模型纹理，单独归类为 **Live2D 贴图**。这不是已还原的 Cubism 模型；Cubism 模型、动作和 3D 资源仍未恢复。
 - 只有提取到对应资源时才显示“立绘候选”分类；候选图片是否为完整立绘仍需确认。
-- 图片、骨骼、贴图页、封面和清单都写入被 Git 忽略的 `azur_promilia/data/`。
+- 图片、骨骼、贴图页、封面和清单都写入被 Git 忽略的 `azur_promilia/data/`。图片卡片读 `extract_assets.py` 顺带生成的 WebP 缩略图，点开预览时才加载原图。
 
 ## 目录结构
 

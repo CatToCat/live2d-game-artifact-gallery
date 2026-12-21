@@ -115,6 +115,9 @@ azur_lane/
 ├── data/                       # 还原产物（查看器直接读）
 │   ├── paintings/<name>.png    #   立绘完整 PNG
 │   ├── shipyardicon/<name>.png #   图鉴卡片头像
+│   ├── thumbs/                 #   列表卡片用 WebP 缩略图（gen_thumbs.py）
+│   │   ├── paintings/<name>.webp
+│   │   └── shipyardicon/<name>.webp
 │   ├── voice/<语音键>/<cue>.webm #  角色语音（Opus，全量约 2 GB）
 │   └── models/<name>/          #   Live2D 一整套
 │       ├── <name>.moc3
@@ -159,9 +162,9 @@ python update.py --full   # 全量重下重建
 1. 拉社区元数据（多源回落，失败不阻断，见下节）
 2. 握手拿版本 → 下载最新 hash 清单到 `config/hashes/`
 3. 与 `config/hashes_prev/` 比对，找出新增/变更（md5 不同）的资源
-4. 下载变化的 bundle（对变化项强制 md5 校验）→ 还原立绘/模型/动作
+4. 下载变化的 bundle（对变化项强制 md5 校验）→ 还原立绘/模型/动作 → 生成立绘卡片缩略图
 5. 刷新 `viewer/manifest.json`
-6. 角色图鉴：拉 CN 配置表 → 增量下载头像/语音 → 生成 `viewer/handbook.json`；
+6. 角色图鉴：拉 CN 配置表 → 增量下载头像/语音 → 生成头像缩略图 → 生成 `viewer/handbook.json`；
    最后回写首页/README 计数，保存本次清单供下次对比
 
 可选参数：`--full` 全量重建，`--skip-meta` 跳过元数据更新，`--skip-handbook` 跳过图鉴，
@@ -181,6 +184,7 @@ python update.py --full   # 全量重下重建
 | `extract_live2d.py <bundle> <dir> <name>` | 单个 Live2D 模型提取（供调试） |
 | `motion_convert.py <bundle> <dir>` | 单个 bundle 的动作转换（供调试） |
 | `gen_manifest.py` | 生成查看器 manifest（分组/代表图/排序） |
+| `gen_thumbs.py [paintings\|icons] [--force]` | 生成列表卡片用 WebP 缩略图（增量，原图删除时同步清理） |
 | `fetch_handbook_meta.py` | 拉图鉴用 CN 配置表（Lua）到 `cache/cfg_lua/` |
 | `fetch_handbook_assets.py [--icons] [--voice <键...>] [--limit N]` | 下载图鉴头像 / 解码语音包 |
 | `gen_handbook.py` | 生成 `viewer/handbook.json` 与 `viewer/handbook/*.json` |

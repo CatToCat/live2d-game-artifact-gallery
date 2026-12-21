@@ -190,7 +190,9 @@ def generate():
                            "id": sid, "en": en, "cover": find_cover(d), "ver": ver,
                            "rel": (info or {}).get("rel", 0)})
 
-    manifest = {"models": models, "characters": chars}
+    manifest = {"models": models, "characters": chars,
+                # 有缩略图时查看器的卡片改读 data/thumbs/paintings/<name>.webp（缺失的单张回落原图）
+                "thumbs": os.path.isdir(C.PAINT_THUMBS_DIR) and any(f.endswith(".webp") for f in os.listdir(C.PAINT_THUMBS_DIR))}
     os.makedirs(C.VIEWER_DIR, exist_ok=True)
     json.dump(manifest, open(C.MANIFEST_PATH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     grouped = sum(1 for c in chars if c["skin"] > 0)

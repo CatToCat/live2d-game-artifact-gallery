@@ -85,8 +85,19 @@
 </dialog>
 <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-dialog-title"><div class="dialog-head"><h2 id="image-dialog-title"><span class="dialog-kicker">ARTWORK / ORIGINAL FILE</span><span id="image-dialog-name">角色图片</span></h2><form method="dialog"><button class="close-button" value="close" autofocus aria-label="关闭图片预览">✕</button></form></div><figure class="image-viewer"><img id="image-dialog-image" alt=""><figcaption id="image-dialog-caption" class="image-caption"></figcaption></figure></dialog>
 <dialog id="video-dialog" class="image-dialog video-dialog" aria-labelledby="video-dialog-title"><div class="dialog-head"><h2 id="video-dialog-title"><span class="dialog-kicker">CRI USM / VP9 WEBM</span><span id="video-dialog-name">视频</span></h2><form method="dialog"><button class="close-button" value="close" autofocus aria-label="关闭视频">✕</button></form></div><video id="video-player" controls playsinline preload="metadata"></video><p id="video-dialog-caption" class="image-caption"></p></dialog>
-<script src="../../shared/vendor/spine-player4.2.js"></script>
 <script>
+// Spine 4.2 Player（约 620 KB）只在第一次打开动画时加载
+let spineRuntime = null;
+function loadSpineRuntime(){
+  if(window.spine?.SpinePlayer) return Promise.resolve();
+  return spineRuntime || (spineRuntime = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '../../shared/vendor/spine-player4.2.js';
+    script.onload = resolve;
+    script.onerror = () => { spineRuntime = null; script.remove(); reject(new Error('Spine 4.2 Player 加载失败')); };
+    document.head.append(script);
+  }));
+}
 const gallery = document.querySelector('#gallery');
 const search = document.querySelector('#search');
 const status = document.querySelector('#status');
@@ -136,7 +147,7 @@ async function discoverExtractedImages() {
     const current = queue.shift();
     if (current.depth > 5) continue;
     try {
-      const response = await fetch(current.url, {cache:'no-store'});
+      const response = await fetch(current.url, {cache:'no-cache'});
       if (!response.ok) continue;
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       for (const link of doc.querySelectorAll('a[href]')) {
@@ -172,9 +183,11 @@ function render() {
     const link = document.createElement('a'); link.className = 'asset-link'; link.href = url.href; link.setAttribute('aria-label', `${item.name}, 角色 ${item.id}，打开图片预览`);
     link.addEventListener('click', event => {if(event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return; event.preventDefault(); openImage(item, url.href);});
     const thumb = document.createElement('div'); thumb.className = 'asset-thumb';
-    const image = document.createElement('img'); image.alt = ''; image.width = 400; image.height = 500;
+    const image = document.createElement('img'); image.alt = ''; image.width = 400; image.height = 500; image.decoding = 'async';
     if (index === 0) image.fetchPriority = 'high'; else if (index >= 8) image.loading = 'lazy';
-    image.src = url.href;
+    // 卡片读缩略图（gen_thumbs.py），缺失时回落原图；预览对话框仍用原图
+    if (item.thumb) image.addEventListener('error', () => { image.src = url.href; }, {once:true});
+    image.src = item.thumb ? new URL('../data/' + localPath(item.thumb), location.href).href : url.href;
     const badge = document.createElement('span'); badge.className = 'asset-kind'; badge.textContent = imageKindLabel(item);
     thumb.append(image, badge);
     const info = document.createElement('span'); info.className = 'asset-info';
@@ -214,7 +227,7 @@ function openImage(item,src){
 async function loadItems() {
   const readManifest = async name => {
     try {
-      const response = await fetch(`../data/${name}.json`, {cache:'no-store'});
+      const response = await fetch(`../data/${name}.json`, {cache:'no-cache'});
       return response.ok ? await response.json() : null;
     } catch (_) { return null; }
   };
@@ -283,12 +296,15 @@ function renderSpine() {
   const fragment = document.createDocumentFragment();
   const query = search.value.trim().toLowerCase();
   const visible = spineModels.filter(model => `${model.id} ${model.stem} ${spinePreviews[model.directory]?.motion || ''}`.toLowerCase().includes(query));
+  // 每个角色取第一张头像，避免每张卡片都遍历整个图片列表
+  const icons = new Map();
+  for (const item of items) if (item.kind === '头像/角色图标' && item.image && !icons.has(item.id)) icons.set(item.id, item);
   visible.forEach((model, index) => {
     const characterLabel = model.id.startsWith('other-') ? model.stem : model.id;
     const li = document.createElement('li'); li.className = 'card';
     const preview = spinePreviews[model.directory];
     const poster = preview?.file && preview.bundle === model.bundle ? `../data/thumbs/${localPath(preview.file)}` : '';
-    const icon = items.find(item => item.id === model.id && item.kind === '头像/角色图标' && item.image);
+    const icon = icons.get(model.id);
     const coverUrl = icon ? `../data/paintings/${localPath(icon.image)}` : '';
     const button = document.createElement('button'); button.className = 'spine-card-button'; button.type = 'button'; button.setAttribute('aria-label', `播放 Spine 动画 ${model.stem}`);
     const thumb = document.createElement('div'); thumb.className = 'spine-thumb';
@@ -351,6 +367,8 @@ async function openSpine(model){
     const dataURI=await blobToDataURL(new Blob([bytes]));
     if(token!==playerToken)return;
     const key=`azur-promilia-${model.id}-${model.stem}`;
+    await loadSpineRuntime();
+    if(token!==playerToken)return;
     if(!window.spine?.SpinePlayer) throw new Error('Spine 4.2 Player 未加载');
     activePlayer=new spine.SpinePlayer(spineStage.id,{
       skelUrl:key, rawDataURIs:{[key]:dataURI}, atlasUrl:atlasURL.href,

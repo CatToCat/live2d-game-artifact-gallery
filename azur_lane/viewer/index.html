@@ -59,8 +59,6 @@
   *::-webkit-scrollbar-thumb{background:var(--steel);border-radius:var(--r-pill);border:2px solid transparent;background-clip:padding-box}
   *::-webkit-scrollbar-thumb:hover{background:var(--wave)}
   ::selection{background:var(--brass);color:var(--abyss)}
-  /* 通用工具：细描边小标签 */
-  .kicker{font-family:var(--mono);font-size:var(--fx1);letter-spacing:.22em;color:var(--foam-dim);text-transform:uppercase}
   /* 顶栏 */
   header{
     display:flex;align-items:center;gap:var(--s4);
@@ -442,6 +440,7 @@ let loadToken = 0;              // 递增令牌：只让最后一次点击的结
 const modelCache = new Map();  // path -> Live2DModel，避免重复加载
 const CACHE_MAX = 12;          // 最多缓存模型数，超出销毁最旧的（防内存爆）
 const CARD_COLS_KEY = 'azurlane.cardColumns';
+const PAINT_DIR = '../data/paintings/', THUMB_DIR = '../data/thumbs/paintings/';
 const CARD_COL_OPTIONS = [
   ['auto', '自动列数'], ['3', '每行 3 个'], ['4', '每行 4 个'], ['5', '每行 5 个'],
   ['6', '每行 6 个'], ['8', '每行 8 个'], ['10', '每行 10 个'],
@@ -480,17 +479,30 @@ function cacheModel(path, model){
   }
 }
 
-async function boot(){
-  manifest = await (await fetch('manifest.json')).json();
+// 图鉴是默认页，先启动它；清单（只有 Live2D / 立绘页用）以低优先级在后台取，卡片网格和 Live2D 画布等到切到对应页时再准备
+const manifestReady = fetch('manifest.json', {priority:'low'}).then(r => r.json()).then(m => { manifest = m; return m; });
+const lazyViews = {
+  'live2d-view': once(async () => { await manifestReady; buildL2dGrid(); }),
+  'gallery-view': once(async () => { await manifestReady; buildGallery(); }),
+};
+
+function once(fn){
+  let p = null;
+  return () => p || (p = fn());
+}
+
+function boot(){
   setupCardColumns();
-  buildL2dGrid();
-  buildGallery();
-  initPixi();
-  enableInteraction();          // 交互只需绑定一次
   setupTabs();
   document.getElementById('l2d-back').onclick = exitStage;
   Handbook.init();
+  manifestReady.catch(e => console.error('manifest.json', e));
 }
+
+const ensurePixi = once(() => {
+  initPixi();
+  enableInteraction();          // 交互只需绑定一次
+});
 
 function applyCardColumns(value){
   document.querySelectorAll('.grid').forEach(grid => {
@@ -520,10 +532,22 @@ function cardInfo(primary, secondary){
     : `<div class="info"><div class="name solo">${escapeHtml(secondary)}</div></div>`;
 }
 
+// 卡片用 WebP 缩略图（scripts/gen_thumbs.py 生成），缺失时回落原图；大图和灯箱仍用原图
+function thumbOf(path){
+  return manifest?.thumbs && path && path.startsWith(PAINT_DIR)
+    ? THUMB_DIR + path.slice(PAINT_DIR.length).replace(/\.png$/, '.webp')
+    : path;
+}
+
 function createCard({img, alt, badge='', leftBadge='', info, onClick}){
   const card = document.createElement('div');
   card.className = 'card';
-  card.innerHTML = `<div class="thumb">${badge}${leftBadge}<img loading="lazy" src="${escapeHtml(img)}" alt="${escapeHtml(alt)}"></div>${info}`;
+  const src = thumbOf(img);
+  card.innerHTML = `<div class="thumb">${badge}${leftBadge}<img loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"></div>${info}`;
+  if(src !== img){
+    const image = card.querySelector('img');
+    image.addEventListener('error', () => { image.src = img; }, {once:true});
+  }
   card.onclick = onClick;
   return card;
 }
@@ -578,7 +602,6 @@ function buildL2dGrid(){
   const appendCards = () => {
     const slice = l2dFiltered.slice(l2dShown, l2dShown + L2D_PAGE);
     slice.forEach(m => {
-      const gi = manifest.models.indexOf(m);
       const cover = m.cover || '';
       grid.appendChild(createCard({
         img: cover,
@@ -586,7 +609,7 @@ function buildL2dGrid(){
         badge: '<span class="badge">L2D</span>',
         leftBadge: m.ver ? `<span class="vbadge">v${escapeHtml(m.ver)}</span>` : '',
         info: cardInfo(m.en, m.name),
-        onClick: () => enterStage(gi),
+        onClick: () => enterStage(m),
       }));
     });
     l2dShown += slice.length;
@@ -621,17 +644,18 @@ function buildL2dGrid(){
 }
 
 // 进入操作台
-function enterStage(i){
+function enterStage(info){
   document.getElementById('l2d-bar').hidden = false;
   document.getElementById('l2d-grid-view').style.display = 'none';
   document.getElementById('l2d-stage-view').style.display = 'block';
+  ensurePixi();
   // stage 之前是 display:none，等浏览器重排后再按真实尺寸 resize，否则画布为 0
   setTimeout(() => {
     const wrap = document.getElementById('canvas-wrap');
     if(wrap.clientWidth > 0){
       app.renderer.resize(wrap.clientWidth, wrap.clientHeight);
     }
-    selectShip(i);
+    selectShip(info);
   }, 30);
 }
 // 返回列表
@@ -651,16 +675,11 @@ async function preloadModel(model3Path, onProgress){
   const files = [];
   if(refs.Moc) files.push(base + refs.Moc);
   (refs.Textures || []).forEach(t => files.push(base + t));
-  // 先拿各文件大小
-  const sizes = await Promise.all(files.map(async f => {
-    try{ const h = await fetch(f, {method:'HEAD'}); return +(h.headers.get('content-length')||0); }
-    catch(e){ return 0; }
-  }));
-  const total = sizes.reduce((a,b)=>a+b,0) || 1;
+  // 并行下载；总大小取自各响应头，不再单独发 HEAD 请求
+  const resps = await Promise.all(files.map(f => fetch(f)));
+  const total = resps.reduce((s, r) => s + +(r.headers.get('content-length') || 0), 0) || 1;
   let loaded = 0;
-  // 逐个流式下载，累计进度
-  for(let i=0;i<files.length;i++){
-    const resp = await fetch(files[i]);
+  await Promise.all(resps.map(async resp => {
     const reader = resp.body.getReader();
     while(true){
       const {done, value} = await reader.read();
@@ -668,12 +687,12 @@ async function preloadModel(model3Path, onProgress){
       loaded += value.length;
       onProgress(Math.min(99, Math.round(loaded / total * 100)));
     }
-  }
+  }));
 }
 
-async function selectShip(i){
+async function selectShip(info){
   const token = ++loadToken;               // 本次加载的令牌
-  const path = manifest.models[i].path;
+  const path = info.path;
   const loading = document.getElementById('l2d-loading');
 
   // 从舞台移除当前模型（缓存的不销毁，仅隐藏）
@@ -688,7 +707,7 @@ async function selectShip(i){
     refreshCoreViews(cached);
     app.stage.addChild(cached);
     layoutModel(cached);
-    buildMotionPanel(cached, manifest.models[i]);
+    buildMotionPanel(cached, info);
     loading.style.display = 'none';
     return;
   }
@@ -726,7 +745,7 @@ async function selectShip(i){
   app.stage.addChild(model);
   layoutModel(model);
   fixSolidMask(model);           // 变身皮肤纯色遮罩修复(仅异常模型触发)
-  buildMotionPanel(model, manifest.models[i]);
+  buildMotionPanel(model, info);
   loading.style.display = 'none';
 }
 
@@ -958,6 +977,7 @@ function setupTabs(){
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
       tab.classList.add('on');
       document.getElementById(tab.dataset.view).classList.add('on');
+      lazyViews[tab.dataset.view]?.().catch(e => console.error(e));
       document.dispatchEvent(new CustomEvent('viewchange', {detail: tab.dataset.view}));
       document.getElementById('l2d-bar').hidden = !(tab.dataset.view === 'live2d-view' && document.getElementById('l2d-stage-view').style.display !== 'none');
       if(tab.dataset.view !== 'live2d-view') L2DTouch.close();

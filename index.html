@@ -179,7 +179,7 @@
 <script>
   async function setPromiliaCount(id, file, label, include) {
     try {
-      const response = await fetch(`azur_promilia/data/${file}.json`, {cache:'no-store'});
+      const response = await fetch(`azur_promilia/data/${file}.json`, {cache:'no-cache'});
       if (!response.ok) return;
       const {items} = await response.json();
       if (!Array.isArray(items)) return;

@@ -81,6 +81,7 @@ class Ctrl{
     if(!this.interactive) this.mode = 'browse';
     this.overlay = new PIXI.Graphics();
     this.labels = new PIXI.Container();
+    this.zoneLabels = new Map();   // 区域 id -> PIXI.Text
     this.tick = () => this.drawZones();
     if(!model._touchHooked){
       model._touchHooked = true;
@@ -314,7 +315,7 @@ class Ctrl{
   }
   drawZones(){
     const g = this.overlay;
-    g.clear(); this.labels.removeChildren().forEach(c => c.destroy());
+    g.clear(); this.labels.removeChildren();
     if(this.mode !== 'interact' || !this.showZones || this.playing) return;
     const zs = this.zones(), f = this.focus;
     // 被选中的画在最上层
@@ -325,8 +326,11 @@ class Ctrl{
       const on = z.id === f, dim = f && !on;
       g.lineStyle(on ? 3 : 1.5, on ? 0xf0c063 : col, dim ? .25 : .95).beginFill(on ? 0xf0c063 : col, on ? .22 : dim ? .03 : .1)
         .drawRect(a.x, a.y, b.x - a.x, b.y - a.y).endFill();
-      const t = new PIXI.Text(z.id.replace(/^Touch/, '') + (on && this.isDragZone(z.id) ? '  ⇕ 拖动' : ''),
-        {fontSize: on ? 13 : 11, fill: on ? 0xf0c063 : col, fontFamily: 'Consolas, monospace', fontWeight: on ? '700' : '400'});
+      // 每个区域复用一个标签：每帧新建 PIXI.Text 会反复创建画布并上传纹理。文字和样式不变时不会重绘
+      let t = this.zoneLabels.get(z.id);
+      if(!t) this.zoneLabels.set(z.id, t = new PIXI.Text('', {fontFamily: 'Consolas, monospace'}));
+      t.text = z.id.replace(/^Touch/, '') + (on && this.isDragZone(z.id) ? '  ⇕ 拖动' : '');
+      Object.assign(t.style, {fontSize: on ? 13 : 11, fill: on ? 0xf0c063 : col, fontWeight: on ? '700' : '400'});
       t.alpha = dim ? .35 : 1;
       t.position.set(a.x + 2, a.y + 1); this.labels.addChild(t);
     }
@@ -411,7 +415,10 @@ class Ctrl{
   detach(){
     this.clearTimers(); this.stopVoice();
     this.app.ticker.remove(this.tick);
-    this.overlay.destroy(); this.labels.destroy({children: true});
+    // 标签不一定都挂在 labels 下（当前不可见的区域），统一从 zoneLabels 销毁，避免重复销毁
+    this.labels.removeChildren();
+    this.zoneLabels.forEach(t => t.destroy()); this.zoneLabels.clear();
+    this.overlay.destroy(); this.labels.destroy();
     if(this.model._touchCtrl === this) this.model._touchCtrl = null;
     this.params = {};
   }

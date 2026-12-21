@@ -8,6 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR       = os.path.join(ROOT, "data")
 MODELS_DIR     = os.path.join(DATA_DIR, "models")        # Live2D 模型还原产物
 PAINTINGS_DIR  = os.path.join(DATA_DIR, "paintings")     # 立绘 PNG
+# 列表卡片用 WebP 缩略图（gen_thumbs.py 生成；大图/灯箱/档案页仍读原图）
+PAINT_THUMBS_DIR = os.path.join(DATA_DIR, "thumbs", "paintings")
+ICON_THUMBS_DIR  = os.path.join(DATA_DIR, "thumbs", "shipyardicon")
 CACHE_DIR      = os.path.join(ROOT, "cache", "AssetBundles")  # 下载的原始 bundle
 CONFIG_DIR     = os.path.join(ROOT, "config")
 HASHES_DIR     = os.path.join(CONFIG_DIR, "hashes")      # 版本清单 CSV

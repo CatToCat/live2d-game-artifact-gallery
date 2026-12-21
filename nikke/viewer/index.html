@@ -275,10 +275,10 @@
   </div>
 </main>
 
-<script src="../../shared/vendor/spine-player4.0.js"></script>
-<script src="../../shared/vendor/spine-player4.1.js"></script>
+<script src="spine_loader.js"></script>
 <script>
 const POSE_LABEL = { fb: '立绘', cover: '半身', aim: '瞄准', skillcut: '技能演出' };
+const esc = v => String(v ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
 // 循环类动画（待机/站立）——这些应循环播放；其余（技能/攻击/一次性演出）单次播放。
 // 兼容多种命名：idle / Idle / aim_idle / cover_idle / stand / standby / wait / loop
@@ -325,7 +325,7 @@ const CARD_COL_OPTIONS = [
 ];
 
 let manifest = null;
-let current = { idx: -1, pose: 'fb' };
+let current = { char: null, pose: 'fb' };
 let player = null;
 let loadToken = 0;
 const ui = { cat: 'all', pose: '', ver: '', sort: 'id', q: '' };
@@ -382,18 +382,17 @@ function buildGrid(){
   const PAGE = 48;
   const append = () => {
     filtered.slice(shown, shown+PAGE).forEach(c => {
-      const idx = chars.indexOf(c);
       const poseKeys = Object.keys(c.poses||{});
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML =
         `<div class="thumb">`+
-          `<span class="badge">${c.version||''}</span>`+
-          `<img loading="lazy" src="${c.cover||''}" alt="${c.name}">`+
-          `<div class="poses">${poseKeys.map(p=>`<i${p===ui.pose?' class="hl"':''}>${POSE_LABEL[p]||p}</i>`).join('')}</div>`+
+          `<span class="badge">${esc(c.version)}</span>`+
+          `<img loading="lazy" decoding="async" src="${esc(c.cover)}" alt="${esc(c.name)}">`+
+          `<div class="poses">${poseKeys.map(p=>`<i${p===ui.pose?' class="hl"':''}>${esc(POSE_LABEL[p]||p)}</i>`).join('')}</div>`+
         `</div>`+
-        `<div class="name">${c.name}${c.name!==c.id?` · ${c.id}`:''}</div>`;
-      card.onclick = () => enterStage(idx, ui.pose || null);
+        `<div class="name">${esc(c.name)}${c.name!==c.id?` · ${esc(c.id)}`:''}</div>`;
+      card.onclick = () => enterStage(c, ui.pose || null);
       grid.appendChild(card);
     });
     shown += Math.min(PAGE, filtered.length - shown);
@@ -429,9 +428,8 @@ function buildGrid(){
   reset();
 }
 
-function enterStage(i, preferPose){
-  current.idx = i;
-  const c = manifest.characters[i];
+function enterStage(c, preferPose){
+  current.char = c;
   // 默认姿态：筛选指定 > fb > 第一个
   current.pose = (preferPose && c.poses[preferPose]) ? preferPose
     : (c.poses.fb ? 'fb' : Object.keys(c.poses)[0]);
@@ -562,7 +560,7 @@ function setLoading(on, msg, isErr){
 
 async function loadPose(){
   const tk = ++loadToken;
-  const c = manifest.characters[current.idx];
+  const c = current.char;
   const info = c.poses[current.pose];
   if(!info){ setLoading(true, '该姿态无资源', true); return; }
 
@@ -581,11 +579,8 @@ async function loadPose(){
     const buf = await (await fetch(skelUrl)).arrayBuffer();
     if(tk !== loadToken) return;
 
-    const versionString = new TextDecoder().decode(new Uint8Array(buf).slice(0, 16)).replace(/\0/g,'');
-    let runtime;
-    if(/4\.0\.\d+/.test(versionString)) runtime = spine40;
-    else if(/4\.1\.\d+/.test(versionString)) runtime = spine41;
-    else runtime = (info.version === '4.0') ? spine40 : spine41;
+    const runtime = await loadSpineRuntime(buf, info.version);
+    if(tk !== loadToken) return;
 
     const dataUri = await blobToDataURL(new Blob([buf]));
     if(tk !== loadToken) return;

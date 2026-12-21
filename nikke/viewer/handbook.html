@@ -307,8 +307,7 @@
   <div class="d-sub" id="d-sub"></div>
 </section>
 
-<script src="../../shared/vendor/spine-player4.0.js"></script>
-<script src="../../shared/vendor/spine-player4.1.js"></script>
+<script src="spine_loader.js"></script>
 <script>
 const L = {
   burst:   { I:'I', II:'II', III:'III' },
@@ -651,8 +650,8 @@ async function loadSpine(entry, pose){
   try{
     const buf = await (await fetch(base + info.skel)).arrayBuffer();
     if(tk !== token) return;
-    const head = new TextDecoder().decode(new Uint8Array(buf).slice(0,16));
-    const rt = /4\.0\.\d/.test(head) ? spine40 : /4\.1\.\d/.test(head) ? spine41 : (info.version === '4.0' ? spine40 : spine41);
+    const rt = await loadSpineRuntime(buf, info.version);
+    if(tk !== token) return;
     const uri = await new Promise((res,rej)=>{ const fr = new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(new Blob([buf])); });
     if(tk !== token) return;
     const key = `${entry.id}_${pose}`;
@@ -686,8 +685,8 @@ async function loadBurst(b, tk){
       fetch(base + b.skel).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
     ]);
     if(tk !== token) return;
-    const head = new TextDecoder().decode(new Uint8Array(buf).slice(0,16));
-    const rt = /4\.0\.\d/.test(head) ? spine40 : spine41;
+    const rt = await loadSpineRuntime(buf, '4.1');
+    if(tk !== token) return;
 
     const host = document.getElementById('player-container');
     const canvas = document.createElement('canvas');

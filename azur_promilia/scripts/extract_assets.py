@@ -11,6 +11,7 @@ from UnityPy.files import BundleFile
 import UnityPy.helpers.ArchiveStorageManager as archive
 
 import config as C
+from gen_thumbs import add_thumbs
 
 KEY = b"z4l23bh5#35h&321"
 SIGNATURE = b"#$manjuuunity*!@"
@@ -184,19 +185,21 @@ def main(argv=None):
     outdir = output / "paintings"
     # Existing entries survive incremental runs and limited scans.
     manifest_path = output / "manifest.json"
-    if manifest_path.exists():
-        try:
-            existing = json.loads(manifest_path.read_text(encoding="utf-8"))
-            items = {x["source"].lower(): x for x in existing.get("items", [])}
-            references = {
-                "live2d": {(x["bundle"], x["asset_path"]): x for x in existing.get("live2d", [])},
-                "animations": {(x["bundle"], x["asset_path"]): x for x in existing.get("animations", [])},
-            }
-        except (ValueError, KeyError, TypeError) as exc:
-            raise SystemExit(f"无法读取原清单，不会覆盖: {exc}")
-    else:
-        items = {}
-        references = {"live2d": {}, "animations": {}}
+    # 研究用的 Live2D/动画路径引用单独存放，画廊只需要体积小得多的图片清单
+    refs_path = output / "asset_refs.json"
+
+    def read_json(path):
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+    try:
+        existing = read_json(manifest_path)
+        # 旧版把引用和图片条目一起写在 manifest.json 里
+        old_refs = read_json(refs_path) or existing
+        items = {x["source"].lower(): x for x in existing.get("items", [])}
+        references = {category: {(x["bundle"], x["asset_path"]): x for x in old_refs.get(category, [])}
+                      for category in ("live2d", "animations")}
+    except (ValueError, KeyError, TypeError) as exc:
+        raise SystemExit(f"无法读取原清单，不会覆盖: {exc}")
     errors = 0
     for scope in scopes:
         files = sorted(dirs[scope].glob("*.r"))
@@ -217,16 +220,22 @@ def main(argv=None):
             if i % 200 == 0:
                 print(f"  {i}/{len(files)}，图片 {len(items)}，失败 {errors}", flush=True)
     output.mkdir(parents=True, exist_ok=True)
-    result = {
-        "items": sorted(items.values(), key=lambda x: (x["id"], x["name"])),
+    # 先写引用再写清单：中途失败时，下次仍能从旧清单或新引用文件里读回引用
+    write_json(refs_path, {
         "live2d": sorted(references["live2d"].values(), key=lambda x: (x["id"], x["asset_path"])),
         "animations": sorted(references["animations"].values(), key=lambda x: (x["id"], x["asset_path"])),
-    }
-    temp = manifest_path.with_suffix(".json.tmp")
-    temp.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    temp.replace(manifest_path)
-    print(f"完成：{len(items)} 个图片条目，{errors} 个包读取失败；{manifest_path}")
+    })
+    ordered = sorted(items.values(), key=lambda x: (x["id"], x["name"]))
+    made = add_thumbs(ordered, output)
+    write_json(manifest_path, {"items": ordered})
+    print(f"完成：{len(items)} 个图片条目（新缩略图 {made} 张），{errors} 个包读取失败；{manifest_path}")
     return 1 if errors else 0
+
+
+def write_json(path, value):
+    temp = path.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    temp.replace(path)
 
 
 if __name__ == "__main__":

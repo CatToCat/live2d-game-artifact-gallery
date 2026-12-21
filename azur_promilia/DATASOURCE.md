@@ -25,7 +25,7 @@
 ### 大招 / 技能动画
 
 - UnityFS 包中能找到的组成部分：角色动作 `Character/Animation/3C/<ID>/Base/anim_*@Skill*.anim`、武器动作 `Character/Weapon/Battle/<ID>/Animation/*@Skill3*.fbx`、特效 `Effect/Battle/Skill/Characters/<ID>/`、少量 cut-in Timeline（如 `pre_108005_skill1_cutin.prefab`）、界面用的 `@UISkill` 动作。
-- 这些都是分散的零件，需要在 Unity 中把模型、动作、特效、镜头组合起来才能还原，网页 Spine 播放器无法直接播放。`python azur_promilia/scripts/index_bundles.py` 可生成全量路径和类型索引 `data/bundle_index.jsonl`，用于定位资源。
+- 这些都是分散的零件，需要在 Unity 中把模型、动作、特效、镜头组合起来才能还原，网页 Spine 播放器无法直接播放。`python azur_promilia/scripts/index_bundles.py` 可生成全量路径和类型索引 `data/bundle_index.jsonl`（约 65 MB，可随时重建），用于定位资源。`extract_part.py` / `scan_video_refs.py` 依赖这份索引。
 - **已验证（104001 的 p1 时装）**：动作可以绑定播放。角色是部件式拼装：`Program/Avatar/PV/Prefab/pre_1_06_104001_p1.prefab` 提供骨架和 Animator，mesh 引用为空；prefab 里的 MonoBehaviour 列出部件名（`1_06_cloth_012`、`1_06_hair_010`、`1_06_head_001`），网格分别在 `Character/Avatar/1/Mesh/<部位>/06/<编号>/Model/*.fbx` 或 `Character/Part/ast_*.asset` 中。
   1. `python azur_promilia/scripts/decrypt_bundles.py <PV prefab 包> <部件包...> <动作包...> --out <dir>`：去掉 UnityCN 加密，另存为标准 bundle。
   2. 用 [AssetStudioMod](https://github.com/aelurum/AssetStudio) CLI 导出：`AssetStudioModCLI <dir> -m animator --unity-version 2022.3.62f1 --fbx-animation all`。动作是 Humanoid 曲线，要和含 Animator 的 PV prefab 一起加载才会烘焙进 FBX；只加载 mesh 包时导不出动作。
@@ -57,6 +57,8 @@ python -m http.server 8000 --bind 127.0.0.1
 ```
 
 访问 `http://127.0.0.1:8000/azur_promilia/viewer/`。也可用环境变量 `AZUR_PROMILIA_GAME` 配置路径；两个脚本都支持 `--scope base|incr|both` 和 `--limit N`。`extract_spine.py` 默认扫描所有常见包，也可传 `--packages default_package raw_streaming_package` 或重复传入 `--bundle <name.r>` 缩小范围。全量/范围扫描重建 Spine 清单；仅指定 `--bundle` 时会保留旧清单中的其它条目并更新所选包。输出和清单保存在被 Git 忽略的 `azur_promilia/data/`。
+
+`extract_assets.py` 把画廊用的图片清单写入 `data/manifest.json`（约 300 KB），盘点到的 Live2D / 动画路径引用另存 `data/asset_refs.json`（约 30 MB，只供研究，页面不读）。旧版两者在同一个文件里，下次运行会自动拆开。运行结束时还会为每张图片生成卡片用的 WebP 缩略图（`data/thumbs/paintings/`，增量），预览大图仍读原图；也可单独运行 `python azur_promilia/scripts/gen_thumbs.py [--force]`。
 
 资源版权归游戏方所有，仅供个人研究。不要将提取的资源公开分发。
 
