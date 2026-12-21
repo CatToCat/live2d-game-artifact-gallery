@@ -21,6 +21,7 @@ VOICE_DIR      = os.path.join(DATA_DIR, "voice")         # 语音 <voice_key>/<c
 CFG_LUA_DIR    = os.path.join(ROOT, "cache", "cfg_lua")  # 图鉴用 CN 配置表原文(Lua)
 HANDBOOK_PATH  = os.path.join(VIEWER_DIR, "handbook.json")       # 图鉴列表
 HANDBOOK_LINES_DIR = os.path.join(VIEWER_DIR, "handbook")        # 每角色台词 <group>.json
+L2D_TOUCH_DIR  = os.path.join(VIEWER_DIR, "l2d_touch")      # 每模型动作语音/触摸规则 <painting>.json
 TOOLS_DIR      = os.path.join(ROOT, "tools")             # 外部工具(vgmstream)，自动下载
 
 # 各类 bundle 子目录
@@ -84,11 +85,12 @@ HANDBOOK_LUA_FILES = {
     "character_voice.lua":       "sharecfg/character_voice.lua",        # 台词项 -> 音频 cue / L2D 动作
     "voice_actor_cn.lua":        "sharecfg/voice_actor_cn.lua",         # CV 名
     "name_code.lua":             "sharecfg/name_code.lua",              # {namecode:N} 占位名
+    "ship_l2d.lua":              "sharecfg/ship_l2d.lua",               # L2D 触摸/拖拽规则(分步交互)
 }
 # 完整性下限：解析出的条目数低于此值视为残缺，拒绝替换本地缓存
 HANDBOOK_LUA_MIN = {"ship_data_group.lua": 800, "ship_data_statistics.lua": 3000,
                     "ship_skin_template.lua": 2500, "ship_skin_words.lua": 2400,
-                    "character_voice.lua": 60}
+                    "character_voice.lua": 60, "ship_l2d.lua": 3000}
 
 # 语音解码：vgmstream-cli（内置碧蓝航线 HCA 密钥），按平台从 GitHub Release 下载到 TOOLS_DIR
 VGMSTREAM_RELEASE = "r2168"
