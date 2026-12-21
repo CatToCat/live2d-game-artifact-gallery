@@ -94,6 +94,6 @@ HANDBOOK_LUA_MIN = {"ship_data_group.lua": 800, "ship_data_statistics.lua": 3000
 VGMSTREAM_RELEASE = "r2168"
 VGMSTREAM_ASSETS = {"win32": "vgmstream-win64.zip", "linux": "vgmstream-linux.zip",
                     "darwin": "vgmstream-mac.zip"}
-# 语音转码（ffmpeg）：Opus 单声道 32 kbps，人声足够清晰，全量约 4~5 GB
+# 语音转码（ffmpeg）：Opus 单声道 32 kbps，人声足够清晰，全量约 2 GB
 VOICE_EXT = ".webm"
 VOICE_FFMPEG_ARGS = ["-c:a", "libopus", "-b:a", "32k", "-ac", "1"]

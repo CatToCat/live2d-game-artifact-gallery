@@ -115,7 +115,7 @@ azur_lane/
 ├── data/                       # 还原产物（查看器直接读）
 │   ├── paintings/<name>.png    #   立绘完整 PNG
 │   ├── shipyardicon/<name>.png #   图鉴卡片头像
-│   ├── voice/<语音键>/<cue>.webm #  角色语音（Opus，全量约 4~5 GB）
+│   ├── voice/<语音键>/<cue>.webm #  角色语音（Opus，全量约 2 GB）
 │   └── models/<name>/          #   Live2D 一整套
 │       ├── <name>.moc3
 │       ├── <name>.model3.json
