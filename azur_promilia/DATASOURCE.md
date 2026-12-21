@@ -25,16 +25,14 @@
 ### 大招 / 技能动画
 
 - UnityFS 包中能找到的组成部分：角色动作 `Character/Animation/3C/<ID>/Base/anim_*@Skill*.anim`、武器动作 `Character/Weapon/Battle/<ID>/Animation/*@Skill3*.fbx`、特效 `Effect/Battle/Skill/Characters/<ID>/`、少量 cut-in Timeline（如 `pre_108005_skill1_cutin.prefab`）、界面用的 `@UISkill` 动作。
-- 这些都是分散的零件，需要在 Unity 或 Blender 中把模型、动作、特效、镜头组合起来才能还原，网页 Spine 播放器无法直接播放。`python azur_promilia/scripts/index_bundles.py` 可生成全量路径和类型索引 `data/bundle_index.jsonl`，用于定位资源。
+- 这些都是分散的零件，需要在 Unity 中把模型、动作、特效、镜头组合起来才能还原，网页 Spine 播放器无法直接播放。`python azur_promilia/scripts/index_bundles.py` 可生成全量路径和类型索引 `data/bundle_index.jsonl`，用于定位资源。
 - **已验证（104001 的 p1 时装）**：动作可以绑定播放。角色是部件式拼装：`Program/Avatar/PV/Prefab/pre_1_06_104001_p1.prefab` 提供骨架和 Animator，mesh 引用为空；prefab 里的 MonoBehaviour 列出部件名（`1_06_cloth_012`、`1_06_hair_010`、`1_06_head_001`），网格分别在 `Character/Avatar/1/Mesh/<部位>/06/<编号>/Model/*.fbx` 或 `Character/Part/ast_*.asset` 中。
   1. `python azur_promilia/scripts/decrypt_bundles.py <PV prefab 包> <部件包...> <动作包...> --out <dir>`：去掉 UnityCN 加密，另存为标准 bundle。
   2. 用 [AssetStudioMod](https://github.com/aelurum/AssetStudio) CLI 导出：`AssetStudioModCLI <dir> -m animator --unity-version 2022.3.62f1 --fbx-animation all`。动作是 Humanoid 曲线，要和含 Animator 的 PV prefab 一起加载才会烘焙进 FBX；只加载 mesh 包时导不出动作。
-  3. 在 Blender 5.3 中导入并渲染检查：`blender -b --python azur_promilia/scripts/blender/render_action.py -- <fbx> <输出目录> <动作名关键字>`。FBX 导入后是 1/100 比例，脚本里已放大。
   - 实测 cloth_012、hair_010、head_001 加 `Skill0_34`、`Skill_Block_01/03`、`Personal3` 以及大招 `Skill1`（约 403 帧）都能正确驱动身体、衣服、头发和表情网格。大招镜头 `3C/<ID>/Camera/anim_<ID>@camera_Skill1.anim` 也是独立文件。染色参数在 `MeshRecipe/ast_*.asset` 中（`_SkinColor`、`_MaskColor0x` 等），FBX 不包含这些，材质颜色需要手动还原。
-
-  - Blender 5.3 自带的 FBX 导入器遇到 AssetStudio 导出的多骨架根 FBX 会报 `KeyError`（`import_fbx.py` 的 `link_hierarchy` 中 `mesh.armature_setup[self]`）。本地补丁：改为 `armature_setup.get(self)`，取不到时退回第一组绑定矩阵。
+  - 曾试过在 Blender 中按游戏大招镜头渲染成视频；缺少卡通着色、布料物理和特效，效果与游戏差距大，已放弃，相关脚本已移除。
 - **拼接 bundle**：多数 default_package `.r` 是几十个 `UnityFS\x00` 段直接拼接而成（平均约 44 段），`UnityPy.load(path)` 只读第一段。`index_bundles.py` 现在会逐段加载（全量 665,304 条容器路径，0 失败），旧版本索引漏掉了大部分资源（例如 head_001）。`python azur_promilia/scripts/extract_part.py <容器路径正则> --out <dir>` 按路径切出单段、去掉加密，另存为标准 bundle；同一路径以增量包为准。`extract_assets.py` / `extract_spine.py` 已改为逐段加载：图片从 98 张增加到 875 张（200 个编号），Spine 从 82 套增加到 85 套（新增 `spi_101007_011`、`pre_hero_101008`、`spi_500371`），读取失败均为 0。新增的资源大多一直在基座里，只是之前没扫到，并非都是本次更新新加的。
-- 大招 cut-in Timeline 约 28 个角色都有：`Effect/Battle/Skill/Characters/<ID>/pre_<ID>_skill1_cutin.prefab` + `Playable/pla_<ID>_skill1_cutin.playable`（另有 `_mobile`/`_p1` 变体，以及 `Arts/Effect/Prefab/Timeline/Battle/<ID>/`）。Playable 里是特效挂载轨道和少量 Recorded 曲线（粒子、材质参数），prefab 主要是粒子系统；Unity 粒子和 shader 特效无法导出到 Blender，只能还原角色动作和镜头。
+- 大招 cut-in Timeline 约 28 个角色都有：`Effect/Battle/Skill/Characters/<ID>/pre_<ID>_skill1_cutin.prefab` + `Playable/pla_<ID>_skill1_cutin.playable`（另有 `_mobile`/`_p1` 变体，以及 `Arts/Effect/Prefab/Timeline/Battle/<ID>/`）。Playable 里是特效挂载轨道和少量 Recorded 曲线（粒子、材质参数），prefab 主要是粒子系统；Unity 粒子和 shader 特效只能在 Unity 中还原。
 
 ### Lua 脚本与配置表
 
