@@ -274,11 +274,14 @@
     <div class="d3-tools-top">
       <button type="button" class="d3-tool" id="d3-autorotate" aria-pressed="false" title="自动旋转展示"><span class="led"></span>自动旋转</button>
       <button type="button" class="d3-tool on" id="d3-blink" aria-pressed="true" title="待机眨眼表情"><span class="led"></span>眨眼</button>
-      <button type="button" class="d3-tool" id="d3-scene-move" aria-pressed="false" title="左键拖动或方向键移动场景中心">移动场景</button>
+      <div class="d3-mode-switch" role="group" aria-label="左键拖拽模式">
+        <button type="button" class="d3-mode on" id="d3-mode-rotate" aria-pressed="true" title="左键拖拽旋转视角（可从上方、侧面观察）">旋转视角</button>
+        <button type="button" class="d3-mode" id="d3-scene-move" aria-pressed="false" title="左键拖拽移动整个场景中心">移动场景</button>
+      </div>
       <button type="button" class="d3-tool" id="d3-reset" title="复位视角（双击舞台同样生效）">复位视角</button>
       <button type="button" class="d3-tool on" id="d3-drawer-toggle" aria-expanded="true" aria-controls="d3-drawer" title="展开 / 收起面板">面板</button>
     </div>
-    <div class="bar-hint"><b id="d3-hint-left">左键拖拽</b> <span id="d3-hint-left-action">旋转</span><i>·</i><b>滚轮</b> 缩放<i>·</i><b>右键拖拽</b> 平移<i>·</i><b>双击</b> 复位</div>
+    <div class="bar-hint"><b id="d3-hint-left">左键拖拽</b> <span id="d3-hint-left-action">旋转视角</span><i>·</i><b>滚轮</b> 缩放<i>·</i><b>右键拖拽</b> 平移<i>·</i><b>双击</b> 复位</div>
   </div>
   <nav class="tabs">
     <button class="tab on" data-view="handbook-view">角色图鉴</button>

@@ -96,7 +96,14 @@ function initDom() {
   dom.autoRotate.addEventListener('click', toggleAutoRotate);
   dom.retry.addEventListener('click', retry);
   dom.canvas.addEventListener('dblclick', resetView);
-  dom.sceneMove?.addEventListener('click', toggleSceneMoveMode);
+  dom.modeRotate = $('d3-mode-rotate');
+  dom.modeRotate?.addEventListener('click', () => setSceneMoveMode(false));
+  dom.sceneMove?.addEventListener('click', () => setSceneMoveMode(true));
+  dom.canvas.addEventListener('pointerdown', (event) => { if (state.sceneMoveMode) beginSceneMove(event); });
+  dom.canvas.addEventListener('pointermove', moveSceneByPointer);
+  dom.canvas.addEventListener('pointerup', endSceneMove);
+  dom.canvas.addEventListener('pointercancel', endSceneMove);
+  dom.canvas.addEventListener('lostpointercapture', endSceneMove);
   dom.sceneMoveHandle?.addEventListener('pointerdown', beginSceneMove);
   dom.sceneMoveHandle?.addEventListener('pointermove', moveSceneByPointer);
   dom.sceneMoveHandle?.addEventListener('pointerup', endSceneMove);
@@ -109,7 +116,7 @@ function initDom() {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && state.sceneMoveMode) {
       setSceneMoveMode(false);
-      dom.sceneMove?.focus({ preventScroll: true });
+      dom.modeRotate?.focus({ preventScroll: true });
     }
   });
 
@@ -1377,7 +1384,7 @@ function initThree() {
   controls.zoomSpeed = 0.85;
   controls.panSpeed = 0.7;
   controls.screenSpacePanning = true;
-  controls.minPolarAngle = Math.PI * 0.1;
+  controls.minPolarAngle = Math.PI * 0.02;
   controls.maxPolarAngle = Math.PI * 0.72;
   controls.autoRotateSpeed = 1.7;
   controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
@@ -1570,29 +1577,23 @@ function toggleBlink() {
   applyBlink(state.current);
 }
 
-function toggleSceneMoveMode() {
-  setSceneMoveMode(!state.sceneMoveMode);
-}
-
 function setSceneMoveMode(on) {
   state.sceneMoveMode = Boolean(on);
   dom.view.classList.toggle('d3-scene-move-mode', state.sceneMoveMode);
-  if (dom.sceneMove) {
-    dom.sceneMove.classList.toggle('on', state.sceneMoveMode);
-    dom.sceneMove.setAttribute('aria-pressed', String(state.sceneMoveMode));
+  for (const [btn, active] of [[dom.modeRotate, !state.sceneMoveMode], [dom.sceneMove, state.sceneMoveMode]]) {
+    if (!btn) continue;
+    btn.classList.toggle('on', active);
+    btn.setAttribute('aria-pressed', String(active));
   }
-  if (dom.sceneMoveHandle) {
-    if (dom.sceneMoveTools) dom.sceneMoveTools.hidden = !state.sceneMoveMode;
-    if (state.sceneMoveMode) dom.sceneMoveHandle.focus({ preventScroll: true });
-  }
-  if (dom.hintLeft) dom.hintLeft.textContent = state.sceneMoveMode ? '拖动把手' : '左键拖拽';
-  if (dom.hintLeftAction) dom.hintLeftAction.textContent = state.sceneMoveMode ? '移动场景中心' : '旋转';
+  if (dom.sceneMoveTools) dom.sceneMoveTools.hidden = !state.sceneMoveMode;
+  if (dom.hintLeftAction) dom.hintLeftAction.textContent = state.sceneMoveMode ? '移动场景' : '旋转视角';
+  if (dom.sceneMoveLive) dom.sceneMoveLive.textContent = state.sceneMoveMode ? '已切换为移动场景模式' : '已切换为旋转视角模式';
   if (controls) controls.enableRotate = !state.sceneMoveMode;
 }
 
 function beginSceneMove(event) {
   if (event.button !== 0 || !worldRoot) return;
-  const handle = dom.sceneMoveHandle;
+  const handle = event.currentTarget;
   sceneDrag = {
     pointerId: event.pointerId,
     handle,
@@ -1654,7 +1655,7 @@ function moveSceneByKeyboard(event) {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
     setSceneMoveMode(false);
-    dom.sceneMove?.focus({ preventScroll: true });
+    dom.modeRotate?.focus({ preventScroll: true });
     return;
   }
   const moves = {

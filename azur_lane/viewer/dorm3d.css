@@ -35,7 +35,7 @@
   position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;
   cursor:grab;touch-action:none;outline:none;
 }
-#dorm3d-view.d3-scene-move-mode #d3-canvas{cursor:default}
+#dorm3d-view.d3-scene-move-mode #d3-canvas{cursor:move}
 #d3-canvas:active{cursor:grabbing}
 #d3-canvas:focus-visible{outline:2px solid var(--brass);outline-offset:-4px}
 .d3-vignette{
@@ -61,6 +61,18 @@
 }
 .d3-tool.on{background:var(--brass);border-color:var(--brass);color:var(--abyss);font-weight:600;box-shadow:0 6px 18px rgba(216,162,74,.22)}
 .d3-tool.on .led{background:var(--abyss);box-shadow:0 0 0 2px rgba(19,40,74,.22)}
+.d3-mode-switch{
+  display:inline-flex;padding:2px;gap:2px;border:1px solid var(--line-lit);border-radius:var(--r-pill);
+  background:rgba(19,40,74,.78);backdrop-filter:blur(8px);
+}
+.d3-mode{
+  font-family:var(--mono);font-size:var(--fx2);letter-spacing:.04em;color:var(--foam);white-space:nowrap;
+  background:transparent;border:0;border-radius:var(--r-pill);padding:.32rem .7rem;cursor:pointer;
+  transition:color .18s var(--ease),background .18s var(--ease);
+}
+.d3-mode:hover{color:var(--brass-lit)}
+.d3-mode:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+.d3-mode.on{background:var(--brass);color:var(--abyss);font-weight:600}
 .d3-scene-move-tools{
   position:absolute;left:.8rem;top:.7rem;z-index:5;
   display:flex;align-items:center;gap:.4rem;padding:.25rem;
