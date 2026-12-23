@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>解包资源查看器 · Azur Lane</title>
+<title>LGAG / Azur Lane</title>
 <style>
   :root{
     /* ===== 色阶（海军深海 + 黄铜）===== */
@@ -18,6 +18,9 @@
     --brass-lit:#f0c063;  /* 亮铜 */
     --brass-dim:rgba(216,162,74,.14);
     --ivory:#eef3f2;      /* 象牙白（主文字）*/
+    --accent:var(--brass);
+    --accent-dim:var(--brass-dim);
+    --seg-thumb:var(--wave);
     --line:rgba(169,195,228,.14);
     --line-lit:rgba(169,195,228,.30);
     --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
@@ -59,31 +62,8 @@
   *::-webkit-scrollbar-thumb{background:var(--steel);border-radius:var(--r-pill);border:2px solid transparent;background-clip:padding-box}
   *::-webkit-scrollbar-thumb:hover{background:var(--wave)}
   ::selection{background:var(--brass);color:var(--abyss)}
-  /* 顶栏 */
-  header{
-    display:flex;align-items:center;gap:var(--s4);
-    padding:0 var(--page-x);height:var(--header-h);
-    border-bottom:1px solid var(--line);
-    position:sticky;top:0;z-index:20;
-    background:linear-gradient(180deg, rgba(19,40,74,.94), rgba(19,40,74,.78));
-    backdrop-filter:blur(14px);
-  }
-  .home-link{
-    font-family:var(--mono);font-size:var(--fx2);letter-spacing:.22em;color:var(--brass);
-    border:1px solid var(--brass);padding:.32rem .6rem;border-radius:var(--r1);
-    text-transform:uppercase;text-decoration:none;transition:.2s var(--ease);white-space:nowrap;
-  }
-  .home-link:hover{background:var(--brass);color:var(--abyss)}
-  .tabs{margin-left:auto;display:flex;gap:var(--s1);background:rgba(8,20,44,.2);
-    padding:.28rem;border-radius:var(--r2);border:1px solid var(--line)}
-  .tab{
-    font-family:var(--mono);font-size:var(--fx3);letter-spacing:.08em;
-    background:none;border:none;color:var(--foam);
-    padding:.5rem 1.05rem;border-radius:var(--r1);cursor:pointer;
-    transition:.2s var(--ease);position:relative;white-space:nowrap;
-  }
-  .tab:hover{color:var(--ivory)}
-  .tab.on{color:var(--abyss);background:var(--brass);font-weight:600;box-shadow:var(--sh1)}
+  /* 统一 Apple 风格顶栏样式见 shared/ui/viewer.css */
+  header.app-bar{height:var(--header-h)}
 
   main{padding:0}
   .view{display:none}
@@ -247,9 +227,8 @@
     .card .thumb{aspect-ratio:4/5}
   }
   @media(max-width:560px){
-    header{gap:var(--s2)}
-    .tabs{min-width:0;overflow-x:auto;scrollbar-width:none}
-    .tab{padding:.45rem .7rem;font-size:var(--fx2)}
+    header.app-bar{gap:10px}
+    .app-seg{min-width:0;overflow-x:auto;scrollbar-width:none}
     .grid{grid-template-columns:repeat(2,1fr);gap:var(--s2)}
     .card .thumb{aspect-ratio:4/5}
   }
@@ -257,11 +236,13 @@
 <link rel="stylesheet" href="handbook.css">
 <link rel="stylesheet" href="l2d_touch.css">
 <link rel="stylesheet" href="dorm3d.css">
+<link rel="stylesheet" href="../../shared/ui/viewer.css">
 </head>
 <body>
-<header>
-  <a class="home-link" href="../../index.html">← 首页</a>
-  <div class="l2d-bar" id="l2d-bar" hidden>
+<header class="app-bar">
+  <a class="app-home" href="../../index.html"><span class="chev">‹</span>首页</a>
+  <div class="app-brand"><h1>碧蓝航线</h1><small>AZUR LANE</small></div>
+  <div class="l2d-bar app-modes" id="l2d-bar" hidden>
     <button class="back-btn" id="l2d-back">← 返回列表</button>
     <div class="bar-modes" id="l2d-modes" role="tablist">
       <button data-mode="browse">浏览模式 <span class="m-count" id="l2d-mcount">—</span></button>
@@ -270,7 +251,7 @@
     <label class="m-switch" id="l2d-voice-sw"><input type="checkbox" id="m-voice" checked><span class="sw"></span>语音</label>
     <div class="bar-hint"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>双击</b> 复位<span id="l2d-hint-extra"></span></div>
   </div>
-  <div class="d3-bar" id="d3-bar" hidden>
+  <div class="d3-bar app-modes" id="d3-bar" hidden>
     <div class="d3-tools-top">
       <button type="button" class="d3-tool" id="d3-autorotate" aria-pressed="false" title="自动旋转展示"><span class="led"></span>自动旋转</button>
       <button type="button" class="d3-tool on" id="d3-blink" aria-pressed="true" title="待机眨眼表情"><span class="led"></span>眨眼</button>
@@ -283,11 +264,11 @@
     </div>
     <div class="bar-hint"><b id="d3-hint-left">左键拖拽</b> <span id="d3-hint-left-action">旋转视角</span><i>·</i><b>滚轮</b> 缩放<i>·</i><b>右键拖拽</b> 平移<i>·</i><b>双击</b> 复位</div>
   </div>
-  <nav class="tabs">
-    <button class="tab on" data-view="handbook-view">角色图鉴</button>
-    <button class="tab" data-view="live2d-view">Live2D 模型</button>
-    <button class="tab" data-view="gallery-view">立绘画廊</button>
-    <button class="tab" data-view="dorm3d-view">3D 宿舍</button>
+  <nav class="app-seg" id="app-tabs">
+    <button class="on" data-view="handbook-view">角色图鉴</button>
+    <button data-view="live2d-view">Live2D 模型</button>
+    <button data-view="gallery-view">立绘画廊</button>
+    <button data-view="dorm3d-view">3D 宿舍</button>
   </nav>
 </header>
 
@@ -1031,9 +1012,9 @@ document.getElementById('lightbox').onclick = e => {
 };
 
 function setupTabs(){
-  document.querySelectorAll('.tab').forEach(tab => {
+  document.querySelectorAll('.app-seg button').forEach(tab => {
     tab.onclick = () => {
-      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+      document.querySelectorAll('.app-seg button').forEach(t=>t.classList.remove('on'));
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
       tab.classList.add('on');
       document.getElementById(tab.dataset.view).classList.add('on');
@@ -1048,6 +1029,7 @@ function setupTabs(){
 
 boot();
 </script>
+<script src="../../shared/ui/viewer.js"></script>
 <script src="dorm3d.bundle.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 /* ---- 顶栏中间：返回 / 模式 / 语音 / 操作提示 ---- */
 .l2d-bar{display:flex;align-items:center;gap:var(--s2);min-width:0;margin:0 auto 0 var(--s3);white-space:nowrap}
 .l2d-bar[hidden]{display:none}
-.l2d-bar:not([hidden]) ~ .tabs{margin-left:0}
+.l2d-bar:not([hidden]) ~ .app-seg{margin-left:0}
 .l2d-bar .back-btn{position:static;padding:.36rem .8rem;font-size:var(--fx2);border-radius:var(--r-pill)}
 .l2d-bar .back-btn:hover{transform:none}
 .bar-modes{display:flex;background:rgba(8,20,44,.4);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px}
@@ -17,7 +17,7 @@
 .bar-hint b{color:var(--brass);font-weight:600}
 @media(max-width:1180px){.bar-hint{display:none}}
 @media(max-width:820px){
-  header:has(.l2d-bar:not([hidden])) .tabs{display:none}
+  header:has(.l2d-bar:not([hidden])) .app-seg{display:none}
   .l2d-bar{margin:0 0 0 auto}
   .bar-modes button{padding:.32rem .6rem}
 }

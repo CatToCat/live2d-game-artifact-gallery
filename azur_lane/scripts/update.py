@@ -186,13 +186,24 @@ def _sync_counts():
         n_hb = len(json.load(open(C.HANDBOOK_PATH, encoding="utf-8"))["chars"])
     except Exception:
         n_hb = 0
+    try:
+        dorm = json.load(open(os.path.join(C.VIEWER_DIR, "dorm3d_manifest.json"), encoding="utf-8"))
+        n_dorm_girls = int(dorm.get("girlCount", len(dorm.get("girls", []))))
+        n_dorm_outfits = int(dorm.get("outfitCount", sum(len(g.get("outfits", [])) for g in dorm.get("girls", []))))
+    except Exception:
+        n_dorm_girls = n_dorm_outfits = None
     repo = os.path.dirname(C.ROOT)   # 仓库根(azur_lane 的上级)
 
+    home_subs = [
+        (r'(<span class="tag" id="azur-live2d-count">Live2D 模型 · )\d+(</span>)', rf'\g<1>{n_model}\g<2>'),
+        (r'(<span class="tag" id="azur-paint-count">立绘画廊 · )\d+ 组 / \d+ 张(</span>)', rf'\g<1>{n_group} 组 / {n_paint} 张\g<2>')]
+    if n_dorm_girls is not None:
+        home_subs.append((r'(<span class="tag" id="azur-dorm3d-count">3D 宿舍 · )\d+ 角色 / \d+ 换装(</span>)', rf'\g<1>{n_dorm_girls} 角色 / {n_dorm_outfits} 换装\g<2>'))
+    if n_hb:
+        home_subs.append((r'(<span class="tag" id="azur-handbook-count">角色图鉴 · )\d+(</span>)', rf'\g<1>{n_hb}\g<2>'))
+
     edits = [
-        (os.path.join(repo, "index.html"),
-         [(r'(<span class="tag">Live2D · )\d+(</span>)', rf'\g<1>{n_model}\g<2>'),
-          (r'(<span class="tag">立绘 · )\d+(</span>)', rf'\g<1>{n_paint}\g<2>')]
-         + ([(r'(<span class="tag">图鉴 · )\d+(</span>)', rf'\g<1>{n_hb}\g<2>')] if n_hb else [])),
+        (os.path.join(repo, "index.html"), home_subs),
         (os.path.join(repo, "README.md"),
          [(r'(- \*\*立绘\*\*：)\d+( 张（按皮肤分组，)\d+( 个皮肤组）)',
            rf'\g<1>{n_paint}\g<2>{n_group}\g<3>'),

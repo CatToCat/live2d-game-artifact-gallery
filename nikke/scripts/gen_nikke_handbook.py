@@ -13,6 +13,7 @@
 """
 import json
 import os
+import re
 import sys
 
 import requests
@@ -153,6 +154,17 @@ def main():
     os.makedirs(VIEWER_DIR, exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump({"characters": out}, f, ensure_ascii=False, separators=(",", ":"))
+    index_path = os.path.join(os.path.dirname(os.path.dirname(VIEWER_DIR)), "index.html")
+    try:
+        with open(index_path, encoding="utf-8") as f:
+            src = f.read()
+        pattern = r'(<span class="tag" id="nikke-handbook-count">角色图鉴 · )\d+(</span>)'
+        updated = re.sub(pattern, rf"\g<1>{len(out)}\g<2>", src)
+        if updated != src:
+            with open(index_path, "w", encoding="utf-8", newline="") as f:
+                f.write(updated)
+    except OSError as e:
+        print(f"  首页角色图鉴计数同步跳过: {e}")
     print(f"wrote {len(out)} nikke / {sum(len(x['skins']) for x in out)} skins -> {OUT_PATH}")
     no_cut = [(x, s) for x in out for s in x["skins"] if not s["burst"]]
     print(f"burst: {sum(len(x['skins']) for x in out) - len(no_cut)} ok, {len(no_cut)} without cutscene -> {MISSING_PATH}")

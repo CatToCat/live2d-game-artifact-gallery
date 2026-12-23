@@ -20,6 +20,7 @@
   python azur_lane/scripts/fetch_dorm3d.py --meta-only   # 只更新清单，不下载大文件
 """
 import os
+import re
 import sys
 import json
 import time
@@ -385,8 +386,29 @@ def write_manifest(index, girls_meta):
         "girls": girls,
     }
     _write_json(MANIFEST, manifest)
+    _sync_home_count(manifest)
     write_deco_manifest(deco_girls)
     return manifest
+
+
+def _sync_home_count(manifest):
+    """Keep the landing-page Dorm3D count aligned with its manifest."""
+    home = os.path.join(os.path.dirname(C.ROOT), "index.html")
+    if not os.path.exists(home):
+        return
+    try:
+        with open(home, encoding="utf-8") as f:
+            source = f.read()
+        updated = re.sub(
+            r'(<span class="tag" id="azur-dorm3d-count">3D 宿舍 · )\d+ 角色 / \d+ 换装(</span>)',
+            rf"\g<1>{manifest['girlCount']} 角色 / {manifest['outfitCount']} 换装\g<2>",
+            source,
+        )
+        if updated != source:
+            with open(home, "w", encoding="utf-8", newline="") as f:
+                f.write(updated)
+    except OSError as exc:
+        print(f"首页 3D 宿舍数量同步跳过：{exc}", flush=True)
 
 
 def write_deco_manifest(girls):

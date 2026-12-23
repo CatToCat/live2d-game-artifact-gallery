@@ -9,11 +9,11 @@
 /* 顶栏工具 */
 .d3-bar{display:flex;align-items:center;gap:var(--s2);min-width:0;margin:0 auto 0 var(--s3);white-space:nowrap}
 .d3-bar[hidden]{display:none}
-.d3-bar:not([hidden]) ~ .tabs{margin-left:0}
+.d3-bar:not([hidden]) ~ .app-seg{margin-left:0}
 .d3-tools-top{display:flex;gap:.4rem;flex-wrap:nowrap}
 .d3-tools-top .d3-tool{padding:.34rem .7rem}
 @media(max-width:820px){
-  header:has(.d3-bar:not([hidden])) .tabs{display:none}
+  header:has(.d3-bar:not([hidden])) .app-seg{display:none}
   .d3-bar{margin:0 0 0 auto;flex-wrap:wrap}
   .d3-bar .bar-hint{display:none}
   .d3-tools-top{order:3;width:100%;justify-content:flex-end}
@@ -311,7 +311,7 @@
   .d3-scene-move-handle{min-height:42px}
   .d3-scene-nudges button{width:30px;min-height:42px}
   .d3-bar .bar-hint{display:none}
-  header:has(.d3-bar:not([hidden])) .tabs{display:none}
+  header:has(.d3-bar:not([hidden])) .app-seg{display:none}
   #dorm3d-view{min-height:480px}
   .d3-drawer{width:min(320px,50vw)}
 }

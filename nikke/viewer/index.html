@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NIKKE · 立绘 / Spine 查看器</title>
+<title>LGAG / NIKKE</title>
 <link rel="stylesheet" href="../../shared/vendor/spine-player.css">
 <style>
   :root{
@@ -14,6 +14,7 @@
     --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
     --sans:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
     --page-x:clamp(1rem,3.5vw,2.6rem); --header-h:66px;
+    --seg-thumb:#3c2c52;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -24,22 +25,7 @@
     color:var(--ivory); font-family:var(--sans); min-height:100vh;
     -webkit-font-smoothing:antialiased;
   }
-  header{
-    display:flex; align-items:center; gap:1.2rem; height:var(--header-h);
-    padding:0 var(--page-x); border-bottom:1px solid var(--line);
-    position:sticky; top:0; z-index:20;
-    background:linear-gradient(180deg,rgba(19,40,74,.96),rgba(19,40,74,.82));
-    backdrop-filter:blur(10px);
-  }
-  .home-link{
-    font-family:var(--mono); font-size:.72rem; letter-spacing:.24em; color:var(--accent);
-    border:1px solid var(--accent); padding:.28rem .5rem; border-radius:2px;
-    text-transform:uppercase; text-decoration:none; transition:.15s;
-  }
-  .home-link:hover{background:var(--accent); color:var(--abyss)}
-  h1{font-size:1.28rem; font-weight:600; letter-spacing:.02em}
-  h1 small{display:block; font-family:var(--mono); font-size:.66rem; color:var(--foam);
-    letter-spacing:.18em; margin-top:.2rem; font-weight:400}
+  header.app-bar{height:var(--header-h)}
 
   .gallery-head{display:flex; align-items:center; gap:1rem; margin-bottom:1.6rem; flex-wrap:wrap}
   .gallery-head h2{font-size:1rem; font-weight:600; letter-spacing:.04em}
@@ -187,21 +173,11 @@
     .motions .m-list{width:min(320px,calc(100vw - 1.2rem)); max-height:70vh}
   }
 
-  /* 顶部分类导航 */
-  .nav-tabs{margin-left:auto; display:flex; gap:.3rem; background:rgba(8,20,44,.25);
-    padding:.28rem; border-radius:8px;}
-  .nav-tabs button{
-    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--foam);
-    background:transparent; border:none; padding:.42rem .8rem; border-radius:5px;
-    cursor:pointer; transition:.15s; white-space:nowrap;
+  .app-seg a{
+    position:relative; z-index:1; font-family:var(--mono); font-size:13px; font-weight:500;
+    color:var(--foam); padding:6px 14px; border-radius:8px; text-decoration:none; white-space:nowrap; transition:.15s;
   }
-  .nav-tabs button:hover{color:var(--ivory)}
-  .nav-tabs button.on{background:var(--accent); color:var(--abyss); font-weight:600}
-  .nav-tabs a{
-    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--foam);
-    padding:.42rem .8rem; border-radius:5px; text-decoration:none; white-space:nowrap; transition:.15s;
-  }
-  .nav-tabs a:hover{color:var(--ivory)}
+  .app-seg a:hover{color:var(--ivory)}
 
   /* 工具栏：计数 + 筛选下拉 + 搜索 */
   .controls{display:flex; align-items:center; gap:.5rem; margin-left:auto; flex-wrap:wrap}
@@ -213,12 +189,13 @@
   .sortsel:hover{border-color:var(--line-lit)}
   .sortsel:focus{border-color:var(--accent)}
 </style>
+<link rel="stylesheet" href="../../shared/ui/viewer.css">
 </head>
 <body>
-<header>
-  <a class="home-link" href="../../index.html">← 首页</a>
-  <h1>NIKKE<small>立绘 / SPINE VIEWER</small></h1>
-  <nav class="nav-tabs" id="nav-tabs">
+<header class="app-bar">
+  <a class="app-home" href="../../index.html"><span class="chev">‹</span>首页</a>
+  <div class="app-brand"><h1>胜利女神：NIKKE</h1><small>GODDESS OF VICTORY: NIKKE</small></div>
+  <nav class="app-seg" id="nav-tabs">
     <button class="on" data-cat="all">全部</button>
     <a href="handbook.html">角色图鉴</a>
     <button data-cat="character">角色</button>
@@ -648,5 +625,6 @@ function waitForSize(id){
 
 boot();
 </script>
+<script src="../../shared/ui/viewer.js"></script>
 </body>
 </html>

@@ -149,13 +149,17 @@ def add_thumbs(chars):
     print(f"封面缩略图 {len(keep)} 张（新生成 {made}）")
 
 
-def sync_counts(n_total, n_chars):
+def sync_counts(n_total, cats):
     """把实际数量回写到 index.html 与 README.md。"""
     repo = os.path.dirname(C.BASE)
+    n_chars = cats.get("character", 0)
     rules = {
         "index.html": [
-            (r'(<span class="tag">Spine · )\d+(</span>)', rf"\g<1>{n_total}\g<2>"),
-            (r'(<span class="tag">角色 · )\d+(</span>)', rf"\g<1>{n_chars}\g<2>"),
+            (r'(<span class="tag" id="nikke-all-count">全部 · )\d+(</span>)', rf"\g<1>{n_total}\g<2>"),
+            (r'(<span class="tag" id="nikke-character-count">角色 · )\d+(</span>)', rf"\g<1>{n_chars}\g<2>"),
+            (r'(<span class="tag" id="nikke-event-count">活动 · )\d+(</span>)', rf"\g<1>{cats.get('event', 0)}\g<2>"),
+            (r'(<span class="tag" id="nikke-story-count">剧情 · )\d+(</span>)', rf"\g<1>{cats.get('story', 0)}\g<2>"),
+            (r'(<span class="tag" id="nikke-misc-count">其它 · )\d+(</span>)', rf"\g<1>{cats.get('misc', 0)}\g<2>"),
         ],
         "README.md": [
             (r"(首页记录为 )\d+( 套 Spine、)\d+( 套角色资源)", rf"\g<1>{n_total}\g<2>{n_chars}\g<3>"),
@@ -208,7 +212,7 @@ def main():
     print(f"NIKKE 条目 {len(chars)} -> {C.MANIFEST_PATH}")
     print("版本分布:", dict(Counter(c["version"] for c in chars)))
     print("分类分布:", dict(cats))
-    sync_counts(len(chars), cats.get("character", 0))
+    sync_counts(len(chars), cats)
 
 
 if __name__ == "__main__":

@@ -77,6 +77,14 @@
     font-family:var(--mono); font-size:.66rem; letter-spacing:.08em;
     padding:.24rem .6rem; border-radius:4px; border:1px solid; backdrop-filter:blur(3px);
   }
+  .game-card .tags .tag[hidden]{display:none}
+  @media(max-width:720px){
+    .game-card{aspect-ratio:16/10; min-height:280px}
+    .game-card .info{padding:.85rem 1rem}
+    .game-card .tags{gap:.32rem; max-height:5.4rem; overflow:auto; scrollbar-width:none}
+    .game-card .tags::-webkit-scrollbar{display:none}
+    .game-card .tag{font-size:.58rem; padding:.2rem .42rem; letter-spacing:.045em}
+  }
   .game-card .arrow{
     position:absolute; top:1.4rem; right:1.6rem; z-index:3; font-size:1.5rem;
     opacity:0; transform:translateX(-8px); transition:.3s var(--ease);
@@ -141,9 +149,10 @@
         <div class="title">碧蓝航线</div>
         <div class="sub">AZUR LANE</div>
         <div class="tags">
-          <span class="tag">图鉴 · 915</span>
-          <span class="tag">Live2D · 276</span>
-          <span class="tag">立绘 · 6301</span>
+          <span class="tag" id="azur-handbook-count">角色图鉴 · 915</span>
+          <span class="tag" id="azur-live2d-count">Live2D 模型 · 276</span>
+          <span class="tag" id="azur-paint-count">立绘画廊 · 3254 组 / 6301 张</span>
+          <span class="tag" id="azur-dorm3d-count">3D 宿舍 · 8 角色 / 17 换装</span>
         </div>
       </div>
     </a>
@@ -155,8 +164,12 @@
         <div class="title">胜利女神：NIKKE</div>
         <div class="sub">GODDESS OF VICTORY: NIKKE</div>
         <div class="tags">
-          <span class="tag">Spine · 903</span>
-          <span class="tag">角色 · 527</span>
+          <span class="tag" id="nikke-all-count">全部 · 903</span>
+          <span class="tag" id="nikke-handbook-count">角色图鉴 · 209</span>
+          <span class="tag" id="nikke-character-count">角色 · 527</span>
+          <span class="tag" id="nikke-event-count">活动 · 88</span>
+          <span class="tag" id="nikke-story-count">剧情 · 27</span>
+          <span class="tag" id="nikke-misc-count">其它 · 261</span>
         </div>
       </div>
     </a>
@@ -168,8 +181,15 @@
         <div class="title">蓝色星原：旅谣</div>
         <div class="sub">AZUR PROMILIA</div>
         <div class="tags">
-          <span class="tag" id="promilia-spine-count">Spine 动画</span>
-          <span class="tag" id="promilia-art-count">角色图片</span>
+          <span class="tag" id="promilia-ui-count">角色界面图 · 216</span>
+          <span class="tag" id="promilia-image-count">图片 · 49</span>
+          <span class="tag" id="promilia-portrait-count">立绘候选 · 162</span>
+          <span class="tag" id="promilia-avatar-count">头像 · 430</span>
+          <span class="tag" id="promilia-fashion-count">时装 · 4</span>
+          <span class="tag" id="promilia-soul-count" hidden>魂粹图 · 0</span>
+          <span class="tag" id="promilia-l2d-count">Live2D 贴图 · 14</span>
+          <span class="tag" id="promilia-spine-count">Spine 动画 · 85</span>
+          <span class="tag" id="promilia-video-count">视频 · 389</span>
         </div>
       </div>
     </a>
@@ -177,17 +197,77 @@
 </main>
 
 <script>
-  async function setPromiliaCount(id, file, label, include) {
+  async function readJson(url) {
     try {
-      const response = await fetch(`azur_promilia/data/${file}.json`, {cache:'no-cache'});
-      if (!response.ok) return;
-      const {items} = await response.json();
-      if (!Array.isArray(items)) return;
-      document.getElementById(id).textContent = `${label} · ${items.filter(include).length}`;
-    } catch (_) { /* The local assets are not included in a fresh clone. */ }
+      const response = await fetch(url, {cache:'no-cache'});
+      return response.ok ? await response.json() : null;
+    } catch (_) { return null; /* Local extracted assets may be absent. */ }
   }
-  setPromiliaCount('promilia-spine-count', 'spine_manifest', 'Spine', () => true);
-  setPromiliaCount('promilia-art-count', 'manifest', '角色图片', item => item.kind !== 'live2d-texture');
+  function setCount(id, label, value) {
+    const node = document.getElementById(id);
+    if (node && Number.isFinite(value)) node.textContent = `${label} · ${value}`;
+  }
+  function applyPromiliaCounts(counts) {
+    if (!counts) return;
+    setCount('promilia-ui-count', '角色界面图', counts['角色界面图']);
+    setCount('promilia-image-count', '图片', counts['图片']);
+    setCount('promilia-portrait-count', '立绘候选', counts['立绘候选']);
+    setCount('promilia-avatar-count', '头像', counts['头像/角色图标']);
+    setCount('promilia-fashion-count', '时装', counts['时装/商城图']);
+    setCount('promilia-soul-count', '魂粹图', counts['魂粹图']);
+    setCount('promilia-l2d-count', 'Live2D 贴图', counts['live2d-texture']);
+    document.getElementById('promilia-soul-count').hidden = !(counts['魂粹图'] > 0);
+    document.getElementById('promilia-portrait-count').hidden = !(counts['立绘候选'] > 0);
+  }
+  async function updateHomeCounts() {
+    const [azur, handbook, dorm, nikke, nikkeHandbook, promilia, spine, video] = await Promise.all([
+      readJson('azur_lane/viewer/manifest.json'),
+      readJson('azur_lane/viewer/handbook.json'),
+      readJson('azur_lane/viewer/dorm3d_manifest.json'),
+      readJson('nikke/viewer/nikke_manifest.json'),
+      readJson('nikke/viewer/nikke_handbook.json'),
+      readJson('azur_promilia/data/manifest.json'),
+      readJson('azur_promilia/data/spine_manifest.json'),
+      readJson('azur_promilia/data/video_manifest.json'),
+    ]);
+    if (azur) {
+      setCount('azur-handbook-count', '角色图鉴', handbook?.chars?.length);
+      setCount('azur-live2d-count', 'Live2D 模型', azur.models?.length);
+      const groups = azur.characters || [];
+      const pictures = groups.reduce((sum, group) => sum + (group.items?.length || 0), 0);
+      const paintCount = document.getElementById('azur-paint-count');
+      if (paintCount) paintCount.textContent = `立绘画廊 · ${groups.length} 组 / ${pictures} 张`;
+    }
+    if (dorm) {
+      const girls = dorm.girls || [];
+      const girlCount = Number.isFinite(dorm.girlCount) ? dorm.girlCount : girls.length;
+      const outfitCount = Number.isFinite(dorm.outfitCount)
+        ? dorm.outfitCount
+        : girls.reduce((sum, girl) => sum + (girl.outfits?.length || 0), 0);
+      const node = document.getElementById('azur-dorm3d-count');
+      if (node) node.textContent = `3D 宿舍 · ${girlCount} 角色 / ${outfitCount} 换装`;
+    }
+    if (nikke) {
+      const characters = nikke.characters || [];
+      setCount('nikke-all-count', '全部', characters.length);
+      setCount('nikke-character-count', '角色', characters.filter(item => item.category === 'character').length);
+      setCount('nikke-event-count', '活动', characters.filter(item => item.category === 'event').length);
+      setCount('nikke-story-count', '剧情', characters.filter(item => item.category === 'story').length);
+      setCount('nikke-misc-count', '其它', characters.filter(item => item.category === 'misc').length);
+    }
+    setCount('nikke-handbook-count', '角色图鉴', nikkeHandbook?.characters?.length);
+    if (promilia) {
+      const kinds = (promilia.items || []).reduce((counts, item) => {
+        const kind = item.kind || '图片';
+        counts[kind] = (counts[kind] || 0) + 1;
+        return counts;
+      }, {});
+      applyPromiliaCounts(kinds);
+    }
+    setCount('promilia-spine-count', 'Spine 动画', spine?.items?.length);
+    setCount('promilia-video-count', '视频', video?.videos?.filter(item => item.video && !item.error).length);
+  }
+  updateHomeCounts();
 </script>
 </body>
 </html>

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>蓝色星原：旅谣 · 资源画廊</title>
+<title>LGAG / Azur Promilia</title>
 <link rel="stylesheet" href="../../shared/vendor/spine-player4.2.css">
 <style>
-  :root{color-scheme:dark;--void:#13284a;--deep:#1a3358;--panel:#1f3c66;--steel:#2c4a76;--line:rgba(170,195,226,.17);--line-hot:rgba(170,195,226,.34);--ivory:#eef2ed;--mist:#a3b6d4;--brass:#d8aa61;--signal:#e74e64;--cyan:#83c8d4;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:system-ui,"Microsoft YaHei",sans-serif;--page-x:clamp(1rem,4vw,3.8rem);--ease:cubic-bezier(.2,.7,.2,1)}
+  :root{color-scheme:dark;--void:#13284a;--deep:#1a3358;--panel:#1f3c66;--steel:#2c4a76;--line:rgba(170,195,226,.17);--line-hot:rgba(170,195,226,.34);--ivory:#eef2ed;--mist:#a3b6d4;--brass:#d8aa61;--signal:#e74e64;--cyan:#83c8d4;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:system-ui,"Microsoft YaHei",sans-serif;--page-x:clamp(1rem,4vw,3.8rem);--ease:cubic-bezier(.2,.7,.2,1);--accent:#7dd8ec;--accent-dim:rgba(125,216,236,.16);--seg-thumb:#2f5a8c;--header-h:56px}
   *{box-sizing:border-box} html{min-width:320px;scroll-behavior:smooth} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% -14%,rgba(48,90,138,.5),transparent 52%),radial-gradient(ellipse at 0% 50%,rgba(231,78,100,.07),transparent 46%),var(--void);color:var(--ivory);font-family:var(--sans);-webkit-font-smoothing:antialiased}
   button,input{font:inherit} button{color:inherit} a{color:inherit}
   :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
@@ -52,22 +52,43 @@
   @media(max-width:520px){.topbar{min-height:60px}.toolbar{align-items:stretch}.view-tabs{flex:1}.view-tab{flex:1;white-space:nowrap}.search-box{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}.asset-info,.spine-info{padding:.6rem}.asset-name{font-size:.67rem}.asset-kind,.spine-version{top:.42rem;left:.42rem;font-size:.5rem}dialog{width:100%;height:100dvh;border:0}.dialog-head{min-height:58px}.motion-tools{max-height:42dvh}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.asset-thumb img,.spine-thumb.has-cover img,.view-tab,.home{transition:none}.card:hover,.card:hover img,.card:hover .spine-thumb.has-cover img{transform:none}}
 </style>
+<link rel="stylesheet" href="../../shared/ui/viewer.css">
+<style>
+  /* Promilia uses the shared animated segmented control while retaining its category labels. */
+  .view-tabs.app-seg{flex-wrap:nowrap;gap:2px;padding:2px;background:rgba(8,20,44,.42);border:0;border-radius:10px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .view-tabs.app-seg::-webkit-scrollbar{display:none}
+  .view-tabs.app-seg .view-tab{position:relative;z-index:1;border:0;background:none;color:var(--mist);padding:6px 14px;border-radius:8px;cursor:pointer;font:500 13px var(--sans);white-space:nowrap;transition:color .18s ease;flex:0 0 auto}
+  .view-tabs.app-seg .view-tab:hover{color:var(--ivory)}
+  .view-tabs.app-seg .view-tab[aria-pressed="true"]{background:none;color:var(--ivory);font-weight:600}
+  .view-tabs.app-seg .view-tab[aria-pressed="true"]::after{display:none}
+  .topbar.app-bar{height:var(--header-h);min-height:0;padding-top:0;padding-bottom:0}
+  .app-brand .brand-title{font-size:17px;letter-spacing:-.01em;margin:0}
+  .app-brand small{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mist);text-transform:uppercase}
+  .app-bar .view-tabs.app-seg{margin-left:auto;flex:0 1 auto}
+  @media(max-width:820px){
+    .topbar.app-bar{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 10px;padding-block:8px}
+    .app-bar .view-tabs.app-seg{order:2;flex:0 0 100%;width:100%;max-width:100%;margin:0;overflow-x:auto;scrollbar-width:none}
+    .app-bar .view-tabs.app-seg::-webkit-scrollbar{display:none}
+    .app-bar .view-tabs.app-seg .view-tab{padding-inline:9px}
+  }
+</style>
 </head>
 <body>
-<header class="topbar"><a class="home" href="../../index.html" aria-label="返回首页">←</a><h1 class="brand-title">蓝色星原：旅谣</h1></header>
+<header class="topbar app-bar"><a class="app-home" href="../../index.html" aria-label="返回首页"><span class="chev">‹</span>首页</a><div class="app-brand"><h1 class="brand-title">蓝色星原：旅谣</h1><small>AZUR PROMILIA</small></div>
+  <nav class="view-tabs app-seg" role="group" aria-label="资源分类">
+    <button class="view-tab" type="button" data-view="角色界面图" aria-pressed="true">角色界面图</button>
+    <button class="view-tab" type="button" data-view="图片" aria-pressed="false">图片</button>
+    <button class="view-tab" type="button" data-view="立绘候选" aria-pressed="false" hidden>立绘候选</button>
+    <button class="view-tab" type="button" data-view="头像/角色图标" aria-pressed="false">头像</button>
+    <button class="view-tab" type="button" data-view="时装/商城图" aria-pressed="false">时装</button>
+    <button class="view-tab" type="button" data-view="魂粹图" aria-pressed="false">魂粹图</button>
+    <button class="view-tab" type="button" data-view="live2d-texture" aria-pressed="false">Live2D 贴图</button>
+    <button class="view-tab" type="button" data-view="spine" aria-pressed="false">Spine 动画</button>
+    <button class="view-tab" type="button" data-view="video" aria-pressed="false">视频</button>
+  </nav>
+</header>
 <main>
   <search class="toolbar" aria-label="筛选资源">
-    <div class="view-tabs" role="group" aria-label="资源分类">
-      <button class="view-tab" type="button" data-view="角色界面图" aria-pressed="true">角色界面图</button>
-      <button class="view-tab" type="button" data-view="图片" aria-pressed="false">图片</button>
-      <button class="view-tab" type="button" data-view="立绘候选" aria-pressed="false" hidden>立绘候选</button>
-      <button class="view-tab" type="button" data-view="头像/角色图标" aria-pressed="false">头像</button>
-      <button class="view-tab" type="button" data-view="时装/商城图" aria-pressed="false">时装</button>
-      <button class="view-tab" type="button" data-view="魂粹图" aria-pressed="false">魂粹图</button>
-      <button class="view-tab" type="button" data-view="live2d-texture" aria-pressed="false">Live2D 贴图</button>
-      <button class="view-tab" type="button" data-view="spine" aria-pressed="false">Spine 动画</button>
-      <button class="view-tab" type="button" data-view="video" aria-pressed="false">视频</button>
-    </div>
     <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label class="sr-only" for="search">搜索角色编号或资源名</label><input id="search" type="search" placeholder="搜索编号 / 名称"></div>
   </search>
   <p id="status" class="sr-only" role="status">正在读取资源</p>
@@ -404,5 +425,6 @@ loadItems().catch(() => {
   status.textContent = '未找到本地资源清单。请先运行 azur_promilia/scripts/extract_assets.py，再刷新页面。';
 });
 </script>
+<script src="../../shared/ui/viewer.js"></script>
 </body>
 </html>
