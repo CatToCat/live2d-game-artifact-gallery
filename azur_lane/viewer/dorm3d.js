@@ -23,8 +23,11 @@ const CACHE_MAX = 3;               // 最多缓存 3 个已解析模型（每个
 const FOV = 32;
 const GLB_MAGIC = 0x46546c67;
 const CHUNK_JSON = 0x4e4f534a;
+const _size = new THREE.Vector2();
 
 const $ = (id) => document.getElementById(id);
+const yieldToMain = () =>
+  globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((r) => setTimeout(r, 0));
 
 const dom = {};
 const state = {
@@ -54,6 +57,15 @@ let worldRoot = null;
 let gltfLoader = null;
 let rafId = 0;
 let lastT = 0;
+let frameDirty = true;
+
+// 按需渲染：空舞台且相机静止时跳过重绘，有角色/自动旋转/场景变化时保持每帧渲染
+function invalidate() {
+  frameDirty = true;
+}
+function needsRender() {
+  return frameDirty || Boolean(state.current || state.autoRotate || sceneDrag);
+}
 let maxAniso = 1;
 let decoPromise = null;
 let sceneDrag = null;
@@ -216,6 +228,9 @@ async function boot() {
   enterDecorate();
   renderDecoPanel('girl');
   setLoading(false);
+  // 空闲时预取动作/家具清单，切到对应面板时无需再等待
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  idle(() => loadDecoData().catch(() => {}));
 }
 
 async function retry() {
@@ -283,7 +298,7 @@ async function loadDecoData() {
   if (state.deco) return state.deco;
   if (!decoPromise) {
     decoPromise = (async () => {
-      const res = await fetch(DECO_URL, { cache: 'no-store' });
+      const res = await fetch(DECO_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.deco = new Map((data.girls || []).map((g) => [String(g.id), g]));
@@ -308,6 +323,7 @@ function getGirlDeco(girl) {
    另外 gltf.scene.userData 里带有场景 extras：states（状态机）与
    place（角色相对家具的定位矩阵）。
    ============================================================ */
+const POSE_CACHE_MAX = 24;
 const poseCache = new Map(); // clip path -> Promise<{ clips, states, place, scene }>
 
 async function loadPoseAsset(pose, signal) {
@@ -332,6 +348,14 @@ async function loadPoseAsset(pose, signal) {
     })();
     poseCache.set(pose.clip, p);
     p.catch(() => poseCache.delete(pose.clip));
+    while (poseCache.size > POSE_CACHE_MAX) {
+      const oldest = poseCache.keys().next().value;
+      if (oldest === pose.clip) break;
+      poseCache.delete(oldest);
+    }
+  } else {
+    poseCache.delete(pose.clip);
+    poseCache.set(pose.clip, p);
   }
   return p;
 }
@@ -382,14 +406,35 @@ function stopPose(entry) {
    摆放家具、让角色坐到家具上，并按 pose glb 内嵌状态机还原
    玩家交互动作（点角色 → 播一次性反应动画 → 回到循环待机）。
    ============================================================ */
+const FURN_CACHE_MAX = 8;
 const furnCache = new Map(); // furnitureId -> { scene, width, depth }（不含角色坐标系）
+
+// 释放未摆放的旧家具，避免缓存无限增长占显存
+const settledFurn = new WeakSet();
+
+function pruneFurnCache(keepId) {
+  while (furnCache.size > FURN_CACHE_MAX) {
+    let victim = null;
+    for (const [id, p] of furnCache) {
+      // 只淘汰已解析完成、未摆放在场景中的旧模型
+      if (Number(id) !== Number(keepId) && settledFurn.has(p) && !deco.furniture.has(Number(id))) {
+        victim = id;
+        break;
+      }
+    }
+    if (victim == null) break;
+    const p = furnCache.get(victim);
+    furnCache.delete(victim);
+    p.then((loaded) => disposeFurniture(loaded.scene)).catch(() => {});
+  }
+}
 
 async function loadFurniture(furn) {
   if (!furn?.model) throw new Error('家具缺少模型');
   let p = furnCache.get(furn.id);
   if (!p) {
     p = (async () => {
-      const res = await fetch(furn.model, { signal: state.abort?.signal });
+      const res = await fetch(furn.model);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const buf = await res.arrayBuffer();
       const gltf = await new Promise((resolve, reject) => {
@@ -409,12 +454,54 @@ async function loadFurniture(furn) {
         }
       });
       gltf.scene.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(gltf.scene);
+
+      // 部分家具转换时会夹带坐标异常的超大网格（例如 2101 里跨十万单位的背景片），
+      // 既会撑爆包围盒让相机退到极远，也可能遮住角色；这里直接剔除。
+      const FURN_OUTLIER_SPAN = 20;
+      const outlierMeshes = [];
+      const keepMeshes = [];
+      gltf.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        const gb = o.geometry.boundingBox;
+        const b = gb.clone().applyMatrix4(o.matrixWorld);
+        const span = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z);
+        const finite = Number.isFinite(b.min.x) && Number.isFinite(b.min.y) && Number.isFinite(b.min.z);
+        if (!finite || span > FURN_OUTLIER_SPAN) outlierMeshes.push(o);
+        else keepMeshes.push(o);
+      });
+      for (const o of outlierMeshes) o.removeFromParent();
+
+      // 稳健包围盒：只统计保留的网格
+      const box = new THREE.Box3();
+      for (const o of keepMeshes) {
+        o.geometry.computeBoundingBox();
+        box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+      }
+      if (box.isEmpty() || !Number.isFinite(box.min.x)) {
+        box.set(new THREE.Vector3(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1, 0.5));
+      }
       const size = box.getSize(new THREE.Vector3());
-      return { scene: gltf.scene, width: size.x || 1, depth: size.z || 1, height: size.y || 1 };
+      const center = box.getCenter(new THREE.Vector3());
+      // 把家具模型平移到「水平居中、底部贴地」；角色 place.matrix 同步加上同一偏移，
+      // 这样原本位于房间远处的家具（如 2102/1403/1468）和角色都会正确落在舞台中央。
+      const offset = new THREE.Vector3(-center.x, -box.min.y, -center.z);
+      gltf.scene.position.copy(offset);
+      gltf.scene.updateMatrixWorld(true);
+      return {
+        scene: gltf.scene,
+        offset,
+        width: size.x || 1,
+        depth: size.z || 1,
+        height: size.y || 1,
+      };
     })();
     furnCache.set(furn.id, p);
-    p.catch(() => furnCache.delete(furn.id));
+    p.then(() => settledFurn.add(p), () => furnCache.delete(furn.id));
+    pruneFurnCache(furn.id);
+  } else {
+    furnCache.delete(furn.id);
+    furnCache.set(furn.id, p);
   }
   return p;
 }
@@ -427,7 +514,7 @@ function buildRoomBackground() {
   const floorGeo = new THREE.PlaneGeometry(64, 64);
   const floorTex = makeRoomFloorTexture();
   const floorMat = new THREE.MeshStandardMaterial({
-    map: floorTex, roughness: 0.82, metalness: 0, color: 0xffffff,
+    map: floorTex, roughness: 0.9, metalness: 0, color: 0xffffff,
   });
   const fl = new THREE.Mesh(floorGeo, floorMat);
   fl.rotation.x = -Math.PI / 2;
@@ -438,35 +525,45 @@ function buildRoomBackground() {
 }
 
 function makeRoomFloorTexture() {
+  const S = 512;
   const c = document.createElement('canvas');
-  c.width = c.height = 512;
+  c.width = c.height = S;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#29435f';
-  ctx.fillRect(0, 0, 512, 512);
-  // 木地板条
-  for (let i = 0; i < 512; i += 32) {
-    ctx.fillStyle = i % 64 === 0 ? '#304d6b' : '#29435f';
-    ctx.fillRect(0, i, 512, 32);
-    ctx.fillStyle = 'rgba(6,16,30,0.16)';
-    ctx.fillRect(0, i, 512, 1);
+  const img = ctx.createImageData(S, S);
+  const data = img.data;
+  const TAU = Math.PI * 2;
+  // 整数周期保证草席纹理四边无缝平铺，整块地板是一整片没有分格的榻榻米。
+  const WEAVE_CYCLES = 171; // 约 3px 一根蔺草
+  for (let y = 0; y < S; y++) {
+    const v = y / S;
+    for (let x = 0; x < S; x++) {
+      const u = x / S;
+      // 蔺草编织：细密横纹带轻微起伏
+      const wobble = 0.5 * Math.sin((u * 4 + v) * TAU) + 0.25 * Math.sin((u * 11 - v * 2) * TAU);
+      const weave = Math.sin((v * WEAVE_CYCLES + wobble * 0.85) * TAU);
+      // 草束间细小的纵向纤维感与温和的大块明暗变化
+      const fiber = Math.sin((u * 128 + v * 37) * TAU) * 0.009;
+      const broad =
+        Math.sin((u * 3 + v * 2) * TAU + 0.4) * 0.5 +
+        Math.sin((u * 2 - v * 5) * TAU + 1.3) * 0.5;
+      const bright = weave > 0 ? weave * 0.065 : weave * 0.075;
+      const l = bright + broad * 0.028 + fiber;
+      // 偏黄绿的蔺草底色（#a89656 左右）
+      const i = (y * S + x) * 4;
+      data[i] = Math.max(0, Math.min(255, Math.round(168 + l * 255)));
+      data[i + 1] = Math.max(0, Math.min(255, Math.round(150 + l * 235)));
+      data[i + 2] = Math.max(0, Math.min(255, Math.round(86 + l * 150)));
+      data[i + 3] = 255;
+    }
   }
-  // 纵向接缝
-  for (let x = 0; x < 512; x += 128) {
-    ctx.fillStyle = 'rgba(6,16,30,0.13)';
-    ctx.fillRect(x, 0, 1, 512);
-  }
-  // 温和的蓝灰反光与边缘压暗，保持地板材质可见但不抢角色。
-  const grad = ctx.createRadialGradient(256, 230, 30, 256, 256, 390);
-  grad.addColorStop(0, 'rgba(166,195,222,0.12)');
-  grad.addColorStop(1, 'rgba(8,20,36,0.18)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.putImageData(img, 0, 0);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = maxAniso;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(16, 16);
+  tex.repeat.set(32, 32);
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -497,6 +594,7 @@ function enterDecorate() {
     state.userMoved = false;
     controls.update();
   }
+  invalidate();
 }
 
 /* ---- 右侧动作面板：收起 / 展开 ---- */
@@ -611,6 +709,7 @@ function renderGirlPanel() {
       img.src = g.head;
       img.alt = '';
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.addEventListener('error', () => { img.remove(); av.textContent = g.zh.slice(0, 1); });
       av.appendChild(img);
     } else {
@@ -624,6 +723,7 @@ function renderGirlPanel() {
       if (g.id !== state.girl?.id) selectGirl(g);
       else renderGirlPanel();
     });
+    if (g.id !== state.girl?.id) bindPrefetch(btn, () => defaultOutfitOf(g));
     girlGrid.appendChild(btn);
   }
   secGirl.append(lbl1, girlGrid);
@@ -657,6 +757,7 @@ function renderGirlPanel() {
         img.src = o.image;
         img.alt = '';
         img.loading = 'lazy';
+        img.decoding = 'async';
         img.addEventListener('error', () => { img.remove(); thumb.textContent = '3D'; });
         thumb.appendChild(img);
       } else {
@@ -667,6 +768,7 @@ function renderGirlPanel() {
       name.textContent = o.zh;
       btn.append(thumb, name);
       btn.addEventListener('click', () => selectOutfit(o));
+      if (o.available && o.id !== state.outfit?.id) bindPrefetch(btn, () => o);
       outfitGrid.appendChild(btn);
     }
     secOutfit.appendChild(outfitGrid);
@@ -715,6 +817,7 @@ function renderPosePanel(scope) {
       img.src = pose.icon;
       img.alt = '';
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.addEventListener('error', () => { img.remove(); thumb.textContent = '✦'; });
       thumb.appendChild(img);
     } else {
@@ -725,6 +828,23 @@ function renderPosePanel(scope) {
     name.textContent = pose.name;
     btn.append(thumb, name);
     btn.addEventListener('click', () => selectPose(pose));
+    if (pose.available) {
+      // 悬停时预取动作（和对应家具），点击后几乎即时播放
+      let timer = 0;
+      const warm = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          loadPoseAsset(pose).catch(() => {});
+          if (kind) {
+            const furn = (decoGirl.furniture || []).find((f) => String(f.id) === kind);
+            if (furn?.available) loadFurniture(furn).catch(() => {});
+          }
+        }, 120);
+      };
+      btn.addEventListener('pointerenter', warm);
+      btn.addEventListener('focus', warm);
+      btn.addEventListener('pointerleave', () => clearTimeout(timer));
+    }
     grid.appendChild(btn);
   };
 
@@ -787,36 +907,31 @@ async function toggleFurniture(furn) {
   }
   const existing = deco.furniture.get(furn.id);
   if (existing) {
+    // 场景资源留在 furnCache 中复用，这里只从舞台摘下
     worldRoot.remove(existing.root);
-    disposeFurniture(existing.root);
     deco.furniture.delete(furn.id);
     // 如果角色正坐在这件家具上，复位
     if (state.current?.pose && state.current.pose.furniture === furn.id) stopPose(state.current);
-    markFurnitureButtons();
+    invalidate();
     return;
   }
   try {
     const loaded = await loadFurniture(furn);
+    if (deco.furniture.has(furn.id)) return;
     const root = new THREE.Group();
     root.name = `d3-furn-${furn.id}`;
     const anchor = furnitureAnchor(furn.id);
     root.position.copy(anchor);
     root.add(loaded.scene);
     worldRoot.add(root);
-    deco.furniture.set(furn.id, { root, data: furn, width: loaded.width, depth: loaded.depth });
-    markFurnitureButtons();
+    deco.furniture.set(furn.id, {
+      root, data: furn, width: loaded.width, depth: loaded.depth, offset: loaded.offset,
+    });
+    invalidate();
   } catch (err) {
     console.error('[dorm3d] furniture load failed', err);
     showError('家具载入失败', `「${furn.name}」未能载入：${err?.message || err}`);
   }
-}
-
-function markFurnitureButtons() {
-  if (!dom.drawerBody) return;
-  dom.drawerBody.querySelectorAll('.d3-furn').forEach((el) => {
-    const on = deco.furniture.has(Number(el.dataset.furn));
-    el.classList.toggle('on', on);
-  });
 }
 
 /* ---- 姿势 + 交互状态机 ---- */
@@ -838,7 +953,6 @@ async function selectPose(pose) {
       for (const [fid, f] of deco.furniture) {
         if (Number(fid) === Number(furn.id)) continue;
         worldRoot.remove(f.root);
-        disposeFurniture(f.root);
         deco.furniture.delete(fid);
       }
       if (!deco.furniture.has(furn.id)) {
@@ -861,24 +975,49 @@ async function selectPose(pose) {
 }
 
 function clearFurniture() {
+  if (!deco.furniture.size) return;
   for (const [fid, f] of deco.furniture) {
     worldRoot.remove(f.root);
-    disposeFurniture(f.root);
     deco.furniture.delete(fid);
   }
+  invalidate();
 }
 
+// 少量家具的 glb 已居中到本地原点，但 pose 的 place.matrix 仍残留原房间坐标，
+// 平移/朝向与家具对不上；按家具本身给出相对锚点与绕 Y 朝向修正。
+const PLACE_FIXES = {
+  202: { relative: [0, 0.012, 0], yaw: Math.PI },      // 椅面朝 +X：角色直接坐到椅面上（+π 反转到正对椅面）
+  1202: { relative: [1.0, 0.11, 0], yaw: 0 },          // 餐桌：角色站到 +X 桌边俯身扶桌（保持 pose yaw -90°）
+  2202: { relative: [1.0, 0, 0], yaw: 0 },             // 祭坛：角色在 +X 前方面对它跪坐（保持 pose yaw -90°）
+};
+
 function placeEntryOnFurniture(entry, place) {
-  // 角色相对家具的定位：家具的世界位置 × place.matrix
+  // 角色相对家具的定位：家具的世界位置 + 家具归一化偏移 + place.matrix（或修正锚点）
   const furnId = Number(place.furniture);
   const furn = deco.furniture.get(furnId);
   const furnPos = furn ? furn.root.position : new THREE.Vector3(0, 0, 0);
+  const off = furn?.offset || new THREE.Vector3(0, 0, 0);
   const m = placeMatrix(place);
   if (m) {
-    // 家具锚点先平移，再应用 place.matrix（角色局部坐标）
     const t = new THREE.Vector3().setFromMatrixPosition(m);
-    entry.root.position.set(furnPos.x + t.x, t.y, furnPos.z + t.z);
     const q = new THREE.Quaternion().setFromRotationMatrix(m);
+    const fix = PLACE_FIXES[furnId];
+    if (fix) {
+      entry.root.position.set(
+        furnPos.x + off.x + fix.relative[0],
+        furnPos.y + off.y + fix.relative[1],
+        furnPos.z + off.z + fix.relative[2]
+      );
+      if (fix.yaw) {
+        q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), fix.yaw));
+      }
+    } else {
+      entry.root.position.set(
+        furnPos.x + off.x + t.x,
+        furnPos.y + off.y + t.y,
+        furnPos.z + off.z + t.z
+      );
+    }
     entry.root.quaternion.copy(q);
     entry.root.scale.set(1, 1, 1);
   } else {
@@ -984,11 +1123,7 @@ function markPoseButtons(poseId) {
 function selectGirl(girl) {
   if (!girl || (state.girl && String(state.girl.id) === String(girl.id))) return;
   state.girl = girl;
-  const remembered = state.lastOutfit.get(girl.id);
-  const outfit =
-    girl.outfits?.find((o) => String(o.id) === String(remembered) && o.available) ||
-    girl.outfits?.find((o) => o.available) ||
-    girl.outfits?.[0];
+  const outfit = defaultOutfitOf(girl);
   if (!outfit) {
     setLoading(false);
     showError('没有可用换装', `${girl.zh} 暂无 3D 换装数据。`);
@@ -1049,7 +1184,8 @@ async function loadOutfit(outfit) {
   const ctrl = new AbortController();
   state.abort = ctrl;
   try {
-    const raw = await fetchGlb(outfit.model, ctrl.signal, (frac) => {
+    const pre = takePrefetched(outfit.model);
+    const raw = (pre && await pre.catch(() => null)) || await fetchGlb(outfit.model, ctrl.signal, (frac) => {
       if (seq !== state.seq) return;
       setLoading(true, `载入 ${girl?.zh || ''} · ${outfit.zh}… ${Math.round(frac * 100)}%`, frac);
     });
@@ -1062,8 +1198,12 @@ async function loadOutfit(outfit) {
     if (seq !== state.seq) return;
 
     const entry = buildEntry(gltf, outfit);
+    await warmUpEntry(entry);
+    if (seq !== state.seq) {
+      addCache(outfit.id, entry);
+      return;
+    }
     addCache(outfit.id, entry);
-    if (seq !== state.seq) return;
     attachEntry(entry, true);
     setLoading(false);
   } catch (err) {
@@ -1099,6 +1239,75 @@ function addCache(id, entry) {
 function detachCurrent() {
   if (state.current?.root?.parent) state.current.root.parent.remove(state.current.root);
   state.current = null;
+  invalidate();
+}
+
+/**
+ * 加入场景前预先上传贴图并（尽量并行地）编译着色器，
+ * 避免首帧渲染时一次性卡住主线程几百毫秒。
+ */
+async function warmUpEntry(entry) {
+  if (!renderer || !entry?.root) return;
+  setLoading(true, '准备渲染…', null);
+  const seen = new Set();
+  entry.root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m) continue;
+      const texs = [m.map, m.normalMap, m.emissiveMap, m.uniforms?.uMap?.value, m.uniforms?.uIlm?.value];
+      for (const t of texs) if (t?.isTexture) seen.add(t);
+    }
+  });
+  // 大贴图上传 GPU 是同步的：逐张上传并让出主线程，避免一次性长卡顿
+  for (const t of seen) {
+    renderer.initTexture(t);
+    await yieldToMain();
+  }
+  try {
+    // 角色还未挂进场景：以 scene 作为 targetScene，使用其灯光来匹配最终的着色器变体
+    await renderer.compileAsync(entry.root, camera, scene);
+  } catch (err) {
+    console.warn('[dorm3d] warm-up failed', err);
+  }
+}
+
+/* ---- 悬停预取：鼠标停在角色/换装卡片上时提前下载 glb ---- */
+const PREFETCH_MAX = 2;
+const prefetched = new Map(); // url -> Promise<ArrayBuffer>
+
+function prefetchOutfit(outfit) {
+  if (!outfit?.available || !outfit.model) return;
+  if (state.cache.has(outfit.id) || prefetched.has(outfit.model)) return;
+  const p = fetchGlb(outfit.model);
+  prefetched.set(outfit.model, p);
+  p.catch(() => prefetched.delete(outfit.model));
+  while (prefetched.size > PREFETCH_MAX) prefetched.delete(prefetched.keys().next().value);
+}
+
+function takePrefetched(url) {
+  const p = prefetched.get(url);
+  if (p) prefetched.delete(url);
+  return p;
+}
+
+function defaultOutfitOf(girl) {
+  const remembered = state.lastOutfit.get(girl.id);
+  return (
+    girl.outfits?.find((o) => String(o.id) === String(remembered) && o.available) ||
+    girl.outfits?.find((o) => o.available) ||
+    girl.outfits?.[0]
+  );
+}
+
+function bindPrefetch(el, getOutfit) {
+  let timer = 0;
+  const start = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => prefetchOutfit(getOutfit()), 120);
+  };
+  el.addEventListener('pointerenter', start);
+  el.addEventListener('focus', start);
+  el.addEventListener('pointerleave', () => clearTimeout(timer));
 }
 
 function attachEntry(entry, fresh) {
@@ -1132,6 +1341,7 @@ function attachEntry(entry, fresh) {
   }
   if (deco.currentTab !== 'girl') renderDecoPanel(deco.currentTab);
   frameCharacter();
+  invalidate();
 }
 
 /** 换装后恢复姿势：重新加载 pose 动画（动画按骨骼名重定向，通用） */
@@ -1394,6 +1604,7 @@ function initThree() {
   controls.addEventListener('start', () => {
     state.userMoved = true;
   });
+  controls.addEventListener('change', invalidate);
   controls.update();
 
   // 柔和的半球环境光 + 主光 / 补光 / 轮廓光
@@ -1557,6 +1768,7 @@ function frameCharacter() {
 
 function resetView() {
   if (worldRoot) worldRoot.position.set(0, 0, 0);
+  invalidate();
   if (!state.current) return;
   state.userMoved = false;
   frameCharacter();
@@ -1634,6 +1846,7 @@ function moveSceneByPointer(event) {
   worldRoot.position.z = sceneDrag.originZ + (right.z * dx - up.z * dy) * worldPerPixel;
   handle.classList.add('dragging');
   state.userMoved = true;
+  invalidate();
   event.preventDefault();
 }
 
@@ -1679,6 +1892,7 @@ function nudgeScene(dx, dz, step = 0.12) {
   worldRoot.position.x += (right.x * dx - up.x * dz) * step;
   worldRoot.position.z += (right.z * dx - up.z * dz) * step;
   state.userMoved = true;
+  invalidate();
   if (dom.sceneMoveLive) dom.sceneMoveLive.textContent = `场景中心已${dx < 0 ? '向左' : dx > 0 ? '向右' : dz < 0 ? '向前' : '向后'}移动`;
 }
 
@@ -1688,6 +1902,8 @@ function resize() {
   const h = dom.stage.clientHeight;
   if (w < 4 || h < 4) return;
   const pr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = renderer.getSize(_size);
+  if (size.x === w && size.y === h && renderer.getPixelRatio() === pr) return;
   renderer.setPixelRatio(pr);
   renderer.setSize(w, h, false);
   setToonResolution(w * pr, h * pr);
@@ -1696,11 +1912,13 @@ function resize() {
   if (state.current && !state.userMoved) {
     frameCharacter();
   }
+  invalidate();
 }
 
 function startLoop() {
   if (rafId || !state.active || !renderer) return;
   lastT = 0;
+  frameDirty = true;
   rafId = requestAnimationFrame(loop);
 }
 
@@ -1723,6 +1941,8 @@ function loop(t) {
       entry.root.scale.setScalar(0.955 + 0.045 * k);
     }
   }
+  if (!needsRender()) return;
+  frameDirty = false;
   renderer.render(scene, camera);
 }
 

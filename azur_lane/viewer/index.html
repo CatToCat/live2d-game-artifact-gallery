@@ -252,6 +252,10 @@
     <div class="bar-hint"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>双击</b> 复位<span id="l2d-hint-extra"></span></div>
   </div>
   <div class="d3-bar app-modes" id="d3-bar" hidden>
+    <div class="bar-modes" id="d3-modes" role="tablist">
+      <button data-mode="appreciate" class="on">角色鉴赏</button>
+      <button data-mode="decorate">宿舍装扮</button>
+    </div>
     <div class="d3-tools-top">
       <button type="button" class="d3-tool" id="d3-autorotate" aria-pressed="false" title="自动旋转展示"><span class="led"></span>自动旋转</button>
       <button type="button" class="d3-tool on" id="d3-blink" aria-pressed="true" title="待机眨眼表情"><span class="led"></span>眨眼</button>
@@ -522,9 +526,25 @@ function cacheModel(path, model){
 
 // 图鉴是默认页，先启动它；清单（只有 Live2D / 立绘页用）以低优先级在后台取，卡片网格和 Live2D 画布等到切到对应页时再准备
 const manifestReady = fetch('manifest.json', {priority:'low'}).then(r => r.json()).then(m => { manifest = m; return m; });
+// 3D 宿舍脚本较大（含 three.js），只在第一次切到该页（或悬停该页按钮预取）时加载；失败可重试
+let dorm3dScript = null;
+function loadDorm3dScript(){
+  if(!dorm3dScript){
+    dorm3dScript = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'dorm3d.bundle.js';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('dorm3d.bundle.js 加载失败'));
+      document.body.appendChild(s);
+    });
+    dorm3dScript.catch(() => { dorm3dScript = null; });
+  }
+  return dorm3dScript;
+}
 const lazyViews = {
   'live2d-view': once(async () => { await manifestReady; buildL2dGrid(); }),
   'gallery-view': once(async () => { await manifestReady; buildGallery(); }),
+  'dorm3d-view': loadDorm3dScript,
 };
 
 function once(fn){
@@ -535,6 +555,7 @@ function once(fn){
 function boot(){
   setupCardColumns();
   setupTabs();
+  document.dispatchEvent(new CustomEvent('viewchange', {detail:'handbook-view'}));
   document.getElementById('l2d-back').onclick = exitStage;
   Handbook.init();
   manifestReady.catch(e => console.error('manifest.json', e));
@@ -1024,12 +1045,17 @@ function setupTabs(){
       document.getElementById('d3-bar').hidden = tab.dataset.view !== 'dorm3d-view';
       if(tab.dataset.view !== 'live2d-view') L2DTouch.close();
     };
+    if(tab.dataset.view === 'dorm3d-view'){
+      // 鼠标移到 / 聚焦「3D 宿舍」按钮时提前下载脚本，点开时更快
+      const warm = () => { loadDorm3dScript().catch(() => {}); tab.removeEventListener('pointerenter', warm); tab.removeEventListener('focus', warm); };
+      tab.addEventListener('pointerenter', warm);
+      tab.addEventListener('focus', warm);
+    }
   });
 }
 
 boot();
 </script>
 <script src="../../shared/ui/viewer.js"></script>
-<script src="dorm3d.bundle.js"></script>
 </body>
 </html>
