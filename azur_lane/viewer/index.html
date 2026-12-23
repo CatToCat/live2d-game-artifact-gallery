@@ -256,6 +256,7 @@
 </style>
 <link rel="stylesheet" href="handbook.css">
 <link rel="stylesheet" href="l2d_touch.css">
+<link rel="stylesheet" href="dorm3d.css">
 </head>
 <body>
 <header>
@@ -269,10 +270,21 @@
     <label class="m-switch" id="l2d-voice-sw"><input type="checkbox" id="m-voice" checked><span class="sw"></span>语音</label>
     <div class="bar-hint"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>双击</b> 复位<span id="l2d-hint-extra"></span></div>
   </div>
+  <div class="d3-bar" id="d3-bar" hidden>
+    <div class="d3-tools-top">
+      <button type="button" class="d3-tool" id="d3-autorotate" aria-pressed="false" title="自动旋转展示"><span class="led"></span>自动旋转</button>
+      <button type="button" class="d3-tool on" id="d3-blink" aria-pressed="true" title="待机眨眼表情"><span class="led"></span>眨眼</button>
+      <button type="button" class="d3-tool" id="d3-scene-move" aria-pressed="false" title="左键拖动或方向键移动场景中心">移动场景</button>
+      <button type="button" class="d3-tool" id="d3-reset" title="复位视角（双击舞台同样生效）">复位视角</button>
+      <button type="button" class="d3-tool on" id="d3-drawer-toggle" aria-expanded="true" aria-controls="d3-drawer" title="展开 / 收起面板">面板</button>
+    </div>
+    <div class="bar-hint"><b id="d3-hint-left">左键拖拽</b> <span id="d3-hint-left-action">旋转</span><i>·</i><b>滚轮</b> 缩放<i>·</i><b>右键拖拽</b> 平移<i>·</i><b>双击</b> 复位</div>
+  </div>
   <nav class="tabs">
     <button class="tab on" data-view="handbook-view">角色图鉴</button>
     <button class="tab" data-view="live2d-view">Live2D 模型</button>
     <button class="tab" data-view="gallery-view">立绘画廊</button>
+    <button class="tab" data-view="dorm3d-view">3D 宿舍</button>
   </nav>
 </header>
 
@@ -396,6 +408,51 @@
     </div>
     <div class="grid" id="paint-grid"></div>
     <div id="sentinel" style="height:40px"></div>
+  </section>
+
+  <section id="dorm3d-view" class="view" aria-label="3D 宿舍">
+    <div class="d3-shell">
+      <div class="d3-main">
+        <div class="d3-stage" id="d3-stage">
+          <canvas id="d3-canvas" tabindex="0" aria-label="3D 角色展示舞台"></canvas>
+          <div class="d3-scene-move-tools" id="d3-scene-move-tools" hidden>
+            <button type="button" class="d3-scene-move-handle" id="d3-scene-move-handle" aria-label="拖动场景中心把手，聚焦后可用方向键微调">⠿ 移动</button>
+            <div class="d3-scene-nudges" role="group" aria-label="微调场景中心">
+              <button type="button" data-dx="0" data-dz="-1" aria-label="场景中心向前移动">↑</button>
+              <button type="button" data-dx="-1" data-dz="0" aria-label="场景中心向左移动">←</button>
+              <button type="button" data-dx="1" data-dz="0" aria-label="场景中心向右移动">→</button>
+              <button type="button" data-dx="0" data-dz="1" aria-label="场景中心向后移动">↓</button>
+            </div>
+          </div>
+          <span class="d3-scene-move-live" id="d3-scene-move-live" aria-live="polite"></span>
+          <div class="d3-vignette" aria-hidden="true"></div>
+
+          <div class="d3-loading" id="d3-loading" role="status" aria-live="polite">
+            <span class="d3-spinner" aria-hidden="true"></span>
+            <span class="d3-loading-text" id="d3-loading-text">载入模型…</span>
+            <span class="d3-progress indeterminate" id="d3-progress"><i id="d3-progress-fill"></i></span>
+          </div>
+
+          <div class="d3-error" id="d3-error" role="alert" hidden>
+            <div class="d3-error-card">
+              <h3 id="d3-error-title">载入失败</h3>
+              <p id="d3-error-msg"></p>
+              <code id="d3-error-code" hidden></code>
+              <button type="button" id="d3-retry">重试</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="d3-drawer" id="d3-drawer" aria-label="宿舍面板">
+          <div class="d3-drawer-tabs" id="d3-deco-tabs" role="tablist" aria-label="宿舍功能">
+            <button type="button" id="d3-tab-girl" role="tab" data-tab="girl" aria-selected="true" tabindex="0" class="on">角色</button>
+            <button type="button" id="d3-tab-pose" role="tab" data-tab="pose" aria-selected="false" tabindex="-1">动作</button>
+            <button type="button" id="d3-tab-furnpose" role="tab" data-tab="furnpose" aria-selected="false" tabindex="-1">家具姿势</button>
+          </div>
+          <div class="d3-drawer-body" id="d3-drawer-body" role="tabpanel" aria-labelledby="d3-tab-girl" tabindex="0"></div>
+        </aside>
+      </div>
+    </div>
   </section>
 
 </main>
@@ -980,6 +1037,7 @@ function setupTabs(){
       lazyViews[tab.dataset.view]?.().catch(e => console.error(e));
       document.dispatchEvent(new CustomEvent('viewchange', {detail: tab.dataset.view}));
       document.getElementById('l2d-bar').hidden = !(tab.dataset.view === 'live2d-view' && document.getElementById('l2d-stage-view').style.display !== 'none');
+      document.getElementById('d3-bar').hidden = tab.dataset.view !== 'dorm3d-view';
       if(tab.dataset.view !== 'live2d-view') L2DTouch.close();
     };
   });
@@ -987,5 +1045,6 @@ function setupTabs(){
 
 boot();
 </script>
+<script src="dorm3d.bundle.js"></script>
 </body>
 </html>

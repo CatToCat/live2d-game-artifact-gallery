@@ -259,7 +259,66 @@ Live2D 动作在 Unity 里是 `AnimationClip` 的 `StreamedClip` + `ConstantClip
 
 ---
 
+## 六、3D 宿舍（Dorm3D / 宿舍计划）
+
+3D 宿舍不走官方 CDN（官方 bundle 是 Unity 自研 toon 管线，转换成本高），
+复用社区已解包并转成 glTF 2.0 的资产：
+
+| 内容 | 来源 |
+|------|------|
+| 元数据 | `https://data.nagami.moe/dorm3d/EN/index.json` 与 `.../girls/<slug>.json` |
+| 资产 | `https://azlassets.nagami.moe/EN/` + 元数据里的相对路径 |
+
+资产类型（相对路径前缀）：
+
+| 前缀 | 内容 |
+|------|------|
+| `dorm3dpose/outfit/<id>.glb` | 角色换装模型（骨骼 + BlendShape 表情 + WebP 贴图） |
+| `dorm3dpose/pose/<id>.glb` | 姿势/交互骨骼动画（含状态机与角色-家具定位） |
+| `dorm3dmodel/furniture/<id>.glb` | 家具（静态，局部原点） |
+| `dorm3dmodel/item/<id>.glb` | 房间收藏物品 |
+| `dorm3d/select/…` `dorm3d/icon/…` 等 | 界面图（卡片/头像/图标，WebP） |
+
+### 同步与构建
+
+```bash
+python azur_lane/scripts/fetch_dorm3d.py               # 缺什么补什么（约 1100 个文件）
+python azur_lane/scripts/fetch_dorm3d.py --meta-only   # 只更新 manifest（快）
+python azur_lane/scripts/fetch_dorm3d.py --jobs 6      # 并发数
+```
+
+产物：`azur_lane/data/dorm3d/{outfit,pose,furniture,item,char,card,icon,meta}/`，
+清单写入 `azur_lane/viewer/dorm3d_manifest.json`（含每套换装的槽位、家具目录、
+姿势列表与状态机信息），全部在 gitignore 内，不随仓库分发。
+
+### 页面（`azur_lane/viewer/`）
+
+- `dorm3d.js` + `dorm3d.bundle.js`：查看器逻辑。bundle 由 esbuild 打包
+  （Windows 下 `python -m http.server` 把 `.js` 发成 `text/plain`，ES module
+  会被浏览器拒收，所以页面加载经典脚本 bundle）：
+  ```bash
+  npx esbuild azur_lane/viewer/dorm3d.js --bundle --format=iife --minify \
+    --target=es2020 --alias:three=./shared/vendor/three/build/three.module.js \
+    --outfile=azur_lane/viewer/dorm3d.bundle.js
+  ```
+- `dorm3d_toon.js`：卡通渲染着色器（近似游戏内 `blhx/character/toon_lit_char_dormitory`）。
+  材质参数全部取自 glb `extras` 里的原 shader 字段（`_RampMap`/`_ILMMap`/
+  `_DepthDiffShadowTint`/`_OutlineWidth` 等），描边用反向外壳 + 按位置平均的平滑法线。
+- 单一宿舍界面：进入后默认为空舞台，右侧「角色 / 动作 / 家具姿势」面板统一提供角色、换装与姿势选择；家具姿势按家具分类。顶栏「移动场景」可拖动场景中心或用方向按钮微调。
+
+### 已知取舍
+
+- 社区源**没有整套房间模型**（墙/地板/窗户），宿舍界面使用单块自建蓝灰色方形地板，不再绘制墙面和腰线。
+- 家具在房间里的摆放坐标同样是自定的锚点（数据里只有家具局部坐标）。
+- 角色-家具定位是准确的：姿势 glb 内嵌 `place.matrix`（角色相对家具的 4×4），
+  坐沙发/躺床等贴合度与游戏一致。
+- 交互动作（摸头/拍打等）是姿势 glb 的**骨骼动画状态机**：
+  `start` 状态（一次性反应动画）→ `next` 状态（循环待机），前端按此还原。
+
+---
+
 ## 五、版权说明
 
-仅用于个人学习研究。立绘 / Live2D / 语音版权归属碧蓝航线（Manjuu / Yongshi / Yostar），
+仅用于个人学习研究。立绘 / Live2D / 3D 模型 / 语音版权归属碧蓝航线
+（Manjuu / Yongshi / Yostar），3D 转换资产来自 nagami.moe 社区项目，
 请勿商用或公开再分发。

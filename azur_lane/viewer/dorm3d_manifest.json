@@ -1,0 +1,291 @@
+{
+ "schemaVersion": 1,
+ "source": "Azur Lane Dorm3D / converted GLB assets by nagami.moe",
+ "girlCount": 8,
+ "outfitCount": 17,
+ "girls": [
+  {
+   "id": 20220,
+   "slug": "sirius",
+   "name": "Sirius",
+   "zh": "天狼星",
+   "nickname": "Master",
+   "room": 1,
+   "head": "../data/dorm3d/char/sirius.webp",
+   "card": "../data/dorm3d/card/sirius.webp",
+   "outfits": [
+    {
+     "id": 202201,
+     "name": "Sirius",
+     "zh": "默认装",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/202201.glb",
+     "image": "../data/dorm3d/outfit/202201.webp",
+     "bytes": 5290288,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 202202,
+     "name": "Sirius (Swimsuit)",
+     "zh": "泳装",
+     "unlock": "Unlocked by moving Sirius to the beach.",
+     "model": "../data/dorm3d/outfit/202202.glb",
+     "image": "../data/dorm3d/outfit/202202.webp",
+     "bytes": 4735252,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 202203,
+     "name": "Bunny Girl",
+     "zh": "兔女郎",
+     "unlock": "Buy skin in Café.",
+     "model": "../data/dorm3d/outfit/202203.glb",
+     "image": "../data/dorm3d/outfit/202203.webp",
+     "bytes": 6301976,
+     "available": true,
+     "preview": true
+    }
+   ]
+  },
+  {
+   "id": 30221,
+   "slug": "noshiro",
+   "name": "Noshiro",
+   "zh": "能代",
+   "nickname": "Commander",
+   "room": 2,
+   "head": "../data/dorm3d/char/noshiro.webp",
+   "card": "../data/dorm3d/card/noshiro.webp",
+   "outfits": [
+    {
+     "id": 302211,
+     "name": "Noshiro - Normal",
+     "zh": "默认装",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/302211.glb",
+     "image": "../data/dorm3d/outfit/302211.webp",
+     "bytes": 6049600,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 302212,
+     "name": "Noshiro - Swimsuit",
+     "zh": "泳装",
+     "unlock": "Invite Noshiro to the beach to unlock.",
+     "model": "../data/dorm3d/outfit/302212.glb",
+     "image": "../data/dorm3d/outfit/302212.webp",
+     "bytes": 5740492,
+     "available": true,
+     "preview": true
+    }
+   ]
+  },
+  {
+   "id": 19903,
+   "slug": "anchorage",
+   "name": "Anchorage",
+   "zh": "安克雷奇",
+   "nickname": "Teacher",
+   "room": 3,
+   "head": "../data/dorm3d/char/anchorage.webp",
+   "card": "../data/dorm3d/card/anchorage.webp",
+   "outfits": [
+    {
+     "id": 199031,
+     "name": "Anchorage – Normal",
+     "zh": "默认装",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/199031.glb",
+     "image": "../data/dorm3d/outfit/199031.webp",
+     "bytes": 7759276,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 199032,
+     "name": "Anchorage – Swimsuit",
+     "zh": "泳装",
+     "unlock": "Invite Anchorage to the beach to unlock.",
+     "model": "../data/dorm3d/outfit/199032.glb",
+     "image": "../data/dorm3d/outfit/199032.webp",
+     "bytes": 6639556,
+     "available": true,
+     "preview": true
+    }
+   ]
+  },
+  {
+   "id": 10517,
+   "slug": "new-jersey",
+   "name": "New Jersey",
+   "zh": "新泽西",
+   "nickname": "Commander",
+   "room": 11,
+   "head": "../data/dorm3d/char/new-jersey.webp",
+   "card": "../data/dorm3d/card/new-jersey.webp",
+   "outfits": [
+    {
+     "id": 105171,
+     "name": "Comfy Clothes",
+     "zh": "便服",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/105171.glb",
+     "image": "../data/dorm3d/outfit/105171.webp",
+     "bytes": 5919388,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 105173,
+     "name": "Bunny Girl",
+     "zh": "兔女郎",
+     "unlock": "Buy skin in Café.",
+     "model": "../data/dorm3d/outfit/105173.glb",
+     "image": "../data/dorm3d/outfit/105173.webp",
+     "bytes": 5353636,
+     "available": true,
+     "preview": true
+    }
+   ]
+  },
+  {
+   "id": 30707,
+   "slug": "taihou",
+   "name": "Taihou",
+   "zh": "大凤",
+   "nickname": "My Commander",
+   "room": 12,
+   "head": "../data/dorm3d/char/taihou.webp",
+   "card": "../data/dorm3d/card/taihou.webp",
+   "outfits": [
+    {
+     "id": 307071,
+     "name": "Comfy Clothes",
+     "zh": "便服",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/307071.glb",
+     "image": "../data/dorm3d/outfit/307071.webp",
+     "bytes": 6873308,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 307073,
+     "name": "Bunny Girl",
+     "zh": "兔女郎",
+     "unlock": "Buy skin in Café.",
+     "model": "../data/dorm3d/outfit/307073.glb",
+     "image": "../data/dorm3d/outfit/307073.webp",
+     "bytes": 6462504,
+     "available": true,
+     "preview": true
+    }
+   ]
+  },
+  {
+   "id": 49905,
+   "slug": "agir",
+   "name": "Ägir",
+   "zh": "埃吉尔",
+   "nickname": "Commander",
+   "room": 14,
+   "head": "../data/dorm3d/char/agir.webp",
+   "card": "../data/dorm3d/card/agir.webp",
+   "outfits": [
+    {
+     "id": 499051,
+     "name": "Comfy Clothes",
+     "zh": "便服",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/499051.glb",
+     "image": "../data/dorm3d/outfit/499051.webp",
+     "bytes": 7943312,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 499053,
+     "name": "Bunny Girl",
+     "zh": "兔女郎",
+     "unlock": "Buy skin in Café.",
+     "model": "../data/dorm3d/outfit/499053.glb",
+     "image": "../data/dorm3d/outfit/499053.webp",
+     "bytes": 8186032,
+     "available": true,
+     "preview": true
+    }
+   ]
+  },
+  {
+   "id": 79902,
+   "slug": "admiral-nakhimov",
+   "name": "Admiral Nakhimov",
+   "zh": "纳希莫夫海军上将",
+   "nickname": "Commander",
+   "room": 21,
+   "head": "../data/dorm3d/char/admiral-nakhimov.webp",
+   "card": "../data/dorm3d/card/admiral-nakhimov.webp",
+   "outfits": [
+    {
+     "id": 799021,
+     "name": "Nakhimov's Roomwear",
+     "zh": "睡衣",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/799021.glb",
+     "image": "../data/dorm3d/outfit/799021.webp",
+     "bytes": 9722992,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 799023,
+     "name": "Nakhimov's Race Uniform",
+     "zh": "赛车服",
+     "unlock": "Place Nakhimov in the Garage",
+     "model": "../data/dorm3d/outfit/799023.glb",
+     "image": "../data/dorm3d/outfit/799023.webp",
+     "bytes": 6809864,
+     "available": true,
+     "preview": true
+    }
+   ]
+  },
+  {
+   "id": 20707,
+   "slug": "implacable",
+   "name": "Implacable",
+   "zh": "怨仇",
+   "nickname": "Commander",
+   "room": 22,
+   "head": "../data/dorm3d/char/implacable.webp",
+   "card": "../data/dorm3d/card/implacable.webp",
+   "outfits": [
+    {
+     "id": 207071,
+     "name": "Implacable's Roomwear",
+     "zh": "睡衣",
+     "unlock": "",
+     "model": "../data/dorm3d/outfit/207071.glb",
+     "image": "../data/dorm3d/outfit/207071.webp",
+     "bytes": 7969824,
+     "available": true,
+     "preview": true
+    },
+    {
+     "id": 207073,
+     "name": "Implacable's Race Uniform",
+     "zh": "赛车服",
+     "unlock": "Place Implacable in the Garage",
+     "model": "../data/dorm3d/outfit/207073.glb",
+     "image": "../data/dorm3d/outfit/207073.webp",
+     "bytes": 6547344,
+     "available": true,
+     "preview": true
+    }
+   ]
+  }
+ ]
+}

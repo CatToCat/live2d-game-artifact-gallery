@@ -1,0 +1,6100 @@
+{
+ "schemaVersion": 1,
+ "girls": [
+  {
+   "id": 20220,
+   "slug": "sirius",
+   "furniture": [
+    {
+     "id": 1,
+     "name": "Bar Stool",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/1.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_commonfurniture5.webp"
+    },
+    {
+     "id": 2,
+     "name": "Juicer",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/2.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_commonfurniture4.webp"
+    },
+    {
+     "id": 3,
+     "name": "Classic Sofa",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/3.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_commonfurniture6.webp"
+    },
+    {
+     "id": 4,
+     "name": "Simple Bed",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/4.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_commonfurniture3.webp"
+    },
+    {
+     "id": 5,
+     "name": "Desk Lamp",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/5.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_commonfurniture2.webp"
+    },
+    {
+     "id": 6,
+     "name": "Model Cruise Liner",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [],
+     "model": "../data/dorm3d/furniture/6.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_commonfurniture1.webp"
+    },
+    {
+     "id": 121,
+     "name": "Sweet Secret",
+     "type": "Beds",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/121.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_premiumfurniture4.webp"
+    },
+    {
+     "id": 122,
+     "name": "Afternoon Dreamhome",
+     "type": "Couches",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/122.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_premiumfurniture2.webp"
+    },
+    {
+     "id": 151,
+     "name": "Christmas Eve Sleigh Sofa",
+     "type": "Couches",
+     "rarity": 5,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/151.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_premiumfurniture5.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 1,
+     "name": "Microwave Oven",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item5.webp"
+    },
+    {
+     "id": 2,
+     "name": "Coffee Machine",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item6.webp"
+    },
+    {
+     "id": 3,
+     "name": "Mary Janes",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item2.webp"
+    },
+    {
+     "id": 4,
+     "name": "Wall-Mounted Photograph",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item8.webp"
+    },
+    {
+     "id": 5,
+     "name": "Toaster",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item9.webp"
+    },
+    {
+     "id": 6,
+     "name": "Trash Can",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item10.webp"
+    },
+    {
+     "id": 7,
+     "name": "Blue Sky Picture Frame",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item17.webp"
+    },
+    {
+     "id": 8,
+     "name": "Preserved Butterfly",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item12.webp"
+    },
+    {
+     "id": 9,
+     "name": "Floor Lamp",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item15.webp"
+    },
+    {
+     "id": 10,
+     "name": "Bread Plate",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item16.webp"
+    },
+    {
+     "id": 11,
+     "name": "Recreational Reading",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item25.webp"
+    },
+    {
+     "id": 12,
+     "name": "Wine Glasses",
+     "where": "Changing Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item14.webp"
+    },
+    {
+     "id": 13,
+     "name": "Legendary Sword Replica",
+     "where": "Changing Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item11.webp"
+    },
+    {
+     "id": 14,
+     "name": "Flower Arrangement 1",
+     "where": "Changing Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item19.webp"
+    },
+    {
+     "id": 15,
+     "name": "Bedside Books",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item20.webp"
+    },
+    {
+     "id": 16,
+     "name": "Dresser",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item22.webp"
+    },
+    {
+     "id": 17,
+     "name": "Jewelry Case",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item18.webp"
+    },
+    {
+     "id": 18,
+     "name": "Flower Arrangement 2",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item26.webp"
+    },
+    {
+     "id": 19,
+     "name": "Mystery Novel",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item28.webp"
+    },
+    {
+     "id": 20,
+     "name": "Stuffed Shiba Inu",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item29.webp"
+    },
+    {
+     "id": 21,
+     "name": "A Summer Memory",
+     "where": "Changing Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item30.webp"
+    },
+    {
+     "id": 22,
+     "name": "Box of Books",
+     "where": "Changing Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item31.webp"
+    },
+    {
+     "id": 23,
+     "name": "Watering Pot",
+     "where": "Changing Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item27.webp"
+    },
+    {
+     "id": 24,
+     "name": "Nightlight",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item32.webp"
+    },
+    {
+     "id": 25,
+     "name": "Sunglasses",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item33.webp"
+    },
+    {
+     "id": 26,
+     "name": "Body Lotion",
+     "where": "Changing Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item34.webp"
+    },
+    {
+     "id": 27,
+     "name": "Aroma Diffuser",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item35.webp"
+    },
+    {
+     "id": 28,
+     "name": "White Towel",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item36.webp"
+    },
+    {
+     "id": 29,
+     "name": "How to Win Your Commander's Heart - Volume 2",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item37.webp"
+    },
+    {
+     "id": 30,
+     "name": "Half-Drunk Milk",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_tianlangxing_item38.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 1001,
+      "name": "Standing",
+      "clip": "../data/dorm3d/pose/1001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action1.webp"
+     },
+     {
+      "id": 1002,
+      "name": "Bowing",
+      "clip": "../data/dorm3d/pose/1002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 1003,
+      "name": "Thinking",
+      "clip": "../data/dorm3d/pose/1003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 1004,
+      "name": "Puzzled",
+      "clip": "../data/dorm3d/pose/1004.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action4.webp"
+     },
+     {
+      "id": 1005,
+      "name": "Embarrassed",
+      "clip": "../data/dorm3d/pose/1005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 1006,
+      "name": "Surprised",
+      "clip": "../data/dorm3d/pose/1006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 1007,
+      "name": "Sad",
+      "clip": "../data/dorm3d/pose/1007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 1008,
+      "name": "Confident",
+      "clip": "../data/dorm3d/pose/1008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 1009,
+      "name": "Greeting",
+      "clip": "../data/dorm3d/pose/1009.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 1010,
+      "name": "Agreement",
+      "clip": "../data/dorm3d/pose/1010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 1011,
+      "name": "Fidgety",
+      "clip": "../data/dorm3d/pose/1011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 1012,
+      "name": "Motivated",
+      "clip": "../data/dorm3d/pose/1012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 16016,
+      "name": "Stand By",
+      "clip": "../data/dorm3d/pose/16016.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action1.webp"
+     },
+     {
+      "id": 16017,
+      "name": "Nod",
+      "clip": "../data/dorm3d/pose/16017.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 16018,
+      "name": "Shake Head",
+      "clip": "../data/dorm3d/pose/16018.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 16019,
+      "name": "Confused",
+      "clip": "../data/dorm3d/pose/16019.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 16020,
+      "name": "Shy",
+      "clip": "../data/dorm3d/pose/16020.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 3,
+      "poses": [
+       {
+        "id": 1101,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/1101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 1102,
+        "name": "Thinking",
+        "clip": "../data/dorm3d/pose/1102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 1103,
+        "name": "Patting",
+        "clip": "../data/dorm3d/pose/1103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 1104,
+        "name": "Shaking",
+        "clip": "../data/dorm3d/pose/1104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action19.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1,
+      "poses": [
+       {
+        "id": 1201,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/1201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       },
+       {
+        "id": 1202,
+        "name": "Playful",
+        "clip": "../data/dorm3d/pose/1202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action21.webp"
+       },
+       {
+        "id": 1203,
+        "name": "Swaying",
+        "clip": "../data/dorm3d/pose/1203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action24.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 4,
+      "poses": [
+       {
+        "id": 1301,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/1301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 1302,
+        "name": "Snooping",
+        "clip": "../data/dorm3d/pose/1302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 1303,
+        "name": "Pat Head",
+        "clip": "../data/dorm3d/pose/1303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action29.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 121,
+      "poses": [
+       {
+        "id": 1304,
+        "name": "Crouching",
+        "clip": "../data/dorm3d/pose/1304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 1305,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/1305.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 1306,
+        "name": "Cat Stretch",
+        "clip": "../data/dorm3d/pose/1306.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 1307,
+        "name": "Surprised",
+        "clip": "../data/dorm3d/pose/1307.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 122,
+      "poses": [
+       {
+        "id": 1308,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/1308.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 1309,
+        "name": "Swaying",
+        "clip": "../data/dorm3d/pose/1309.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 1310,
+        "name": "Patting",
+        "clip": "../data/dorm3d/pose/1310.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       },
+       {
+        "id": 1311,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/1311.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 151,
+      "poses": [
+       {
+        "id": 1312,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/1312.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 1313,
+        "name": "Shaking",
+        "clip": "../data/dorm3d/pose/1313.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 1314,
+        "name": "Swaying",
+        "clip": "../data/dorm3d/pose/1314.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 1317,
+        "name": "Standing",
+        "clip": "../data/dorm3d/pose/1317.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 1318,
+        "name": "Shaking",
+        "clip": "../data/dorm3d/pose/1318.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 1319,
+        "name": "Pat",
+        "clip": "../data/dorm3d/pose/1319.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action4.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "beach",
+      "poses": [
+       {
+        "id": 4001,
+        "name": "Standing",
+        "clip": "../data/dorm3d/pose/4001.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 4002,
+        "name": "Thinking",
+        "clip": "../data/dorm3d/pose/4002.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 4003,
+        "name": "Shy",
+        "clip": "../data/dorm3d/pose/4003.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 4004,
+        "name": "Confident",
+        "clip": "../data/dorm3d/pose/4004.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action8.webp"
+       },
+       {
+        "id": 4005,
+        "name": "Motivated",
+        "clip": "../data/dorm3d/pose/4005.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action12.webp"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 30221,
+   "slug": "noshiro",
+   "furniture": [
+    {
+     "id": 201,
+     "name": "Fluffy Futon",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/201.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture1.webp"
+    },
+    {
+     "id": 202,
+     "name": "Gentle Snack Time",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/202.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture2.webp"
+    },
+    {
+     "id": 203,
+     "name": "Breezy Leisure",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/203.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture3.webp"
+    },
+    {
+     "id": 204,
+     "name": "A Branch of Spring",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/204.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture4.webp"
+    },
+    {
+     "id": 205,
+     "name": "Manjuu Plushie",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/205.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture5.webp"
+    },
+    {
+     "id": 206,
+     "name": "Tea for the Pinkish Bloom",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/206.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture6.webp"
+    },
+    {
+     "id": 207,
+     "name": "Blue Skies, Stout Pine",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/207.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture7.webp"
+    },
+    {
+     "id": 208,
+     "name": "Tranquil Pause",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/208.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture8.webp"
+    },
+    {
+     "id": 209,
+     "name": "Vernal Vase",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/209.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture9.webp"
+    },
+    {
+     "id": 210,
+     "name": "Good Fortjuune Hanging Scroll",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/210.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_commonfurniture10.webp"
+    },
+    {
+     "id": 221,
+     "name": "Tanuki Cushion",
+     "type": "Beds",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/221.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_premiumfurniture1.webp"
+    },
+    {
+     "id": 222,
+     "name": "Table for Two",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/222.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_premiumfurniture2.webp"
+    },
+    {
+     "id": 223,
+     "name": "Serene Moment",
+     "type": "Couches",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/223.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_premiumfurniture3.webp"
+    },
+    {
+     "id": 251,
+     "name": "Where Warmth Lingers",
+     "type": "Couches",
+     "rarity": 5,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/251.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_premiumfurniture251.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 51,
+     "name": "Hanami Dango Plate",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item1.webp"
+    },
+    {
+     "id": 52,
+     "name": "Tri-Color Mochi",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item2.webp"
+    },
+    {
+     "id": 53,
+     "name": "Opened Book",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item3.webp"
+    },
+    {
+     "id": 54,
+     "name": "Bedding",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item4.webp"
+    },
+    {
+     "id": 55,
+     "name": "Uniform",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item5.webp"
+    },
+    {
+     "id": 56,
+     "name": "Sakuran Sweets",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item6.webp"
+    },
+    {
+     "id": 57,
+     "name": "Wind Chime",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item7.webp"
+    },
+    {
+     "id": 58,
+     "name": "Wind Chime 2",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item8.webp"
+    },
+    {
+     "id": 59,
+     "name": "Shopping Bag",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item9.webp"
+    },
+    {
+     "id": 60,
+     "name": "Sakuran Kimono",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item10.webp"
+    },
+    {
+     "id": 61,
+     "name": "Preserved Flowers",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item11.webp"
+    },
+    {
+     "id": 62,
+     "name": "Pine Bonsai",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item12.webp"
+    },
+    {
+     "id": 63,
+     "name": "Water Ornament",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item13.webp"
+    },
+    {
+     "id": 64,
+     "name": "Sakuran Umbrella",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item14.webp"
+    },
+    {
+     "id": 65,
+     "name": "Round Cushion",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item15.webp"
+    },
+    {
+     "id": 66,
+     "name": "Sushi Platter",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item16.webp"
+    },
+    {
+     "id": 67,
+     "name": "Cherry Blossom Branch",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item17.webp"
+    },
+    {
+     "id": 68,
+     "name": "Stack of Books",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item18.webp"
+    },
+    {
+     "id": 70,
+     "name": "Kettle",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item19.webp"
+    },
+    {
+     "id": 71,
+     "name": "Stone Lantern",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item21.webp"
+    },
+    {
+     "id": 72,
+     "name": "Tied Hanging Scrolls",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item20.webp"
+    },
+    {
+     "id": 74,
+     "name": "Wooden Lantern",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item23.webp"
+    },
+    {
+     "id": 75,
+     "name": "Floor Lamp",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item22.webp"
+    },
+    {
+     "id": 76,
+     "name": "Humidifier",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item24.webp"
+    },
+    {
+     "id": 77,
+     "name": "Skincare Oil",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item25.webp"
+    },
+    {
+     "id": 78,
+     "name": "Perfume Bottle",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item26.webp"
+    },
+    {
+     "id": 79,
+     "name": "Reed Diffuser",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_nengdai_item27.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 2001,
+      "name": "Wait",
+      "clip": "../data/dorm3d/pose/2001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action1.webp"
+     },
+     {
+      "id": 2002,
+      "name": "Awkward",
+      "clip": "../data/dorm3d/pose/2002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 2003,
+      "name": "Content",
+      "clip": "../data/dorm3d/pose/2003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 2004,
+      "name": "Moved",
+      "clip": "../data/dorm3d/pose/2004.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 2005,
+      "name": "Embarrassed",
+      "clip": "../data/dorm3d/pose/2005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 2006,
+      "name": "Excited",
+      "clip": "../data/dorm3d/pose/2006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 2007,
+      "name": "Thinking",
+      "clip": "../data/dorm3d/pose/2007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action1.webp"
+     },
+     {
+      "id": 2008,
+      "name": "Hand on Hip",
+      "clip": "../data/dorm3d/pose/2008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 2009,
+      "name": "Excited",
+      "clip": "../data/dorm3d/pose/2009.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 2010,
+      "name": "Thinking",
+      "clip": "../data/dorm3d/pose/2010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 2011,
+      "name": "Greeting",
+      "clip": "../data/dorm3d/pose/2011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 2012,
+      "name": "Shake Head",
+      "clip": "../data/dorm3d/pose/2012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 2013,
+      "name": "Confident",
+      "clip": "../data/dorm3d/pose/2013.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 203,
+      "poses": [
+       {
+        "id": 2101,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/2101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 2102,
+        "name": "Lifting Feet",
+        "clip": "../data/dorm3d/pose/2102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action24.webp"
+       },
+       {
+        "id": 2103,
+        "name": "Pat Head",
+        "clip": "../data/dorm3d/pose/2103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action21.webp"
+       },
+       {
+        "id": 2104,
+        "name": "Hand on Chest",
+        "clip": "../data/dorm3d/pose/2104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action23.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 201,
+      "poses": [
+       {
+        "id": 2201,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/2201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 2202,
+        "name": "Rub Eyes",
+        "clip": "../data/dorm3d/pose/2202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       },
+       {
+        "id": 2203,
+        "name": "Hands on Feet",
+        "clip": "../data/dorm3d/pose/2203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 2204,
+        "name": "Embarrassed",
+        "clip": "../data/dorm3d/pose/2204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 202,
+      "poses": [
+       {
+        "id": 2301,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/2301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       },
+       {
+        "id": 2302,
+        "name": "Look Down",
+        "clip": "../data/dorm3d/pose/2302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action19.webp"
+       },
+       {
+        "id": 2303,
+        "name": "Feed",
+        "clip": "../data/dorm3d/pose/2303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action22.webp"
+       },
+       {
+        "id": 2304,
+        "name": "Taste",
+        "clip": "../data/dorm3d/pose/2304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action17.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 221,
+      "poses": [
+       {
+        "id": 2401,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/2401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 2402,
+        "name": "Embarrassed",
+        "clip": "../data/dorm3d/pose/2402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 2403,
+        "name": "Get Up",
+        "clip": "../data/dorm3d/pose/2403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 2404,
+        "name": "Lean Against",
+        "clip": "../data/dorm3d/pose/2404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       },
+       {
+        "id": 2405,
+        "name": "Raise Feet",
+        "clip": "../data/dorm3d/pose/2405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action29.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 251,
+      "poses": [
+       {
+        "id": 2501,
+        "name": "Sit",
+        "clip": "../data/dorm3d/pose/2501.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       },
+       {
+        "id": 2502,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/2502.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 2503,
+        "name": "Stand Up",
+        "clip": "../data/dorm3d/pose/2503.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 2504,
+        "name": "Lie on the Side",
+        "clip": "../data/dorm3d/pose/2504.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 2505,
+        "name": "Pat Gently",
+        "clip": "../data/dorm3d/pose/2505.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 223,
+      "poses": [
+       {
+        "id": 2601,
+        "name": "Floor Sit",
+        "clip": "../data/dorm3d/pose/2601.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       },
+       {
+        "id": 2602,
+        "name": "Mischief",
+        "clip": "../data/dorm3d/pose/2602.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 2603,
+        "name": "Cool Down",
+        "clip": "../data/dorm3d/pose/2603.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 2604,
+        "name": "Strong Wind",
+        "clip": "../data/dorm3d/pose/2604.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       },
+       {
+        "id": 2605,
+        "name": "Summer Rest",
+        "clip": "../data/dorm3d/pose/2605.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 2606,
+        "name": "Lazy Time",
+        "clip": "../data/dorm3d/pose/2606.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 2607,
+        "name": "Caprice",
+        "clip": "../data/dorm3d/pose/2607.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action29.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 222,
+      "poses": [
+       {
+        "id": 4301,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/4301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 4302,
+        "name": "Raise Feet",
+        "clip": "../data/dorm3d/pose/4302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 4303,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/4303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action8.webp"
+       },
+       {
+        "id": 4304,
+        "name": "Lie on the Side",
+        "clip": "../data/dorm3d/pose/4304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action12.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "beach",
+      "poses": [
+       {
+        "id": 4201,
+        "name": "Standing",
+        "clip": "",
+        "available": false,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 4202,
+        "name": "Proud",
+        "clip": "../data/dorm3d/pose/4202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 4203,
+        "name": "Shy",
+        "clip": "../data/dorm3d/pose/4203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 4204,
+        "name": "Nod",
+        "clip": "../data/dorm3d/pose/4204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action8.webp"
+       },
+       {
+        "id": 4205,
+        "name": "Shake Head",
+        "clip": "../data/dorm3d/pose/4205.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action12.webp"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 19903,
+   "slug": "anchorage",
+   "furniture": [
+    {
+     "id": 301,
+     "name": "Beary Comfy Bed",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/301.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_commonfurniture2.webp"
+    },
+    {
+     "id": 302,
+     "name": "Blue Corner",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Amusement Area"
+     ],
+     "model": "../data/dorm3d/furniture/302.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_commonfurniture3.webp"
+    },
+    {
+     "id": 303,
+     "name": "Warm Sofa",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/303.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_commonfurniture1.webp"
+    },
+    {
+     "id": 304,
+     "name": "Sacabambaspis Plushies",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/304.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_commonfurniture5.webp"
+    },
+    {
+     "id": 305,
+     "name": "Breath of Fresh Air",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/305.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_commonfurniture4.webp"
+    },
+    {
+     "id": 306,
+     "name": "Records of Time",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Amusement Area"
+     ],
+     "model": "../data/dorm3d/furniture/306.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_commonfurniture6.webp"
+    },
+    {
+     "id": 307,
+     "name": "Marine Adventure",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/307.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_commonfurniture7.webp"
+    },
+    {
+     "id": 321,
+     "name": "Teatime Indulgence",
+     "type": "Tables",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Amusement Area"
+     ],
+     "model": "../data/dorm3d/furniture/321.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_premiumfurniture1.webp"
+    },
+    {
+     "id": 322,
+     "name": "Boat of the Starry Night",
+     "type": "Beds",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/322.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_premiumfurniture2.webp"
+    },
+    {
+     "id": 323,
+     "name": "Dream in the Clouds",
+     "type": "Couches",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/323.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_premiumfurniture8.webp"
+    },
+    {
+     "id": 324,
+     "name": "Haven of Innocence",
+     "type": "Beds",
+     "rarity": 5,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/324.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_premiumfurniture9.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 101,
+     "name": "Balloons and Photo",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item1.webp"
+    },
+    {
+     "id": 102,
+     "name": "Bunny Tea Set",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item2.webp"
+    },
+    {
+     "id": 103,
+     "name": "Wish List",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item3.webp"
+    },
+    {
+     "id": 104,
+     "name": "Trove of Knowledge",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item4.webp"
+    },
+    {
+     "id": 105,
+     "name": "Castle Storage",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item5.webp"
+    },
+    {
+     "id": 106,
+     "name": "Classic Piano",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item6.webp"
+    },
+    {
+     "id": 107,
+     "name": "Crayon Drawing",
+     "where": "Amusement Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item7.webp"
+    },
+    {
+     "id": 108,
+     "name": "Alarm Clock",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item8.webp"
+    },
+    {
+     "id": 109,
+     "name": "Storage Box",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item9.webp"
+    },
+    {
+     "id": 110,
+     "name": "Floatie",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item10.webp"
+    },
+    {
+     "id": 111,
+     "name": "Safety Knife",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item11.webp"
+    },
+    {
+     "id": 112,
+     "name": "Fairy Tale Picture Book",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item12.webp"
+    },
+    {
+     "id": 113,
+     "name": "Fluffy Plushie",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item13.webp"
+    },
+    {
+     "id": 114,
+     "name": "Cactus",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item14.webp"
+    },
+    {
+     "id": 115,
+     "name": "Kitchenware",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item15.webp"
+    },
+    {
+     "id": 116,
+     "name": "Orca Chair",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item16.webp"
+    },
+    {
+     "id": 117,
+     "name": "Basket",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item17.webp"
+    },
+    {
+     "id": 118,
+     "name": "Whale Plushie",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item18.webp"
+    },
+    {
+     "id": 119,
+     "name": "Small Blackboard",
+     "where": "Amusement Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item19.webp"
+    },
+    {
+     "id": 120,
+     "name": "Cube Cushion",
+     "where": "Amusement Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item20.webp"
+    },
+    {
+     "id": 121,
+     "name": "Adorned Photos",
+     "where": "Amusement Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item21.webp"
+    },
+    {
+     "id": 122,
+     "name": "Umbrella Stand",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item22.webp"
+    },
+    {
+     "id": 123,
+     "name": "Thermos",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item23.webp"
+    },
+    {
+     "id": 124,
+     "name": "Stickers",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item24.webp"
+    },
+    {
+     "id": 125,
+     "name": "Bedside Lamp",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item25.webp"
+    },
+    {
+     "id": 126,
+     "name": "Whale Pendant Light",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item26.webp"
+    },
+    {
+     "id": 127,
+     "name": "Manjuu Mug",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item27.webp"
+    },
+    {
+     "id": 128,
+     "name": "Bath Towels",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_ankeleiqi_item28.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 3001,
+      "name": "Standing",
+      "clip": "../data/dorm3d/pose/3001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 3002,
+      "name": "Sad",
+      "clip": "../data/dorm3d/pose/3002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 3003,
+      "name": "Yearning",
+      "clip": "../data/dorm3d/pose/3003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 3005,
+      "name": "Proud",
+      "clip": "../data/dorm3d/pose/3005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 3006,
+      "name": "Moved",
+      "clip": "../data/dorm3d/pose/3006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 3007,
+      "name": "Shy",
+      "clip": "../data/dorm3d/pose/3007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 3008,
+      "name": "Puzzled",
+      "clip": "../data/dorm3d/pose/3008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 3010,
+      "name": "Excited",
+      "clip": "../data/dorm3d/pose/3010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 3011,
+      "name": "Amazed",
+      "clip": "../data/dorm3d/pose/3011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 3012,
+      "name": "Fidgety",
+      "clip": "../data/dorm3d/pose/3012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 3013,
+      "name": "Reject",
+      "clip": "../data/dorm3d/pose/3013.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 3014,
+      "name": "Happy",
+      "clip": "../data/dorm3d/pose/3014.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 3015,
+      "name": "Sneaky",
+      "clip": "../data/dorm3d/pose/3015.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 3016,
+      "name": "Delighted",
+      "clip": "../data/dorm3d/pose/3016.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action4.webp"
+     },
+     {
+      "id": 3017,
+      "name": "Nod",
+      "clip": "../data/dorm3d/pose/3017.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 3018,
+      "name": "Apologetic",
+      "clip": "../data/dorm3d/pose/3018.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 301,
+      "poses": [
+       {
+        "id": 3101,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/3101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 3102,
+        "name": "Rub Eyes",
+        "clip": "../data/dorm3d/pose/3102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 3103,
+        "name": "Wave Wildly",
+        "clip": "../data/dorm3d/pose/3103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 3104,
+        "name": "Touch",
+        "clip": "../data/dorm3d/pose/3104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 303,
+      "poses": [
+       {
+        "id": 3201,
+        "name": "Hold Knees",
+        "clip": "../data/dorm3d/pose/3201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 3202,
+        "name": "Act Spoiled",
+        "clip": "../data/dorm3d/pose/3202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 3203,
+        "name": "Huddle",
+        "clip": "../data/dorm3d/pose/3203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 3204,
+        "name": "Tilt Head",
+        "clip": "../data/dorm3d/pose/3204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 302,
+      "poses": [
+       {
+        "id": 3301,
+        "name": "Sit on Legs",
+        "clip": "../data/dorm3d/pose/3301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 3302,
+        "name": "Approach",
+        "clip": "../data/dorm3d/pose/3302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       },
+       {
+        "id": 3303,
+        "name": "Draw",
+        "clip": "../data/dorm3d/pose/3303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 3304,
+        "name": "Headpat",
+        "clip": "../data/dorm3d/pose/3304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action19.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 321,
+      "poses": [
+       {
+        "id": 3401,
+        "name": "Think",
+        "clip": "../data/dorm3d/pose/3401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 3402,
+        "name": "Amazed",
+        "clip": "../data/dorm3d/pose/3402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       },
+       {
+        "id": 3403,
+        "name": "Rely On",
+        "clip": "../data/dorm3d/pose/3403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 3404,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/3404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action19.webp"
+       },
+       {
+        "id": 3405,
+        "name": "Puzzled",
+        "clip": "../data/dorm3d/pose/3405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 322,
+      "poses": [
+       {
+        "id": 3501,
+        "name": "Sit on Legs",
+        "clip": "../data/dorm3d/pose/3501.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 3502,
+        "name": "Wave Hand",
+        "clip": "../data/dorm3d/pose/3502.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 3503,
+        "name": "Cheer",
+        "clip": "../data/dorm3d/pose/3503.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 3504,
+        "name": "Lie on the Side",
+        "clip": "../data/dorm3d/pose/3504.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       },
+       {
+        "id": 3505,
+        "name": "Pat Gently",
+        "clip": "../data/dorm3d/pose/3505.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action29.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 323,
+      "poses": [
+       {
+        "id": 3601,
+        "name": "Shake",
+        "clip": "../data/dorm3d/pose/3601.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action24.webp"
+       },
+       {
+        "id": 3602,
+        "name": "Taste",
+        "clip": "../data/dorm3d/pose/3602.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action17.webp"
+       },
+       {
+        "id": 3603,
+        "name": "Act Spoiled",
+        "clip": "../data/dorm3d/pose/3603.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 3604,
+        "name": "Wave Wildly",
+        "clip": "../data/dorm3d/pose/3604.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 3605,
+        "name": "Huddle",
+        "clip": "../data/dorm3d/pose/3605.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 324,
+      "poses": [
+       {
+        "id": 3701,
+        "name": "Lying Down",
+        "clip": "../data/dorm3d/pose/3701.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 3702,
+        "name": "Surprised",
+        "clip": "../data/dorm3d/pose/3702.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 3703,
+        "name": "Touch",
+        "clip": "../data/dorm3d/pose/3703.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       },
+       {
+        "id": 3704,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/3704.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 3705,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/3705.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action19.webp"
+       },
+       {
+        "id": 3706,
+        "name": "Cat Stretch",
+        "clip": "../data/dorm3d/pose/3706.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 3707,
+        "name": "Hold Knees",
+        "clip": "../data/dorm3d/pose/3707.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 3708,
+        "name": "Sit on Legs",
+        "clip": "../data/dorm3d/pose/3708.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 3709,
+        "name": "Indulge",
+        "clip": "../data/dorm3d/pose/3709.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "beach",
+      "poses": [
+       {
+        "id": 4401,
+        "name": "Standing",
+        "clip": "../data/dorm3d/pose/4401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 4402,
+        "name": "Puzzled",
+        "clip": "../data/dorm3d/pose/4402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action8.webp"
+       },
+       {
+        "id": 4403,
+        "name": "Amazed",
+        "clip": "../data/dorm3d/pose/4403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 4404,
+        "name": "Fidgety",
+        "clip": "../data/dorm3d/pose/4404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       },
+       {
+        "id": 4405,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/4405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action10.webp"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 10517,
+   "slug": "new-jersey",
+   "furniture": [
+    {
+     "id": 1101,
+     "name": "Rabbit's Cradle",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1101.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture1.webp"
+    },
+    {
+     "id": 1102,
+     "name": "Ice Age",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/1102.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture2.webp"
+    },
+    {
+     "id": 1103,
+     "name": "Sunlight Island",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1103.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture3.webp"
+    },
+    {
+     "id": 1104,
+     "name": "Planet Nightlight",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1104.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture6.webp"
+    },
+    {
+     "id": 1105,
+     "name": "Decorative Art",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1105.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture5.webp"
+    },
+    {
+     "id": 1106,
+     "name": "Silent Blue",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1106.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture7.webp"
+    },
+    {
+     "id": 1107,
+     "name": "Microwave",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/1107.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture8.webp"
+    },
+    {
+     "id": 1108,
+     "name": "Potted Plant",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/1108.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_commonfurniture9.webp"
+    },
+    {
+     "id": 1151,
+     "name": "Starry Corner",
+     "type": "Couches",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1151.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_premiumfurniture1.webp"
+    },
+    {
+     "id": 1152,
+     "name": "Exercise Bike",
+     "type": "Couches",
+     "rarity": 5,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1152.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_premiumfurniture4.webp"
+    },
+    {
+     "id": 1153,
+     "name": "Sanctuary Beyond Heavens",
+     "type": "Beds",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1153.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_premiumfurniture2.webp"
+    },
+    {
+     "id": 1154,
+     "name": "IB-7 Smart Refrigerator",
+     "type": "Tables",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/1154.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_premiumfurniture3.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 1101,
+     "name": "Caramel Popcorn",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item1.webp"
+    },
+    {
+     "id": 1102,
+     "name": "Bunny Apron",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item2.webp"
+    },
+    {
+     "id": 1103,
+     "name": "Juicer",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item3.webp"
+    },
+    {
+     "id": 1104,
+     "name": "Bowl of Strawberries",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item4.webp"
+    },
+    {
+     "id": 1105,
+     "name": "Range Hood",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item5.webp"
+    },
+    {
+     "id": 1106,
+     "name": "Lemon Water",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item6.webp"
+    },
+    {
+     "id": 1107,
+     "name": "White Jacket",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item7.webp"
+    },
+    {
+     "id": 1108,
+     "name": "Toaster",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item8.webp"
+    },
+    {
+     "id": 1109,
+     "name": "Jungle Vibes",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item9.webp"
+    },
+    {
+     "id": 1110,
+     "name": "Glazed Donut",
+     "where": "Dining Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item10.webp"
+    },
+    {
+     "id": 1111,
+     "name": "Robot Vacuum",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item11.webp"
+    },
+    {
+     "id": 1112,
+     "name": "4K TV",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item12.webp"
+    },
+    {
+     "id": 1113,
+     "name": "Fashion Magazines",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item13.webp"
+    },
+    {
+     "id": 1114,
+     "name": "Handbag",
+     "where": "Living Area",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item14.webp"
+    },
+    {
+     "id": 1115,
+     "name": "Sports Gear",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item15.webp"
+    },
+    {
+     "id": 1116,
+     "name": "Big J Nameplate",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item16.webp"
+    },
+    {
+     "id": 1117,
+     "name": "Clothes Rack",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item17.webp"
+    },
+    {
+     "id": 1118,
+     "name": "Clear Tote",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item18.webp"
+    },
+    {
+     "id": 1119,
+     "name": "Bunny Ears",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item19.webp"
+    },
+    {
+     "id": 1120,
+     "name": "Air Conditioner",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item21.webp"
+    },
+    {
+     "id": 1121,
+     "name": "Air Purifier",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item22.webp"
+    },
+    {
+     "id": 1122,
+     "name": "Frozen Drinks",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item23.webp"
+    },
+    {
+     "id": 1123,
+     "name": "Wireless Speaker",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item24.webp"
+    },
+    {
+     "id": 1124,
+     "name": "Bunny Nightlight",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item25.webp"
+    },
+    {
+     "id": 1125,
+     "name": "Dumbbells",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item26.webp"
+    },
+    {
+     "id": 1126,
+     "name": "Curling Iron",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item27.webp"
+    },
+    {
+     "id": 1127,
+     "name": "Black Stockings",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item28.webp"
+    },
+    {
+     "id": 1128,
+     "name": "Skincare Set",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_xinzexi_item29.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 11001,
+      "name": "Wait",
+      "clip": "../data/dorm3d/pose/11001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 11002,
+      "name": "Nod",
+      "clip": "../data/dorm3d/pose/11002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 11003,
+      "name": "Shake Head",
+      "clip": "../data/dorm3d/pose/11003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 11004,
+      "name": "Puzzled",
+      "clip": "../data/dorm3d/pose/11004.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 11005,
+      "name": "Defeated",
+      "clip": "../data/dorm3d/pose/11005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 11006,
+      "name": "Happy",
+      "clip": "../data/dorm3d/pose/11006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 11007,
+      "name": "Surprised",
+      "clip": "../data/dorm3d/pose/11007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 11008,
+      "name": "Excited",
+      "clip": "../data/dorm3d/pose/11008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 11009,
+      "name": "Talking",
+      "clip": "../data/dorm3d/pose/11009.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 11010,
+      "name": "Explaining",
+      "clip": "../data/dorm3d/pose/11010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 11011,
+      "name": "Greeting",
+      "clip": "../data/dorm3d/pose/11011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 11012,
+      "name": "Shy",
+      "clip": "../data/dorm3d/pose/11012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 11013,
+      "name": "Inviting",
+      "clip": "../data/dorm3d/pose/11013.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 11014,
+      "name": "Supportive",
+      "clip": "../data/dorm3d/pose/11014.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action4.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 1102,
+      "poses": [
+       {
+        "id": 11101,
+        "name": "Sit",
+        "clip": "../data/dorm3d/pose/11101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 11102,
+        "name": "Refuse",
+        "clip": "../data/dorm3d/pose/11102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 11103,
+        "name": "Open",
+        "clip": "../data/dorm3d/pose/11103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 11104,
+        "name": "Take it Easy",
+        "clip": "../data/dorm3d/pose/11104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1103,
+      "poses": [
+       {
+        "id": 11201,
+        "name": "Relax",
+        "clip": "../data/dorm3d/pose/11201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 11202,
+        "name": "Rest",
+        "clip": "../data/dorm3d/pose/11202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 11203,
+        "name": "Leg Lift",
+        "clip": "../data/dorm3d/pose/11203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 11204,
+        "name": "Stretch",
+        "clip": "../data/dorm3d/pose/11204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1101,
+      "poses": [
+       {
+        "id": 11301,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/11301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 11302,
+        "name": "Leg Lift",
+        "clip": "../data/dorm3d/pose/11302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 11303,
+        "name": "Turn Over",
+        "clip": "../data/dorm3d/pose/11303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 11304,
+        "name": "Move Body",
+        "clip": "../data/dorm3d/pose/11304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1151,
+      "poses": [
+       {
+        "id": 11401,
+        "name": "Sprawl",
+        "clip": "../data/dorm3d/pose/11401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 11402,
+        "name": "Leg Lift",
+        "clip": "../data/dorm3d/pose/11402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 11403,
+        "name": "Stretch",
+        "clip": "../data/dorm3d/pose/11403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 11404,
+        "name": "Drink Water",
+        "clip": "../data/dorm3d/pose/11404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       },
+       {
+        "id": 11405,
+        "name": "Kneel",
+        "clip": "../data/dorm3d/pose/11405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 11406,
+        "name": "Tease",
+        "clip": "../data/dorm3d/pose/11406.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 11407,
+        "name": "Hug",
+        "clip": "../data/dorm3d/pose/11407.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 11408,
+        "name": "Cheer",
+        "clip": "../data/dorm3d/pose/11408.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1152,
+      "poses": [
+       {
+        "id": 11501,
+        "name": "Pedal",
+        "clip": "../data/dorm3d/pose/11501.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action17.webp"
+       },
+       {
+        "id": 11502,
+        "name": "Pedal Hard",
+        "clip": "../data/dorm3d/pose/11502.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       },
+       {
+        "id": 11503,
+        "name": "Wave Hand",
+        "clip": "../data/dorm3d/pose/11503.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action23.webp"
+       },
+       {
+        "id": 11504,
+        "name": "Slide",
+        "clip": "../data/dorm3d/pose/11504.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action22.webp"
+       },
+       {
+        "id": 11505,
+        "name": "Stretch",
+        "clip": "../data/dorm3d/pose/11505.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action10.webp"
+       },
+       {
+        "id": 11506,
+        "name": "Shake Arms",
+        "clip": "../data/dorm3d/pose/11506.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       },
+       {
+        "id": 11507,
+        "name": "Stretch Legs",
+        "clip": "../data/dorm3d/pose/11507.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action12.webp"
+       },
+       {
+        "id": 11508,
+        "name": "Warm Up",
+        "clip": "../data/dorm3d/pose/11508.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action4.webp"
+       },
+       {
+        "id": 11509,
+        "name": "Jump",
+        "clip": "../data/dorm3d/pose/11509.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       },
+       {
+        "id": 11510,
+        "name": "Relax",
+        "clip": "../data/dorm3d/pose/11510.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action8.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1153,
+      "poses": [
+       {
+        "id": 11601,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/11601.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 11602,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/11602.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 11603,
+        "name": "Relax",
+        "clip": "../data/dorm3d/pose/11603.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       },
+       {
+        "id": 11604,
+        "name": "Warm Up",
+        "clip": "../data/dorm3d/pose/11604.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       },
+       {
+        "id": 11605,
+        "name": "Wait",
+        "clip": "../data/dorm3d/pose/11605.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 11606,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/11606.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 11607,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/11607.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 11608,
+        "name": "Lie on the Side",
+        "clip": "../data/dorm3d/pose/11608.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1154,
+      "poses": [
+       {
+        "id": 11701,
+        "name": "Sit",
+        "clip": "../data/dorm3d/pose/11701.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 11702,
+        "name": "Sit on Legs",
+        "clip": "../data/dorm3d/pose/11702.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 11703,
+        "name": "Move Body",
+        "clip": "../data/dorm3d/pose/11703.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       },
+       {
+        "id": 11704,
+        "name": "Waiting",
+        "clip": "../data/dorm3d/pose/11704.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 11705,
+        "name": "Drink Water",
+        "clip": "../data/dorm3d/pose/11705.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       },
+       {
+        "id": 11706,
+        "name": "Taste",
+        "clip": "../data/dorm3d/pose/11706.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action17.webp"
+       },
+       {
+        "id": 11707,
+        "name": "Stretch",
+        "clip": "../data/dorm3d/pose/11707.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "cafe",
+      "poses": [
+       {
+        "id": 16001,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/16001.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 16002,
+        "name": "Nod",
+        "clip": "../data/dorm3d/pose/16002.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action7.webp"
+       },
+       {
+        "id": 16003,
+        "name": "Shake Head",
+        "clip": "../data/dorm3d/pose/16003.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action12.webp"
+       },
+       {
+        "id": 16004,
+        "name": "Puzzled",
+        "clip": "../data/dorm3d/pose/16004.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action10.webp"
+       },
+       {
+        "id": 16005,
+        "name": "Defeated",
+        "clip": "../data/dorm3d/pose/16005.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 30707,
+   "slug": "taihou",
+   "furniture": [
+    {
+     "id": 1201,
+     "name": "Fluffy Bed",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1201.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture1.webp"
+    },
+    {
+     "id": 1202,
+     "name": "Wooden Dining Table",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Dining Area"
+     ],
+     "model": "../data/dorm3d/furniture/1202.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture2.webp"
+    },
+    {
+     "id": 1203,
+     "name": "Comfy Chair",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1203.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture3.webp"
+    },
+    {
+     "id": 1211,
+     "name": "Classical Wall Scroll",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1211.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture4.webp"
+    },
+    {
+     "id": 1212,
+     "name": "Beloved Companion",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1212.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture5.webp"
+    },
+    {
+     "id": 1213,
+     "name": "Floor Lamp",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1213.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture6.webp"
+    },
+    {
+     "id": 1214,
+     "name": "Translucent Screen",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1214.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture7.webp"
+    },
+    {
+     "id": 1215,
+     "name": "Night Light",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1215.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_commonfurniture8.webp"
+    },
+    {
+     "id": 1221,
+     "name": "Love Nest",
+     "type": "Beds",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1221.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_premiumfurniture1.webp"
+    },
+    {
+     "id": 1222,
+     "name": "Floralized Rhythm",
+     "type": "Exclusive",
+     "rarity": 5,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1222.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_premiumfurniture2.webp"
+    },
+    {
+     "id": 1223,
+     "name": "Elegant Cherry Blossom Seating",
+     "type": "Couches",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Living Area"
+     ],
+     "model": "../data/dorm3d/furniture/1223.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_premiumfurniture3.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 1201,
+     "name": "Porcelain",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item1.webp"
+    },
+    {
+     "id": 1202,
+     "name": "After-School Fun",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item2.webp"
+    },
+    {
+     "id": 1203,
+     "name": "Forbidden Feast",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item3.webp"
+    },
+    {
+     "id": 1204,
+     "name": "Wooden Storage Box",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item4.webp"
+    },
+    {
+     "id": 1205,
+     "name": "Small Bonsai",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item5.webp"
+    },
+    {
+     "id": 1206,
+     "name": "Phoenix Hairpin",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item6.webp"
+    },
+    {
+     "id": 1207,
+     "name": "Geta Clogs",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item7.webp"
+    },
+    {
+     "id": 1208,
+     "name": "Book Collection",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item8.webp"
+    },
+    {
+     "id": 1209,
+     "name": "Incense Burner",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item9.webp"
+    },
+    {
+     "id": 1210,
+     "name": "Cat Tree",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item10.webp"
+    },
+    {
+     "id": 1211,
+     "name": "Aromatherapy Candle",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item11.webp"
+    },
+    {
+     "id": 1212,
+     "name": "Vivacious Flowers",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item12.webp"
+    },
+    {
+     "id": 1213,
+     "name": "Cat Bowls",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item13.webp"
+    },
+    {
+     "id": 1214,
+     "name": "Fruit Bowl",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item14.webp"
+    },
+    {
+     "id": 1215,
+     "name": "Full-Size Fridge",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item15.webp"
+    },
+    {
+     "id": 1216,
+     "name": "Ceramic Knife",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item16.webp"
+    },
+    {
+     "id": 1217,
+     "name": "Kettle",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item17.webp"
+    },
+    {
+     "id": 1218,
+     "name": "Temari Ball",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item18.webp"
+    },
+    {
+     "id": 1219,
+     "name": "Cushioned Seat",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item19.webp"
+    },
+    {
+     "id": 1220,
+     "name": "Tuna Sushi",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item20.webp"
+    },
+    {
+     "id": 1221,
+     "name": "Loving Lunch",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item21.webp"
+    },
+    {
+     "id": 1222,
+     "name": "Wooden Cabinet",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item22.webp"
+    },
+    {
+     "id": 1223,
+     "name": "Kitchen Set",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item23.webp"
+    },
+    {
+     "id": 1224,
+     "name": "Paper Fan",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item24.webp"
+    },
+    {
+     "id": 1225,
+     "name": "Calligraphy Desk",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item25.webp"
+    },
+    {
+     "id": 1226,
+     "name": "Decorative Flowers",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item26.webp"
+    },
+    {
+     "id": 1227,
+     "name": "Range Hood",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item27.webp"
+    },
+    {
+     "id": 1228,
+     "name": "Framed Fan",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item28.webp"
+    },
+    {
+     "id": 1229,
+     "name": "Kitty Wall Scroll",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item29.webp"
+    },
+    {
+     "id": 1230,
+     "name": "Ceramic Cups",
+     "where": "Kitchen",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_dafeng_item30.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 12001,
+      "name": "Stand By",
+      "clip": "../data/dorm3d/pose/12001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 12002,
+      "name": "Nod",
+      "clip": "../data/dorm3d/pose/12002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 12003,
+      "name": "Shake Head",
+      "clip": "../data/dorm3d/pose/12003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 12004,
+      "name": "Confused",
+      "clip": "../data/dorm3d/pose/12004.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 12005,
+      "name": "Frustrated",
+      "clip": "../data/dorm3d/pose/12005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 12006,
+      "name": "Happy",
+      "clip": "../data/dorm3d/pose/12006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 12007,
+      "name": "Surprised",
+      "clip": "../data/dorm3d/pose/12007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 12008,
+      "name": "Excited",
+      "clip": "../data/dorm3d/pose/12008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 12009,
+      "name": "Talking",
+      "clip": "../data/dorm3d/pose/12009.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 12010,
+      "name": "Explaining",
+      "clip": "../data/dorm3d/pose/12010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 12011,
+      "name": "Greeting",
+      "clip": "../data/dorm3d/pose/12011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 12012,
+      "name": "Shy",
+      "clip": "../data/dorm3d/pose/12012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 12013,
+      "name": "Inviting",
+      "clip": "../data/dorm3d/pose/12013.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 12014,
+      "name": "Supportive",
+      "clip": "../data/dorm3d/pose/12014.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action4.webp"
+     },
+     {
+      "id": 12015,
+      "name": "Refusing",
+      "clip": "../data/dorm3d/pose/12015.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action13.webp"
+     },
+     {
+      "id": 12016,
+      "name": "Proud",
+      "clip": "../data/dorm3d/pose/12016.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 12017,
+      "name": "Yandere",
+      "clip": "../data/dorm3d/pose/12017.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 12018,
+      "name": "Questioning",
+      "clip": "../data/dorm3d/pose/12018.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 12019,
+      "name": "Moved",
+      "clip": "../data/dorm3d/pose/12019.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 1201,
+      "poses": [
+       {
+        "id": 12101,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/12101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 12102,
+        "name": "Indulge",
+        "clip": "../data/dorm3d/pose/12102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 12103,
+        "name": "Shy",
+        "clip": "../data/dorm3d/pose/12103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action10.webp"
+       },
+       {
+        "id": 12104,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/12104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1202,
+      "poses": [
+       {
+        "id": 12201,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/12201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 12202,
+        "name": "Proud",
+        "clip": "../data/dorm3d/pose/12202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 12203,
+        "name": "Talking",
+        "clip": "../data/dorm3d/pose/12203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 12204,
+        "name": "Supportive",
+        "clip": "../data/dorm3d/pose/12204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action4.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1203,
+      "poses": [
+       {
+        "id": 12301,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/12301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 12302,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/12302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 12303,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/12303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 12304,
+        "name": "Sitting",
+        "clip": "../data/dorm3d/pose/12304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1221,
+      "poses": [
+       {
+        "id": 12401,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/12401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 12402,
+        "name": "Excited",
+        "clip": "../data/dorm3d/pose/12402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action8.webp"
+       },
+       {
+        "id": 12403,
+        "name": "Lie on the Side",
+        "clip": "../data/dorm3d/pose/12403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action28.webp"
+       },
+       {
+        "id": 12404,
+        "name": "Lie Down",
+        "clip": "../data/dorm3d/pose/12404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 12405,
+        "name": "Wait",
+        "clip": "../data/dorm3d/pose/12405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 12406,
+        "name": "Relax",
+        "clip": "../data/dorm3d/pose/12406.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 12407,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/12407.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action9.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1222,
+      "poses": [
+       {
+        "id": 12501,
+        "name": "Wait",
+        "clip": "../data/dorm3d/pose/12501.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 12502,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/12502.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 12503,
+        "name": "Stretch",
+        "clip": "../data/dorm3d/pose/12503.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 12504,
+        "name": "Wait",
+        "clip": "../data/dorm3d/pose/12504.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 12505,
+        "name": "Sit",
+        "clip": "../data/dorm3d/pose/12505.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 12506,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/12506.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 12507,
+        "name": "Wait",
+        "clip": "../data/dorm3d/pose/12507.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 12508,
+        "name": "Warm Up",
+        "clip": "../data/dorm3d/pose/12508.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 12509,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/12509.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action4.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1223,
+      "poses": [
+       {
+        "id": 12601,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/12601.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 12602,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/12602.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 12603,
+        "name": "Taste",
+        "clip": "../data/dorm3d/pose/12603.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 12604,
+        "name": "Indulge",
+        "clip": "../data/dorm3d/pose/12604.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 12605,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/12605.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 12606,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/12606.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 12607,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/12607.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "cafe",
+      "poses": [
+       {
+        "id": 16006,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/16006.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 16007,
+        "name": "Nod",
+        "clip": "../data/dorm3d/pose/16007.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action7.webp"
+       },
+       {
+        "id": 16008,
+        "name": "Shake Head",
+        "clip": "../data/dorm3d/pose/16008.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action12.webp"
+       },
+       {
+        "id": 16009,
+        "name": "Puzzled",
+        "clip": "../data/dorm3d/pose/16009.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action10.webp"
+       },
+       {
+        "id": 16010,
+        "name": "Defeated",
+        "clip": "../data/dorm3d/pose/16010.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 49905,
+   "slug": "agir",
+   "furniture": [
+    {
+     "id": 1401,
+     "name": "Velvet Bed",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1401.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture1.webp"
+    },
+    {
+     "id": 1402,
+     "name": "Ebony Desk",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Study"
+     ],
+     "model": "../data/dorm3d/furniture/1402.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture2.webp"
+    },
+    {
+     "id": 1403,
+     "name": "Leather Chair",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Parlor"
+     ],
+     "model": "../data/dorm3d/furniture/1403.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture3.webp"
+    },
+    {
+     "id": 1411,
+     "name": "Long Candles",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Parlor"
+     ],
+     "model": "../data/dorm3d/furniture/1411.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture4.webp"
+    },
+    {
+     "id": 1412,
+     "name": "Large Plant",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Study"
+     ],
+     "model": "../data/dorm3d/furniture/1412.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture5.webp"
+    },
+    {
+     "id": 1413,
+     "name": "Elegant Desk Lamp",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1413.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture6.webp"
+    },
+    {
+     "id": 1414,
+     "name": "Vintage Camera",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1414.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture7.webp"
+    },
+    {
+     "id": 1415,
+     "name": "Portrait",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Parlor"
+     ],
+     "model": "../data/dorm3d/furniture/1415.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_commonfurniture8.webp"
+    },
+    {
+     "id": 1461,
+     "name": "Crimson Tranquility",
+     "type": "Beds",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1461.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_premiumfurniture1.webp"
+    },
+    {
+     "id": 1462,
+     "name": "Quiet Contemplation",
+     "type": "Tables",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Study"
+     ],
+     "model": "../data/dorm3d/furniture/1462.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_premiumfurniture2.webp"
+    },
+    {
+     "id": 1463,
+     "name": "Burgundy Leisure",
+     "type": "Couches",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Parlor"
+     ],
+     "model": "../data/dorm3d/furniture/1463.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_premiumfurniture3.webp"
+    },
+    {
+     "id": 1468,
+     "name": "Melting Affections",
+     "type": "Exclusive",
+     "rarity": 5,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/1468.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_premiumfurniture4.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 1401,
+     "name": "Vintage Gramophone",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item1.webp"
+    },
+    {
+     "id": 1402,
+     "name": "Classic Candelabra",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item2.webp"
+    },
+    {
+     "id": 1403,
+     "name": "Record Collection",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item3.webp"
+    },
+    {
+     "id": 1404,
+     "name": "Twinbell Alarm Clock",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item4.webp"
+    },
+    {
+     "id": 1405,
+     "name": "Bronze Goblet",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item5.webp"
+    },
+    {
+     "id": 1406,
+     "name": "Ceramic Teacup",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item6.webp"
+    },
+    {
+     "id": 1407,
+     "name": "Art Display",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item7.webp"
+    },
+    {
+     "id": 1408,
+     "name": "Wooden Wardrobe",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item8.webp"
+    },
+    {
+     "id": 1409,
+     "name": "Hand Mirror",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item9.webp"
+    },
+    {
+     "id": 1410,
+     "name": "Painting A",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item10.webp"
+    },
+    {
+     "id": 1411,
+     "name": "Painting B",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item11.webp"
+    },
+    {
+     "id": 1412,
+     "name": "Jewelry Box",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item12.webp"
+    },
+    {
+     "id": 1413,
+     "name": "Suitcase",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item13.webp"
+    },
+    {
+     "id": 1414,
+     "name": "Small Cabinet",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item14.webp"
+    },
+    {
+     "id": 1415,
+     "name": "Fireplace",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item15.webp"
+    },
+    {
+     "id": 1416,
+     "name": "Floor Lamp",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item16.webp"
+    },
+    {
+     "id": 1417,
+     "name": "Fresh Flowers",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item17.webp"
+    },
+    {
+     "id": 1418,
+     "name": "Decorative Flowers",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item18.webp"
+    },
+    {
+     "id": 1419,
+     "name": "Scented Candle",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item19.webp"
+    },
+    {
+     "id": 1420,
+     "name": "Wide Cabinet",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item20.webp"
+    },
+    {
+     "id": 1421,
+     "name": "Wall Lamp",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item21.webp"
+    },
+    {
+     "id": 1422,
+     "name": "Cosmetics Set",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item22.webp"
+    },
+    {
+     "id": 1423,
+     "name": "Reading Materials?",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item23.webp"
+    },
+    {
+     "id": 1424,
+     "name": "Oil Painting",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item24.webp"
+    },
+    {
+     "id": 1425,
+     "name": "Gold Trophy",
+     "where": "Parlor",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_aijier_item25.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 14001,
+      "name": "Stand By",
+      "clip": "../data/dorm3d/pose/14001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action1.webp"
+     },
+     {
+      "id": 14002,
+      "name": "Nod",
+      "clip": "../data/dorm3d/pose/14002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 14003,
+      "name": "Shake Head",
+      "clip": "../data/dorm3d/pose/14003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 14004,
+      "name": "Confused",
+      "clip": "../data/dorm3d/pose/14004.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action4.webp"
+     },
+     {
+      "id": 14005,
+      "name": "Defeated",
+      "clip": "../data/dorm3d/pose/14005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 14006,
+      "name": "Happy",
+      "clip": "../data/dorm3d/pose/14006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 14007,
+      "name": "Surprised",
+      "clip": "../data/dorm3d/pose/14007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 14008,
+      "name": "Talking",
+      "clip": "../data/dorm3d/pose/14008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 14009,
+      "name": "Triumphant",
+      "clip": "../data/dorm3d/pose/14009.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 14010,
+      "name": "Moved",
+      "clip": "../data/dorm3d/pose/14010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 14011,
+      "name": "Gossiping",
+      "clip": "../data/dorm3d/pose/14011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 14012,
+      "name": "Attentive",
+      "clip": "../data/dorm3d/pose/14012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 14013,
+      "name": "Hand on Hip",
+      "clip": "../data/dorm3d/pose/14013.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action13.webp"
+     },
+     {
+      "id": 14014,
+      "name": "Spooking",
+      "clip": "../data/dorm3d/pose/14014.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action14.webp"
+     },
+     {
+      "id": 14015,
+      "name": "Bashful",
+      "clip": "../data/dorm3d/pose/14015.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action15.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 1401,
+      "poses": [
+       {
+        "id": 14101,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/14101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 14102,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/14102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 14103,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/14103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 14104,
+        "name": "Lying Down",
+        "clip": "../data/dorm3d/pose/14104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1402,
+      "poses": [
+       {
+        "id": 14201,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/14201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 14202,
+        "name": "Face-Down",
+        "clip": "../data/dorm3d/pose/14202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 14203,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/14203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 14204,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/14204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1403,
+      "poses": [
+       {
+        "id": 14301,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/14301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action17.webp"
+       },
+       {
+        "id": 14302,
+        "name": "Relaxing",
+        "clip": "../data/dorm3d/pose/14302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 14303,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/14303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action19.webp"
+       },
+       {
+        "id": 14304,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/14304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1461,
+      "poses": [
+       {
+        "id": 14401,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/14401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       },
+       {
+        "id": 14402,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/14402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 14403,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/14403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action33.webp"
+       },
+       {
+        "id": 14404,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/14404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 14405,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/14405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 14406,
+        "name": "Waiting",
+        "clip": "../data/dorm3d/pose/14406.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1462,
+      "poses": [
+       {
+        "id": 14501,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/14501.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action24.webp"
+       },
+       {
+        "id": 14502,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/14502.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 14503,
+        "name": "Lie on the Side",
+        "clip": "../data/dorm3d/pose/14503.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 14504,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/14504.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       },
+       {
+        "id": 14505,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/14505.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 14506,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/14506.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 14507,
+        "name": "Triumphant",
+        "clip": "../data/dorm3d/pose/14507.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1463,
+      "poses": [
+       {
+        "id": 14601,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/14601.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 14602,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/14602.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       },
+       {
+        "id": 14603,
+        "name": "Relaxing",
+        "clip": "../data/dorm3d/pose/14603.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action17.webp"
+       },
+       {
+        "id": 14604,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/14604.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 14605,
+        "name": "Bashful",
+        "clip": "../data/dorm3d/pose/14605.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action22.webp"
+       },
+       {
+        "id": 14606,
+        "name": "Excited",
+        "clip": "../data/dorm3d/pose/14606.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action23.webp"
+       },
+       {
+        "id": 14607,
+        "name": "Stretching Legs",
+        "clip": "../data/dorm3d/pose/14607.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action24.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 1468,
+      "poses": [
+       {
+        "id": 14701,
+        "name": "Wait",
+        "clip": "../data/dorm3d/pose/14701.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 14702,
+        "name": "Caprice",
+        "clip": "../data/dorm3d/pose/14702.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 14703,
+        "name": "Attentive",
+        "clip": "../data/dorm3d/pose/14703.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 14704,
+        "name": "Sit on Legs",
+        "clip": "../data/dorm3d/pose/14704.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       },
+       {
+        "id": 14705,
+        "name": "Indulge",
+        "clip": "../data/dorm3d/pose/14705.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 14706,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/14706.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 14707,
+        "name": "Relax",
+        "clip": "../data/dorm3d/pose/14707.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action34.webp"
+       },
+       {
+        "id": 14708,
+        "name": "Leg Lift",
+        "clip": "../data/dorm3d/pose/14708.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action36.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "cafe",
+      "poses": [
+       {
+        "id": 16011,
+        "name": "Stand By",
+        "clip": "../data/dorm3d/pose/16011.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 16012,
+        "name": "Nod",
+        "clip": "../data/dorm3d/pose/16012.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 16013,
+        "name": "Shake Head",
+        "clip": "../data/dorm3d/pose/16013.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action8.webp"
+       },
+       {
+        "id": 16014,
+        "name": "Confused",
+        "clip": "../data/dorm3d/pose/16014.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action10.webp"
+       },
+       {
+        "id": 16015,
+        "name": "Defeated",
+        "clip": "../data/dorm3d/pose/16015.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 79902,
+   "slug": "admiral-nakhimov",
+   "furniture": [
+    {
+     "id": 2101,
+     "name": "Cardboard Abode",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2101.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture1.webp"
+    },
+    {
+     "id": 2102,
+     "name": "Multipurpose Storage Rack",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Workshop"
+     ],
+     "model": "../data/dorm3d/furniture/2102.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture2.webp"
+    },
+    {
+     "id": 2103,
+     "name": "Sun-Warmed Spot",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Room"
+     ],
+     "model": "../data/dorm3d/furniture/2103.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture3.webp"
+    },
+    {
+     "id": 2111,
+     "name": "Windowside Plant",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Room"
+     ],
+     "model": "../data/dorm3d/furniture/2111.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture4.webp"
+    },
+    {
+     "id": 2112,
+     "name": "Kitty Cushion",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Room"
+     ],
+     "model": "../data/dorm3d/furniture/2112.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture5.webp"
+    },
+    {
+     "id": 2113,
+     "name": "Ball-and-Stick Model",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Room"
+     ],
+     "model": "../data/dorm3d/furniture/2113.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture6.webp"
+    },
+    {
+     "id": 2114,
+     "name": "Glazed Porcelain",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2114.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture7.webp"
+    },
+    {
+     "id": 2115,
+     "name": "Aroma Diffuser",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2115.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_commonfurniture8.webp"
+    },
+    {
+     "id": 2161,
+     "name": "Revolving Data Inspector",
+     "type": "Tables",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Workshop"
+     ],
+     "model": "../data/dorm3d/furniture/2161.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_premiumfurniture1.webp"
+    },
+    {
+     "id": 2162,
+     "name": "Nyakhimov's Dream Home",
+     "type": "Beds",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2162.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_premiumfurniture2.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 2101,
+     "name": "Model Rocket",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item1.webp"
+    },
+    {
+     "id": 2102,
+     "name": "Round Porcelains",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item2.webp"
+    },
+    {
+     "id": 2103,
+     "name": "Glass Wine Bottle",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item3.webp"
+    },
+    {
+     "id": 2104,
+     "name": "Retro TV Set",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item4.webp"
+    },
+    {
+     "id": 2105,
+     "name": "Soft Towel",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item5.webp"
+    },
+    {
+     "id": 2106,
+     "name": "Two-Tier Cabinet",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item6.webp"
+    },
+    {
+     "id": 2107,
+     "name": "Cat-Eared Chair",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item7.webp"
+    },
+    {
+     "id": 2108,
+     "name": "Vinyl Record",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item8.webp"
+    },
+    {
+     "id": 2109,
+     "name": "Hanging Pompom",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item9.webp"
+    },
+    {
+     "id": 2110,
+     "name": "Tissue Box",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item10.webp"
+    },
+    {
+     "id": 2111,
+     "name": "Orange Light",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item11.webp"
+    },
+    {
+     "id": 2112,
+     "name": "Potted Plant 1",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item12.webp"
+    },
+    {
+     "id": 2113,
+     "name": "Cardboard Scratching Board",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item13.webp"
+    },
+    {
+     "id": 2114,
+     "name": "Hanging TV",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item14.webp"
+    },
+    {
+     "id": 2115,
+     "name": "Pile of Books",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item15.webp"
+    },
+    {
+     "id": 2116,
+     "name": "Kitty Dining Set",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item16.webp"
+    },
+    {
+     "id": 2117,
+     "name": "Desk Lamp",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item17.webp"
+    },
+    {
+     "id": 2118,
+     "name": "High-Tech Light",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item18.webp"
+    },
+    {
+     "id": 2119,
+     "name": "Low Cabinet",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item19.webp"
+    },
+    {
+     "id": 2120,
+     "name": "Elevator Button",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item20.webp"
+    },
+    {
+     "id": 2121,
+     "name": "Table & Stools",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item21.webp"
+    },
+    {
+     "id": 2122,
+     "name": "Rectangular Speaker",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item22.webp"
+    },
+    {
+     "id": 2123,
+     "name": "Potted Plant 2",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item23.webp"
+    },
+    {
+     "id": 2124,
+     "name": "Record Player",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item24.webp"
+    },
+    {
+     "id": 2125,
+     "name": "Fluffy Cat Bed",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_naximofu_item25.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 21001,
+      "name": "Idle",
+      "clip": "../data/dorm3d/pose/21001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 21002,
+      "name": "Nod",
+      "clip": "../data/dorm3d/pose/21002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 21003,
+      "name": "Shake Head",
+      "clip": "../data/dorm3d/pose/21003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 21004,
+      "name": "Confused",
+      "clip": "../data/dorm3d/pose/21004.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action10.webp"
+     },
+     {
+      "id": 21005,
+      "name": "Gloomy",
+      "clip": "../data/dorm3d/pose/21005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 21006,
+      "name": "Happy",
+      "clip": "../data/dorm3d/pose/21006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 21007,
+      "name": "Excited",
+      "clip": "../data/dorm3d/pose/21007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 21008,
+      "name": "Chatting",
+      "clip": "../data/dorm3d/pose/21008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 21009,
+      "name": "Proud",
+      "clip": "../data/dorm3d/pose/21009.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 21010,
+      "name": "Shocked",
+      "clip": "../data/dorm3d/pose/21010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action14.webp"
+     },
+     {
+      "id": 21011,
+      "name": "Surprised",
+      "clip": "../data/dorm3d/pose/21011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 21012,
+      "name": "Explaining",
+      "clip": "../data/dorm3d/pose/21012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 21013,
+      "name": "Thinking",
+      "clip": "../data/dorm3d/pose/21013.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 21014,
+      "name": "Shy",
+      "clip": "../data/dorm3d/pose/21014.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 21015,
+      "name": "Defeated",
+      "clip": "../data/dorm3d/pose/21015.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 2102,
+      "poses": [
+       {
+        "id": 21101,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/21101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 21102,
+        "name": "Confused",
+        "clip": "../data/dorm3d/pose/21102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 21103,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/21103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action10.webp"
+       },
+       {
+        "id": 21104,
+        "name": "Proud",
+        "clip": "../data/dorm3d/pose/21104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 2103,
+      "poses": [
+       {
+        "id": 21201,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/21201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 21202,
+        "name": "Bashful",
+        "clip": "../data/dorm3d/pose/21202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       },
+       {
+        "id": 21203,
+        "name": "Surprised",
+        "clip": "../data/dorm3d/pose/21203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 21204,
+        "name": "Relaxing",
+        "clip": "../data/dorm3d/pose/21204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 2101,
+      "poses": [
+       {
+        "id": 21301,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/21301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 21302,
+        "name": "Relaxing",
+        "clip": "../data/dorm3d/pose/21302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 21303,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/21303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action26.webp"
+       },
+       {
+        "id": 21304,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/21304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action27.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 2161,
+      "poses": [
+       {
+        "id": 21401,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/21401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 21402,
+        "name": "Thinking",
+        "clip": "../data/dorm3d/pose/21402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 21403,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/21403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 21404,
+        "name": "Shocked",
+        "clip": "../data/dorm3d/pose/21404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 21405,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/21405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 2162,
+      "poses": [
+       {
+        "id": 21501,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/21501.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action32.webp"
+       },
+       {
+        "id": 21502,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/21502.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action25.webp"
+       },
+       {
+        "id": 21503,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/21503.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action3.webp"
+       },
+       {
+        "id": 21504,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/21504.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action1.webp"
+       },
+       {
+        "id": 21505,
+        "name": "Proud",
+        "clip": "../data/dorm3d/pose/21505.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 21506,
+        "name": "Relaxing",
+        "clip": "../data/dorm3d/pose/21506.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "garage",
+      "poses": [
+       {
+        "id": 26001,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/26001.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 26002,
+        "name": "Happy",
+        "clip": "../data/dorm3d/pose/26002.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       },
+       {
+        "id": 26003,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/26003.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action9.webp"
+       },
+       {
+        "id": 26004,
+        "name": "Greeting",
+        "clip": "../data/dorm3d/pose/26004.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 26005,
+        "name": "Bashful",
+        "clip": "",
+        "available": false,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 20707,
+   "slug": "implacable",
+   "furniture": [
+    {
+     "id": 2201,
+     "name": "Cozy Bed",
+     "type": "Beds",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2201.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture1.webp"
+    },
+    {
+     "id": 2202,
+     "name": "Contemplative Prayer Altar",
+     "type": "Tables",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Study"
+     ],
+     "model": "../data/dorm3d/furniture/2202.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture2.webp"
+    },
+    {
+     "id": 2203,
+     "name": "Afternoon Chat Sofa",
+     "type": "Couches",
+     "rarity": 3,
+     "exclusive": false,
+     "starter": true,
+     "zones": [
+      "Living Room"
+     ],
+     "model": "../data/dorm3d/furniture/2203.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture3.webp"
+    },
+    {
+     "id": 2211,
+     "name": "Golden Potted Plant",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2211.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture4.webp"
+    },
+    {
+     "id": 2212,
+     "name": "Manjuu Keepsake",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Room"
+     ],
+     "model": "../data/dorm3d/furniture/2212.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture5.webp"
+    },
+    {
+     "id": 2213,
+     "name": "Foliage in Gold",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2213.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture6.webp"
+    },
+    {
+     "id": 2214,
+     "name": "Seascape",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Bedroom"
+     ],
+     "model": "../data/dorm3d/furniture/2214.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture7.webp"
+    },
+    {
+     "id": 2215,
+     "name": "Glass Desk Lamp",
+     "type": "Decorations",
+     "rarity": 2,
+     "exclusive": false,
+     "starter": false,
+     "zones": [
+      "Living Room"
+     ],
+     "model": "../data/dorm3d/furniture/2215.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_commonfurniture8.webp"
+    },
+    {
+     "id": 2261,
+     "name": "A Lifetime of Learning",
+     "type": "Tables",
+     "rarity": 4,
+     "exclusive": true,
+     "starter": false,
+     "zones": [
+      "Study"
+     ],
+     "model": "../data/dorm3d/furniture/2261.glb",
+     "available": true,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_premiumfurniture1.webp"
+    }
+   ],
+   "collection": [
+    {
+     "id": 2201,
+     "name": "Rest Station",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item1.webp"
+    },
+    {
+     "id": 2202,
+     "name": "Floral Planter",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item2.webp"
+    },
+    {
+     "id": 2203,
+     "name": "Gilded Pedestal Plate",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item3.webp"
+    },
+    {
+     "id": 2204,
+     "name": "Night-Hued Lamp",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item4.webp"
+    },
+    {
+     "id": 2205,
+     "name": "Scenic Picture Frame",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item5.webp"
+    },
+    {
+     "id": 2206,
+     "name": "Candlestick",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item6.webp"
+    },
+    {
+     "id": 2207,
+     "name": "Quiet Fountain",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item7.webp"
+    },
+    {
+     "id": 2208,
+     "name": "Corridor Cabinet",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item8.webp"
+    },
+    {
+     "id": 2209,
+     "name": "Matching Ceramics",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item9.webp"
+    },
+    {
+     "id": 2210,
+     "name": "Cushioned Bench",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item10.webp"
+    },
+    {
+     "id": 2211,
+     "name": "High Stool",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item11.webp"
+    },
+    {
+     "id": 2212,
+     "name": "Thick Bench",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item12.webp"
+    },
+    {
+     "id": 2213,
+     "name": "Manjuu Statue",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item13.webp"
+    },
+    {
+     "id": 2214,
+     "name": "Fireplace and Mantelpiece",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item14.webp"
+    },
+    {
+     "id": 2215,
+     "name": "White Porcelain Vases",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item15.webp"
+    },
+    {
+     "id": 2216,
+     "name": "Glass-Doored Cabinet",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item16.webp"
+    },
+    {
+     "id": 2217,
+     "name": "Accent Cabinet",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item17.webp"
+    },
+    {
+     "id": 2218,
+     "name": "Long-Necked Gold Pot",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item18.webp"
+    },
+    {
+     "id": 2219,
+     "name": "Compote Dish",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item19.webp"
+    },
+    {
+     "id": 2220,
+     "name": "Round-Framed Wall Art",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item20.webp"
+    },
+    {
+     "id": 2221,
+     "name": "Dark Wood Chest",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item21.webp"
+    },
+    {
+     "id": 2222,
+     "name": "Soft-Hued Floor Lamp",
+     "where": "Living Room",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item22.webp"
+    },
+    {
+     "id": 2223,
+     "name": "Wall-Mounted Candlestick",
+     "where": "Study",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item23.webp"
+    },
+    {
+     "id": 2225,
+     "name": "Two-Drawer Chest",
+     "where": "Bedroom",
+     "level": 1,
+     "icon": "../data/dorm3d/icon/3ddrom_yuanchou_item25.webp"
+    }
+   ],
+   "poses": {
+    "anywhere": [
+     {
+      "id": 22001,
+      "name": "Idle",
+      "clip": "../data/dorm3d/pose/22001.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action2.webp"
+     },
+     {
+      "id": 22002,
+      "name": "Nod",
+      "clip": "../data/dorm3d/pose/22002.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 22003,
+      "name": "Shake Head",
+      "clip": "../data/dorm3d/pose/22003.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action12.webp"
+     },
+     {
+      "id": 22004,
+      "name": "Confused",
+      "clip": "../data/dorm3d/pose/22004.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action1.webp"
+     },
+     {
+      "id": 22005,
+      "name": "Inviting",
+      "clip": "../data/dorm3d/pose/22005.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action6.webp"
+     },
+     {
+      "id": 22006,
+      "name": "Happy",
+      "clip": "../data/dorm3d/pose/22006.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 22007,
+      "name": "Excited",
+      "clip": "../data/dorm3d/pose/22007.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action7.webp"
+     },
+     {
+      "id": 22008,
+      "name": "Chatting",
+      "clip": "../data/dorm3d/pose/22008.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action8.webp"
+     },
+     {
+      "id": 22009,
+      "name": "Affection",
+      "clip": "../data/dorm3d/pose/22009.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action9.webp"
+     },
+     {
+      "id": 22010,
+      "name": "Hug",
+      "clip": "../data/dorm3d/pose/22010.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 22011,
+      "name": "Bashful",
+      "clip": "../data/dorm3d/pose/22011.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action5.webp"
+     },
+     {
+      "id": 22012,
+      "name": "Explaining",
+      "clip": "../data/dorm3d/pose/22012.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 22013,
+      "name": "Thinking",
+      "clip": "../data/dorm3d/pose/22013.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action3.webp"
+     },
+     {
+      "id": 22014,
+      "name": "Expecting",
+      "clip": "../data/dorm3d/pose/22014.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     },
+     {
+      "id": 22015,
+      "name": "Thinking",
+      "clip": "../data/dorm3d/pose/22015.glb",
+      "available": true,
+      "icon": "../data/dorm3d/icon/camera_action11.webp"
+     }
+    ],
+    "furniture": [
+     {
+      "furniture": 2201,
+      "poses": [
+       {
+        "id": 22101,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/22101.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 22102,
+        "name": "Relaxing",
+        "clip": "../data/dorm3d/pose/22102.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 22103,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/22103.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 22104,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/22104.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 2202,
+      "poses": [
+       {
+        "id": 22201,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/22201.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action17.webp"
+       },
+       {
+        "id": 22202,
+        "name": "Cat Stretch",
+        "clip": "../data/dorm3d/pose/22202.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action18.webp"
+       },
+       {
+        "id": 22203,
+        "name": "Stretching",
+        "clip": "../data/dorm3d/pose/22203.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action19.webp"
+       },
+       {
+        "id": 22204,
+        "name": "Shaking",
+        "clip": "../data/dorm3d/pose/22204.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 2203,
+      "poses": [
+       {
+        "id": 22301,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/22301.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 22302,
+        "name": "Lie on the Side",
+        "clip": "../data/dorm3d/pose/22302.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action14.webp"
+       },
+       {
+        "id": 22303,
+        "name": "Taste",
+        "clip": "../data/dorm3d/pose/22303.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action15.webp"
+       },
+       {
+        "id": 22304,
+        "name": "Relaxing",
+        "clip": "../data/dorm3d/pose/22304.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action16.webp"
+       }
+      ]
+     },
+     {
+      "furniture": 2261,
+      "poses": [
+       {
+        "id": 22401,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/22401.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       },
+       {
+        "id": 22402,
+        "name": "Surprised",
+        "clip": "../data/dorm3d/pose/22402.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action20.webp"
+       },
+       {
+        "id": 22403,
+        "name": "Fidgety",
+        "clip": "../data/dorm3d/pose/22403.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action21.webp"
+       },
+       {
+        "id": 22404,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/22404.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 22405,
+        "name": "Surprised",
+        "clip": "../data/dorm3d/pose/22405.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       },
+       {
+        "id": 22406,
+        "name": "Act Spoiled",
+        "clip": "../data/dorm3d/pose/22406.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action12.webp"
+       },
+       {
+        "id": 22407,
+        "name": "Taste",
+        "clip": "../data/dorm3d/pose/22407.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action13.webp"
+       }
+      ]
+     }
+    ],
+    "places": [
+     {
+      "place": "garage",
+      "poses": [
+       {
+        "id": 26006,
+        "name": "Idle",
+        "clip": "../data/dorm3d/pose/26006.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action2.webp"
+       },
+       {
+        "id": 26007,
+        "name": "Inviting",
+        "clip": "../data/dorm3d/pose/26007.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action6.webp"
+       },
+       {
+        "id": 26008,
+        "name": "Affection",
+        "clip": "../data/dorm3d/pose/26008.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action9.webp"
+       },
+       {
+        "id": 26009,
+        "name": "Hug",
+        "clip": "../data/dorm3d/pose/26009.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action5.webp"
+       },
+       {
+        "id": 26010,
+        "name": "Thinking",
+        "clip": "../data/dorm3d/pose/26010.glb",
+        "available": true,
+        "icon": "../data/dorm3d/icon/camera_action11.webp"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
