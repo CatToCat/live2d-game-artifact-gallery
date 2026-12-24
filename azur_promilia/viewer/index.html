@@ -71,6 +71,62 @@
     .app-bar .view-tabs.app-seg::-webkit-scrollbar{display:none}
     .app-bar .view-tabs.app-seg .view-tab{padding-inline:9px}
   }
+
+  /* ===== 角色图鉴 handbook ===== */
+  #handbook-section{min-height:calc(100dvh - 150px);display:flex;flex-direction:column}
+  .hb-root{flex:1;display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"roster controls" "roster stage" "roster costumes";gap:1px;min-height:0;background:var(--line);border:1px solid var(--line)}
+  .hb-roster{grid-area:roster;display:flex;flex-direction:column;gap:.4rem;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.7rem;background:linear-gradient(180deg,#0d141b,#0a0f16)}
+  #hb-roster{display:flex;flex-direction:column;gap:.4rem;min-width:0}
+  .hb-roster-label{display:flex;align-items:center;justify-content:space-between;padding:.2rem .3rem .5rem;color:var(--brass);font: .62rem var(--mono);letter-spacing:.18em}
+  .hb-roster-label b{font-weight:600}
+  .hb-char{display:flex;align-items:center;gap:.7rem;width:100%;min-height:56px;padding:.4rem .5rem;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--mist);text-align:left;cursor:pointer;transition:background-color .18s,border-color .18s,color .18s}
+  .hb-char:hover{border-color:var(--line-hot);background:rgba(255,255,255,.03);color:var(--ivory)}
+  .hb-char[aria-pressed="true"]{border-color:var(--brass);background:linear-gradient(110deg,rgba(216,170,97,.16),rgba(216,170,97,.03));color:var(--ivory)}
+  .hb-char[aria-pressed="true"] .hb-char-name{color:var(--brass)}
+  .hb-char-face{position:relative;width:46px;height:46px;flex:none;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 35%,rgba(52,90,138,.55),rgba(18,38,68,.9));overflow:hidden}
+  .hb-char-face img{display:block;width:100%;height:100%;object-fit:cover}
+  .hb-char-face .noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mist);font: .5rem var(--mono)}
+  .hb-char-meta{min-width:0;display:flex;flex-direction:column;gap:.15rem}
+  .hb-char-name{overflow:hidden;color:var(--ivory);font-size:.8rem;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+  .hb-char-id{color:var(--mist);font: .56rem var(--mono);letter-spacing:.1em}
+  .hb-stage{grid-area:stage;position:relative;min-height:460px;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,rgba(48,90,138,.5),transparent 58%),linear-gradient(155deg,#1a3358,#080c11 78%)}
+  .hb-stage::before{position:absolute;inset:12px;border:1px solid rgba(170,195,226,.1);content:"";pointer-events:none}
+  #hb-canvas-wrap,#hb-3d-wrap{position:absolute;inset:0;display:none}
+  #hb-canvas-wrap.on,#hb-3d-wrap.on{display:block}
+  #hb-canvas-wrap canvas,#hb-3d-wrap canvas{display:block;width:100%;height:100%}
+  #hb-canvas-wrap .spine-player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important}
+  #hb-canvas-wrap canvas{max-width:100%;max-height:100%}
+  .hb-paint{position:absolute;inset:0;display:none;place-items:center;overflow:hidden}
+  .hb-paint.on{display:grid}
+  .hb-paint img{display:block;max-width:calc(100% - 2rem);max-height:calc(100% - 2rem);object-fit:contain;filter:drop-shadow(0 22px 48px rgba(8,20,44,.55));transition:transform .2s var(--ease)}
+  .hb-paint .none{color:var(--mist);font-size:.85rem}
+  .hb-title{position:absolute;z-index:3;top:1.1rem;left:1.3rem;display:flex;flex-direction:column;gap:.15rem;pointer-events:none}
+  .hb-title .n{font-size:1.35rem;font-weight:700;letter-spacing:.04em;text-shadow:0 2px 16px rgba(8,20,44,.8)}
+  .hb-title .e{color:var(--mist);font: .62rem var(--mono);letter-spacing:.24em;text-transform:uppercase}
+  .hb-controls{grid-area:controls;display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0;padding:.55rem .75rem;background:#0d141b}
+  .hb-modebar{display:flex;align-items:center;gap:.4rem;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .hb-modebar button{min-height:38px;padding:.45rem .85rem;border:1px solid var(--line-hot);background:rgba(9,16,26,.72);color:var(--mist);font: .68rem var(--mono);letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(8px);transition:border-color .18s,color .18s,background-color .18s}
+  .hb-modebar button:hover{border-color:var(--brass);color:var(--brass)}
+  .hb-modebar button[aria-pressed="true"]{border-color:var(--brass);background:rgba(216,170,97,.16);color:var(--brass)}
+  .hb-modebar button[aria-disabled="true"]{opacity:.38;cursor:not-allowed;border-color:var(--line)}
+  .hb-modebar button[aria-disabled="true"]:hover{border-color:var(--line);color:var(--mist)}
+  .hb-view-help{margin:0;color:var(--mist);font:.58rem var(--mono);letter-spacing:.04em;text-align:right}
+  .hb-controls{container:hb-controls / inline-size}
+  @container hb-controls (inline-size < 28rem){.hb-controls{align-items:flex-start;flex-direction:column}.hb-view-help{text-align:left}}
+  @media(pointer:coarse){.hb-modebar button{min-block-size:44px;min-inline-size:44px}}
+  @media(forced-colors:active){.hb-modebar button[aria-pressed="true"]{border-color:Highlight;background:Highlight;color:HighlightText}.hb-modebar button:focus-visible{outline-color:Highlight}}
+  @media(hover:hover){.hb-modebar button:hover{border-color:var(--brass);color:var(--brass)}}
+  @media(prefers-reduced-motion:reduce){.hb-modebar button,.hb-paint img{transition:none}}
+  .hb-loading{position:absolute;z-index:5;inset:0;display:none;place-items:center;background:rgba(8,14,24,.55);color:var(--mist);font: .68rem var(--mono);letter-spacing:.08em}
+  .hb-loading.on{display:grid}
+  .hb-costumes{grid-area:costumes;display:flex;align-items:center;gap:.5rem;min-height:0;padding:.7rem .9rem;background:#0d141b;overflow-x:auto;overscroll-behavior:contain}
+  .hb-costumes-label{flex:none;color:var(--brass);font: .62rem var(--mono);letter-spacing:.18em;margin-right:.2rem}
+  .hb-costume{position:relative;flex:none;display:flex;align-items:center;gap:.5rem;min-height:40px;padding:.4rem .7rem;border:1px solid var(--line-hot);border-radius:3px;background:rgba(255,255,255,.025);color:var(--mist);font: .7rem var(--sans);cursor:pointer;transition:border-color .18s,color .18s,background-color .18s}
+  .hb-costume:hover{border-color:var(--brass);color:var(--ivory)}
+  .hb-costume[aria-pressed="true"]{border-color:var(--brass);background:linear-gradient(110deg,rgba(216,170,97,.18),rgba(216,170,97,.04));color:var(--brass)}
+  .hb-costume img{width:32px;height:32px;object-fit:cover;border:1px solid var(--line);background:#13284a}
+  @media(max-width:760px){.hb-root{grid-template-columns:1fr;grid-template-rows:auto auto minmax(52dvh,1fr) auto;grid-template-areas:"roster" "controls" "stage" "costumes"}.hb-roster{flex-direction:row;align-items:center;padding:.5rem .7rem;overflow-x:auto;overflow-y:hidden}#hb-roster{flex-direction:row;flex:none;gap:.4rem}.hb-char{flex:none;min-width:44px;min-height:72px;flex-direction:column;width:76px;gap:.35rem;padding:.45rem .3rem;text-align:center}.hb-char-face{width:44px;height:44px}.hb-char-name{font-size:.66rem;max-width:74px}.hb-char-id{display:none}.hb-roster-label{display:none}.hb-stage{min-height:52dvh}.hb-controls{align-items:flex-start;flex-direction:column}.hb-view-help{text-align:left}}
+  @media(min-width:761px){#handbook-section{min-height:0}.hb-root{flex:none;height:clamp(540px,calc(100dvh - 14.5rem),980px)}}
 </style>
 </head>
 <body>
@@ -85,6 +141,7 @@
     <button class="view-tab" type="button" data-view="live2d-texture" aria-pressed="false">Live2D 贴图</button>
     <button class="view-tab" type="button" data-view="spine" aria-pressed="false">Spine 动画</button>
     <button class="view-tab" type="button" data-view="video" aria-pressed="false">视频</button>
+      <button class="view-tab" type="button" data-view="handbook" aria-pressed="false">角色图鉴</button>
   </nav>
 </header>
 <main>
@@ -95,6 +152,27 @@
   <section id="art-section" class="archive-section" aria-label="角色界面图"><p id="texture-note" class="texture-note" hidden>这里显示未还原的 Live2D 原始贴图。块状部件是模型用的纹理，不是完整立绘，也不能播放。</p><ul id="gallery" class="grid" role="list"></ul></section>
   <section id="spine-section" class="archive-section" hidden aria-label="角色动作"><ul id="spine-gallery" class="grid" role="list"></ul></section>
   <section id="video-section" class="archive-section" hidden aria-label="视频"><p class="texture-note">游戏内 CRI USM 视频，已解密并无损封装为 WebM，没有音轨。视频没有原始文件名；部分已通过 Timeline 对上游戏内路径并作为标题显示，其余按分辨率粗分为“玩法演示”和“过场 / CG”。</p><div id="video-filters" class="view-tabs video-filters" role="group" aria-label="视频分类"></div><ul id="video-gallery" class="grid video-grid" role="list"></ul></section>
+  <section id="handbook-section" class="archive-section" hidden aria-label="角色图鉴">
+    <div class="hb-root">
+      <nav class="hb-roster" aria-label="角色列表"><div class="hb-roster-label"><span>CHARACTERS · 角色</span><b id="hb-count">—</b></div><div id="hb-roster"></div></nav>
+      <div class="hb-stage" id="hb-stage" role="img" aria-label="角色预览舞台">
+        <div class="hb-title"><span class="n" id="hb-name"></span><span class="e" id="hb-en"></span></div>
+        <div class="hb-paint" id="hb-paint"><img id="hb-paint-img" alt=""><span class="none" id="hb-paint-none">暂无立绘</span></div>
+        <div id="hb-canvas-wrap"></div>
+        <div id="hb-3d-wrap"></div>
+        <div id="hb-loading" class="hb-loading">加载中…</div>
+      </div>
+      <div class="hb-controls">
+        <div class="hb-modebar" role="group" aria-label="显示模式">
+          <button id="hb-m-3d" type="button" aria-pressed="true">3D 模型</button>
+          <button id="hb-m-l2d" type="button" aria-pressed="false">2D 动态</button>
+          <button id="hb-m-static" type="button" aria-pressed="false">2D 立绘</button>
+        </div>
+        <p class="hb-view-help" id="hb-view-help">拖动旋转 · 滚轮缩放</p>
+      </div>
+      <div class="hb-costumes"><span class="hb-costumes-label">换装</span><div id="hb-costumes"></div></div>
+    </div>
+  </section>
   <p id="empty-message" class="empty-message" hidden></p>
 </main>
 <dialog id="spine-dialog" aria-labelledby="spine-dialog-title">
@@ -225,14 +303,17 @@ search.addEventListener('input', () => { if(resourcesLoaded) setView(currentView
 viewButtons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
 function setView(view){
   currentView = view;
-  artSection.hidden = view === 'spine' || view === 'video';
+  const isHandbook = view === 'handbook';
+  artSection.hidden = isHandbook || view === 'spine' || view === 'video';
   spineSection.hidden = view !== 'spine';
   videoSection.hidden = view !== 'video';
+  handbookSection.hidden = !isHandbook;
   textureNote.hidden = view !== 'live2d-texture';
   viewButtons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.view===view)));
   if (!resourcesLoaded) return;
   if(view==='spine') renderSpine();
   else if(view==='video') renderVideos();
+  else if(view==='handbook') renderHandbook();
   else {
     artSection.setAttribute('aria-label', viewButtons.find(button => button.dataset.view === view).textContent);
     render();
@@ -421,6 +502,735 @@ motionPlay.addEventListener('click',()=>{
 });
 document.querySelector('#motion-loop').addEventListener('change',event=>{const entry=activePlayer?.animationState?.getCurrent(0);if(entry)entry.loop=event.target.checked;});
 spineDialog.addEventListener('close',disposeSpine);
+
+/* ================================================================== 角色图鉴 */
+const handbookSection = document.querySelector('#handbook-section');
+const hbRoster = document.querySelector('#hb-roster');
+const hbCount = document.querySelector('#hb-count');
+const hbStage = document.querySelector('#hb-stage');
+const hbName = document.querySelector('#hb-name');
+const hbEn = document.querySelector('#hb-en');
+const hbPaint = document.querySelector('#hb-paint');
+const hbPaintImg = document.querySelector('#hb-paint-img');
+const hbPaintNone = document.querySelector('#hb-paint-none');
+const hbCanvasWrap = document.querySelector('#hb-canvas-wrap');
+const hb3dWrap = document.querySelector('#hb-3d-wrap');
+const hbLoading = document.querySelector('#hb-loading');
+const hbViewHelp = document.querySelector('#hb-view-help');
+const hbCostumes = document.querySelector('#hb-costumes');
+const hbM3d = document.querySelector('#hb-m-3d');
+const hbML2d = document.querySelector('#hb-m-l2d');
+const hbMStatic = document.querySelector('#hb-m-static');
+
+// 24 名官方可玩角色（游戏图鉴顺序），含阵营/元素/职业用于标题下的副标签
+const HANDBOOK = [
+  {id:'101003', name:'寒悠悠', en:'Han Youyou'},
+  {id:'101007', name:'芃芃', en:'Pengpeng'},
+  {id:'101008', name:'佩佩', en:'Peipei'},
+  {id:'101010', name:'涂山小玉', en:'Tushan Xiaoyu'},
+  {id:'101014', name:'兰香子', en:'Lan Xiangzi'},
+  {id:'102001', name:'莉莉', en:'Lily'},
+  {id:'103002', name:'红宝石', en:'Ruby'},
+  {id:'104001', name:'源千代', en:'Minamoto Chiyo'},
+  {id:'107001', name:'西芙莉雅', en:'Symphoria'},
+  {id:'107002', name:'米砂', en:'Metsa'},
+  {id:'107003', name:'阿比', en:'Abby'},
+  {id:'108001', name:'忒拉拉', en:'Terara'},
+  {id:'108002', name:'璐璐卡', en:'Luruka'},
+  {id:'108003', name:'米蒂', en:'Mitty'},
+  {id:'108005', name:'卡塔露', en:'Katalua'},
+  {id:'109001', name:'末音', en:'Morwyn'},
+  {id:'109002', name:'夏儿', en:'Shalle'},
+  {id:'111001', name:'法兰塔', en:'Faridah'},
+  {id:'112001', name:'姬瑟贝露', en:'Cathbelle'},
+  {id:'112002', name:'艾妮丝', en:'Anais'},
+  {id:'199001', name:'星临者·女', en:'Starborn (F)'},
+  {id:'199002', name:'星临者·男', en:'Starborn (M)'},
+  {id:'199003', name:'诺诺', en:'Nono'},
+  {id:'199008', name:'枫糖', en:'Maple'},
+];
+// 换装：clothing 模型 stem 后缀 -> 2D 立绘 ID 后缀（无换装角色只有「默认」一套）
+const COSTUME_DEFS = {
+  '101010': {suffix:'101029', model:'spi_hero_clothing_101010_101029'},
+  '104001': {suffix:'p1', model:'pre_hero_104001_p1'},
+  '107003': {suffix:'p1', model:'spi_hero_clothing_107003_p1'},
+  '109002': {suffix:'p1', model:'spi_hero_clothing_109002_p1'},
+};
+
+let hbBuilt = false, hbCur = null, hbCostumeIdx = 0, hbMode = '3d', hbPinnedMode = null;
+let hbPlayer = null, hbPlayerToken = 0;
+let hbThreeRuntime = null, hb3dViewer = null, hb3dToken = 0;
+const hbModelsById = new Map();   // id -> 默认 Spine 模型
+const hbArtById = new Map();      // id -> 默认 2D 立绘 item
+const hbArtBySuffix = new Map();  // id + suffix -> 换装 2D 立绘 item
+const hb3dModelsById = new Map();       // id -> exported default 3D GLB
+const hb3dModelsBySuffix = new Map();   // id|costume suffix -> exported costume 3D GLB
+
+function hb3dModelFor(id, costumeIdx){
+  if(costumeIdx === 0) return hb3dModelsById.get(id) || null;
+  const cd = COSTUME_DEFS[id];
+  return cd ? (hb3dModelsBySuffix.get(id + '|' + cd.suffix) || null) : null;
+}
+
+function hbExact(id, name){ return items.find(item => item.id === id && item.name === name); }
+function hbFirst(id, re){ return items.find(item => item.id === id && re.test(item.name)); }
+function hbUrl(item){ return item ? new URL('../data/paintings/' + localPath(item.image), location.href).href : ''; }
+
+function buildHandbook(){
+  if(hbBuilt) return;
+  hbBuilt = true;
+  // 默认模型：优先 pre_hero_<id>（站姿预览），否则第一套
+  for(const c of HANDBOOK){
+    const models = spineModels.filter(m => m.id === c.id);
+    const def = models.find(m => m.stem === `pre_hero_${c.id}`) || models[0];
+    if(def) hbModelsById.set(c.id, def);
+    hbArtById.set(c.id, hbExact(c.id, `tex_icon_hero_get_${c.id}`));
+    const cd = COSTUME_DEFS[c.id];
+    if(cd) hbArtBySuffix.set(c.id + '|' + cd.suffix, hbExact(c.id, `tex_icon_hero_get_${c.id}_${cd.suffix}`));
+  }
+  loadHandbook3dManifest();
+  // 角色列表
+  const frag = document.createDocumentFragment();
+  HANDBOOK.forEach(c => {
+    const face = hbFirst(c.id, /^tex_hero_head_big_/) || hbFirst(c.id, /^tex_icon_hero_m_/) || hbArtById.get(c.id);
+    const btn = document.createElement('button');
+    btn.className = 'hb-char'; btn.type = 'button'; btn.dataset.id = c.id;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = `<span class="hb-char-face">${face ? `<img loading="lazy" decoding="async" src="${hbUrl(face)}" alt="">` : '<span class="noimg">—</span>'}</span>
+      <span class="hb-char-meta"><span class="hb-char-name">${c.name}</span><span class="hb-char-id">${c.id}</span></span>`;
+    btn.addEventListener('click', () => selectCharacter(c.id));
+    frag.append(btn);
+  });
+  hbRoster.replaceChildren(frag);
+  hbCount.textContent = String(HANDBOOK.length).padStart(2, '0');
+  // 模式切换
+  hbM3d.addEventListener('click', () => setHandbookMode('3d'));
+  hbML2d.addEventListener('click', () => setHandbookMode('l2d'));
+  hbMStatic.addEventListener('click', () => setHandbookMode('static'));
+  // 2D 立绘拖拽平移 / 滚轮缩放
+  let drag = null;
+  const paintView = {x:0, y:0, s:1};
+  const applyPaint = () => hbPaintImg.style.transform = `translate(${paintView.x}px, ${paintView.y}px) scale(${paintView.s})`;
+  hbPaint.addEventListener('wheel', e => {
+    if(hbMode !== 'static') return;
+    e.preventDefault();
+    const f = e.deltaY < 0 ? 1.1 : 1/1.1;
+    paintView.s = Math.min(6, Math.max(0.3, paintView.s * f));
+    applyPaint();
+  }, {passive:false});
+  hbPaint.addEventListener('pointerdown', e => {
+    if(hbMode !== 'static' || e.button !== 0) return;
+    drag = {x:e.clientX, y:e.clientY, ox:paintView.x, oy:paintView.y};
+    hbPaint.setPointerCapture(e.pointerId);
+  });
+  hbPaint.addEventListener('pointermove', e => {
+    if(!drag) return;
+    paintView.x = drag.ox + e.clientX - drag.x; paintView.y = drag.oy + e.clientY - drag.y; applyPaint();
+  });
+  const endPaint = () => drag = null;
+  hbPaint.addEventListener('pointerup', endPaint);
+  hbPaint.addEventListener('pointercancel', endPaint);
+  hbPaint.addEventListener('dblclick', () => { paintView.x = paintView.y = 0; paintView.s = 1; applyPaint(); });
+}
+
+function renderHandbook(){
+  buildHandbook();
+  if(!hbCur) selectCharacter(HANDBOOK[0].id);
+}
+
+async function loadHandbook3dManifest(){
+  try{
+    const response = await fetch('../data/model_manifest.json', {cache:'no-cache'});
+    if(!response.ok) return;
+    const manifest = await response.json();
+    for(const model of manifest.models || []){
+      if(!model.id || !model.file) continue;
+      if(!model.costume || model.costume === 'default') hb3dModelsById.set(model.id, model);
+      else hb3dModelsBySuffix.set(model.id + '|' + model.costume, model);
+    }
+    if(hbCur && currentView === 'handbook'){
+      if(resolveHandbookMode() !== hbMode) syncHandbookStage();
+      else updateHandbookModes();
+    }
+  }catch(_){ /* 3D is optional until a character has a verified export. */ }
+}
+
+function selectCharacter(id){
+  hbCur = id;
+  document.querySelectorAll('.hb-char').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  renderCostumes();
+  hbCostumeIdx = 0;
+  selectCostume(0);
+}
+
+function renderCostumes(){
+  const def = hbArtById.get(hbCur);
+  const cd = COSTUME_DEFS[hbCur];
+  const frag = document.createDocumentFragment();
+  const mk = (label, art, idx, model) => {
+    const b = document.createElement('button');
+    b.className = 'hb-costume'; b.type = 'button'; b.dataset.idx = String(idx);
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `${art ? `<img loading="lazy" decoding="async" src="${hbUrl(art)}" alt="">` : ''}<span>${label}</span>`;
+    b.addEventListener('click', () => selectCostume(idx));
+    frag.append(b);
+  };
+  mk('默认', def, 0, hbModelsById.get(hbCur));
+  if(cd){
+    const art = hbArtBySuffix.get(hbCur + '|' + cd.suffix);
+    mk('换装', art, 1, spineModels.find(m => m.stem === cd.model));
+  }
+  hbCostumes.replaceChildren(frag);
+}
+
+function selectCostume(i){
+  hbCostumeIdx = i;
+  document.querySelectorAll('.hb-costume').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.idx === i)));
+  const cd = COSTUME_DEFS[hbCur];
+  const art = i === 0 ? hbArtById.get(hbCur) : (cd ? hbArtBySuffix.get(hbCur + '|' + cd.suffix) : null);
+  const model = i === 0 ? hbModelsById.get(hbCur) : (cd ? spineModels.find(m => m.stem === cd.model) : null);
+  const c = HANDBOOK.find(x => x.id === hbCur);
+  hbName.textContent = c.name;
+  hbEn.textContent = `${c.en}  ·  ${c.id}${i === 0 ? '' : '  ·  换装'}`;
+  hbPaintImg.src = art ? hbUrl(art) : '';
+  hbPaintNone.style.display = art ? 'none' : '';
+  syncHandbookStage();
+}
+
+function resolveHandbookMode(){
+  if(hbPinnedMode && handbookModeAvailable(hbPinnedMode)) return hbPinnedMode;
+  for(const mode of ['3d','l2d','static']) if(handbookModeAvailable(mode)) return mode;
+  return 'static';
+}
+
+function handbookModeAvailable(mode){
+  const cd = COSTUME_DEFS[hbCur];
+  const spineModel = hbCostumeIdx === 0 ? hbModelsById.get(hbCur) : (cd ? spineModels.find(x => x.stem === cd.model) : null);
+  if(mode === '3d') return Boolean(hb3dModelFor(hbCur, hbCostumeIdx));
+  if(mode === 'l2d') return Boolean(spineModel);
+  if(mode === 'static') return Boolean(hbCostumeIdx === 0 ? hbArtById.get(hbCur) : (cd && hbArtBySuffix.get(hbCur + '|' + cd.suffix)));
+  return false;
+}
+
+function updateHandbookModes(){
+  const buttons = [[hbM3d,'3d'],[hbML2d,'l2d'],[hbMStatic,'static']];
+  for(const [button,mode] of buttons){
+    const available = handbookModeAvailable(mode);
+    button.setAttribute('aria-pressed', String(hbMode === mode));
+    button.setAttribute('aria-disabled', String(!available));
+    button.title = available ? button.textContent : '此角色/换装目前没有对应资源';
+  }
+}
+
+function setHandbookMode(mode){
+  if(!handbookModeAvailable(mode)) return;
+  hbPinnedMode = mode;
+  syncHandbookStage();
+}
+
+function syncHandbookStage(){
+  hbMode = resolveHandbookMode();
+  const cd = COSTUME_DEFS[hbCur];
+  const spineModel = hbCostumeIdx === 0 ? hbModelsById.get(hbCur) : (cd ? spineModels.find(x => x.stem === cd.model) : null);
+  updateHandbookModes();
+  hbViewHelp.textContent = hbMode === '3d' ? '拖动旋转 · 滚轮缩放' : hbMode === 'l2d' ? 'Spine 2D 骨骼动画' : '拖动平移 · 滚轮缩放 · 双击复位';
+  hbPaint.classList.toggle('on', hbMode === 'static');
+  hbCanvasWrap.classList.toggle('on', hbMode === 'l2d');
+  hb3dWrap.classList.toggle('on', hbMode === '3d');
+  if(hbMode === '3d'){
+    disposeHandbookPlayer();
+    loadHandbook3d(hb3dModelFor(hbCur, hbCostumeIdx));
+  }else{
+    disposeHandbook3d();
+    if(hbMode === 'l2d') loadHandbookModel(spineModel);
+    else disposeHandbookPlayer();
+  }
+}
+
+// three.js r160 以原生 ES module 提供（.mjs 保证 Windows 下 http.server 也返回 JS MIME）；
+// 只在需要 3D 模式时动态 import，页面其他部分不依赖它。
+function loadThreeRuntime(){
+  if(window.THREE?.GLTFLoader && window.THREE?.OrbitControls) return Promise.resolve();
+  return hbThreeRuntime || (hbThreeRuntime = (async () => {
+    try{
+      const base = new URL('../../shared/vendor/three/', location.href).href;
+      const [three, gltf, controls] = await Promise.all([
+        import(base + 'build/three.module.mjs'),
+        import(base + 'examples/jsm/loaders/GLTFLoader.mjs'),
+        import(base + 'examples/jsm/controls/OrbitControls.mjs'),
+      ]);
+      window.THREE = {...three, GLTFLoader: gltf.GLTFLoader, OrbitControls: controls.OrbitControls};
+    }catch(error){
+      hbThreeRuntime = null;
+      throw new Error('Three.js 加载失败：' + (error?.message || error));
+    }
+  })());
+}
+
+// 角色材质：GLB material.extras 携带 Unity 材质参数（发色/色阶 Ramp/Matcap/丝袜遮罩），
+// 这里用自定义 ShaderMaterial 还原游戏内卡通着色观感；无 extras 的旧 GLB 保持 PBR 兜底。
+const HB_TOON_VERTEX = `
+varying vec2 vUv;
+varying vec3 vNormalV;
+varying vec3 vViewPosition;
+void main(){
+  vUv = uv;
+  vNormalV = normalize(normalMatrix * normal);
+  vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+  vViewPosition = viewPosition.xyz;
+  gl_Position = projectionMatrix * viewPosition;
+}`;
+const HB_TOON_FRAGMENT = `
+precision highp float;
+uniform sampler2D uMap;
+uniform sampler2D uRampMap;
+uniform sampler2D uMatcapMap;
+uniform sampler2D uSiwaMap;
+uniform sampler2D uIlmMap;
+uniform bool uUseMap;
+uniform bool uUseRamp;
+uniform bool uUseMatcap;
+uniform bool uUseSiwa;
+uniform bool uUseIlm;
+uniform int uKind;
+uniform vec3 uBaseColor;
+uniform vec3 uColorMax;
+uniform vec3 uColorMin;
+uniform vec3 uPartColor;
+uniform vec3 uRampColor;
+uniform vec3 uHighlight;
+uniform vec3 uSiwaColor;
+uniform vec3 uRimColor;
+uniform vec3 uLightDir;
+uniform float uLayerSiwa;
+uniform float uDenierMul;
+uniform float uDenierPow;
+uniform float uAlphaCutoff;
+uniform float uAlphaMode;
+varying vec2 vUv;
+varying vec3 vNormalV;
+varying vec3 vViewPosition;
+
+vec3 rampValue(float t){
+  t = clamp(t, 0.0, 1.0);
+  // Unity ramp textures are lookup/data maps, not photographic albedo. Keep
+  // their sampled values in the shader's authored range; sRGB decoding here
+  // crushes the shadow band and makes pale outfits look muddy.
+  if(uUseRamp) return texture2D(uRampMap, vec2(t, 0.92)).rgb;
+  return vec3(mix(0.74, 1.0, smoothstep(0.1, 0.85, t)));
+}
+
+float toonBand(float value, float center, float width){
+  return smoothstep(center - width, center + width, value);
+}
+
+void main(){
+  vec3 n = normalize(vNormalV);
+  if(!gl_FrontFacing) n = -n;
+  vec3 viewDir = normalize(-vViewPosition);
+  float ndl = dot(n, normalize(uLightDir));
+  // Unity's character shaders use a camera-relative custom light with a
+  // restrained two-band response, not a broad half-Lambert wash.
+  float litT = clamp(ndl * 0.5 + 0.5, 0.0, 1.0);
+  // Face shader keeps facial shading gentle; large light swings while orbiting shouldn't blacken the face.
+  if(uKind == 2) litT = max(litT, 0.78);
+  float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.4);
+  vec4 tex = uUseMap ? texture2D(uMap, vUv) : vec4(1.0, 1.0, 1.0, 1.0);
+  // GLTFLoader marks color maps as sRGB and WebGL decodes them during sampling.
+  // Hair RGB is a packed mask (R=part, G=highlight, B=shade), so keep it linear.
+  vec3 ramp = rampValue(litT);
+  vec3 col = vec3(1.0);
+  float alpha = tex.a;
+  if(uKind == 1){
+    // 头发：贴图是遮罩（R=挑染分区，G=高光，B=发色明暗梯度），发色取自 _ColorMinR/_ColorMaxR。
+    vec3 mask = uUseMap ? tex.rgb : vec3(0.0, 0.0, 0.9);
+    float b = clamp((mask.b - 0.28) / 0.72, 0.0, 1.0);
+    vec3 base = mix(uColorMin, uColorMax, b);
+    // R 通道只有高亮区才是挑染：阈值化，避免整头被暖白 _PartColor 冲淡。
+    float part = smoothstep(0.55, 0.95, mask.r);
+    base = mix(base, uPartColor, part * 0.85);
+    float hairBand = toonBand(litT, 0.48, 0.16);
+    vec3 shaded = base * mix(uRampColor * 0.92, ramp, hairBand * 0.72 + 0.28);
+    col = shaded;
+    col += uHighlight * mask.g * 0.42;
+    if(uUseMatcap){
+      // GLB 内嵌 matcap 按 PNG 顶行在上采样；视空间法线 Y 向上，故需要反向映射。
+      vec2 muv = vec2(n.x * 0.5 + 0.5, 0.5 - n.y * 0.5);
+      float mc = texture2D(uMatcapMap, muv).r;
+      col += mix(base, vec3(1.0), 0.32) * mc * 0.42 * smoothstep(-0.2, 0.4, ndl + 0.3);
+    }
+    col += uRimColor * rim * 0.16;
+    alpha = 1.0;
+  } else if(uKind == 0){
+    vec3 base = tex.rgb * uBaseColor;
+    if(uUseSiwa){
+      vec3 m = texture2D(uSiwaMap, vUv).rgb;
+      // Denier mask is packed in R; G is a near-constant white helper channel.
+      // Taking max(R,G,B) makes the mask cover the entire outfit and dyes every
+      // garment with the dark stocking color (the all-black result seen before).
+      float maskAmt = pow(clamp(m.r, 0.0, 1.0), max(uDenierPow, 0.001));
+      float k = clamp(maskAmt * uDenierMul, 0.0, 1.0) * uLayerSiwa;
+      base = mix(base, uSiwaColor, k);
+    }
+    float clothBand = toonBand(litT, 0.46, 0.14);
+    vec3 shadowRamp = mix(vec3(0.76, 0.74, 0.78), ramp, 0.58);
+    col = base * mix(shadowRamp, ramp, clothBand * 0.66 + 0.34);
+    // ILM.g 是固有阴影/AO：轻微加深褶皱与接缝，恢复贴图里偏平的层次。
+    if(uUseIlm){
+      float ao = texture2D(uIlmMap, vUv).g;
+       col *= mix(0.88, 1.0, ao);
+    }
+    col += uRimColor * rim * 0.14;
+  } else if(uKind == 2){
+    vec3 base = tex.rgb * uBaseColor;
+    float faceBand = toonBand(litT, 0.36, 0.28);
+    float shade = mix(0.96, 1.0, faceBand);
+    col = base * mix(shade, ramp.r, 0.10);
+  } else if(uKind == 3){
+    col = tex.rgb * uBaseColor;
+    alpha = 1.0;
+  } else if(uKind == 4){
+    col = tex.rgb * uBaseColor;
+  } else if(uKind == 5){
+    col = tex.rgb * uBaseColor * mix(vec3(1.0), ramp, 0.9);
+  } else {
+    col = uBaseColor * mix(vec3(1.0), ramp, 0.9);
+  }
+  if(uKind != 4 && uKind != 6 && uAlphaMode < 0.5) alpha = 1.0;
+  if(uAlphaMode > 0.5 && uAlphaMode < 1.5 && alpha < uAlphaCutoff) discard;
+  if(uAlphaMode < 1.5) alpha = 1.0;
+  gl_FragColor = vec4(col, alpha);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+const HB_TOON_KINDS = {hair:1, cloth:0, face:2, eyes:3, eyebrow:4, fur:5, simplelit:6};
+
+// Screen-space inverted-hull outline, following the game's toon character look.
+const HB_OUTLINE_VERTEX = `
+attribute vec3 smoothNormal;
+uniform vec2 uResolution;
+uniform float uWidth;
+varying vec2 vUv;
+void main(){
+  vUv = uv;
+  vec3 nView = normalize(normalMatrix * smoothNormal);
+  vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * viewPosition;
+  float edge = smoothstep(0.08, 0.55, 1.0 - abs(nView.z));
+  vec4 clipN = projectionMatrix * vec4(nView, 0.0);
+  float len = length(clipN.xy);
+  if(len > 1e-5){
+    float distScale = clamp(2.4 / max(-viewPosition.z, 0.2), 0.4, 1.1);
+    gl_Position.xy += (clipN.xy / len) * uWidth * edge * distScale * gl_Position.w * 2.0 / uResolution;
+  }
+  gl_Position.z += 0.0002 * gl_Position.w;
+}`;
+const HB_OUTLINE_FRAGMENT = `
+precision highp float;
+uniform sampler2D uMap;
+uniform bool uUseMap;
+uniform vec3 uOutlineTint;
+uniform float uAlphaCutoff;
+uniform float uAlphaMode;
+varying vec2 vUv;
+void main(){
+  vec4 tex = uUseMap ? texture2D(uMap, vUv) : vec4(1.0);
+  if(uAlphaMode > 0.5 && uAlphaMode < 1.5 && tex.a < uAlphaCutoff) discard;
+  gl_FragColor = vec4(tex.rgb * uOutlineTint, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+function hbAddOutline(THREE, mesh, shaderMat, resolution){
+  const geometry = mesh.geometry;
+  if(!geometry || !geometry.getAttribute('position') || !geometry.getAttribute('normal')) return;
+  if(!geometry.getAttribute('smoothNormal')){
+    const pos = geometry.getAttribute('position');
+    const nor = geometry.getAttribute('normal');
+    const accum = new Map();
+    const keys = new Array(pos.count);
+    const q = 1e4;
+    for(let i = 0; i < pos.count; i++){
+      const key = `${Math.round(pos.getX(i) * q)},${Math.round(pos.getY(i) * q)},${Math.round(pos.getZ(i) * q)}`;
+      keys[i] = key;
+      let acc = accum.get(key);
+      if(!acc){ acc = [0, 0, 0]; accum.set(key, acc); }
+      acc[0] += nor.getX(i); acc[1] += nor.getY(i); acc[2] += nor.getZ(i);
+    }
+    const smooth = new Float32Array(pos.count * 3);
+    for(let i = 0; i < pos.count; i++){
+      const acc = accum.get(keys[i]);
+      const len = Math.hypot(acc[0], acc[1], acc[2]) || 1;
+      smooth[i * 3] = acc[0] / len;
+      smooth[i * 3 + 1] = acc[1] / len;
+      smooth[i * 3 + 2] = acc[2] / len;
+    }
+    geometry.setAttribute('smoothNormal', new THREE.BufferAttribute(smooth, 3));
+  }
+  const kind = shaderMat.uniforms.uKind.value;
+  const width = kind === 2 ? 0.25 : kind === 1 ? 0.42 : 0.45;
+  // Hair maps are packed masks (R=part, G=highlight, B=shade), so multiplying
+  // them by an outline tint produces stray pink/blue fringes. Use the hair's
+  // own dark base shade instead; cloth/face outlines follow their albedo.
+  const hairOutline = kind === 1
+    ? shaderMat.uniforms.uColorMin.value.clone().multiplyScalar(0.45)
+    : new THREE.Color().setRGB(kind === 2 ? 0.52 : 0.42, kind === 2 ? 0.46 : 0.36, kind === 2 ? 0.46 : 0.38, THREE.LinearSRGBColorSpace);
+  const outlineMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: {value: shaderMat.uniforms.uMap.value},
+      uUseMap: {value: kind === 1 ? false : shaderMat.uniforms.uUseMap.value},
+      uOutlineTint: {value: hairOutline},
+      uAlphaCutoff: {value: shaderMat.uniforms.uAlphaCutoff.value},
+      uAlphaMode: {value: shaderMat.uniforms.uAlphaMode.value},
+      uWidth: {value: width * Math.min(window.devicePixelRatio || 1, 2)},
+      uResolution: resolution,
+    },
+    vertexShader: HB_OUTLINE_VERTEX,
+    fragmentShader: HB_OUTLINE_FRAGMENT,
+    side: THREE.BackSide,
+    depthWrite: true,
+  });
+  const outline = new THREE.Mesh(geometry, outlineMat);
+  outline.name = `${mesh.name}#outline`;
+  outline.position.copy(mesh.position);
+  outline.quaternion.copy(mesh.quaternion);
+  outline.scale.copy(mesh.scale);
+  outline.frustumCulled = false;
+  outline.userData.isOutline = true;
+  mesh.parent?.add(outline);
+}
+
+async function prepareHandbook3dMaterials(THREE, gltf, resolution){
+  const parser = gltf.parser;
+  const texCache = new Map();
+  const getExtraTex = async (index) => {
+    if(index === undefined || index === null) return null;
+    if(texCache.has(index)) return texCache.get(index);
+    try{
+      const tex = await parser.getDependency('texture', index);
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.flipY = false;
+      tex.needsUpdate = true;
+      texCache.set(index, tex);
+      return tex;
+    }catch(_){ return null; }
+  };
+  const srgb = (arr, fallback) => {
+    const a = Array.isArray(arr) ? arr : fallback;
+    // Unity's serialized material Color values are already linear shader
+    // parameters; interpreting them as display-sRGB darkens hair and shadows.
+    return new THREE.Color().setRGB(a?.[0] ?? 1, a?.[1] ?? 1, a?.[2] ?? 1, THREE.LinearSRGBColorSpace);
+  };
+  const built = new Map();
+  const meshes = [];
+  gltf.scene.traverse(node => { if(node.isMesh) meshes.push(node); });
+  for(const mesh of meshes){
+    const oldMats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for(const oldMat of oldMats){
+      const data = oldMat?.userData || {};
+      const kindKey = data.kind;
+      if(!kindKey || !(kindKey in HB_TOON_KINDS)) continue;
+      const cacheKey = oldMat.uuid;
+      let shaderMat = built.get(cacheKey);
+      if(!shaderMat){
+        const colors = data.colors || {};
+        const floats = data.floats || {};
+        const map = oldMat.map || null;
+        if(map && kindKey === 'hair'){ map.colorSpace = THREE.NoColorSpace; map.needsUpdate = true; }
+        const [rampMap, matcapMap, siwaMap, ilmMap] = await Promise.all([
+          getExtraTex(data.rampTexture), getExtraTex(data.matcapTexture), getExtraTex(data.siwaTexture),
+          getExtraTex(data.ilmTexture),
+        ]);
+        const alphaMode = oldMat.transparent ? 2 : (oldMat.alphaTest > 0 ? 1 : 0);
+        const usesAlphaTexture = kindKey === 'eyebrow' || alphaMode > 0;
+        shaderMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uMap: {value: map}, uRampMap: {value: rampMap}, uMatcapMap: {value: matcapMap}, uSiwaMap: {value: siwaMap},
+            uIlmMap: {value: ilmMap},
+            uUseMap: {value: !!map && kindKey !== 'simplelit'}, uUseRamp: {value: !!rampMap},
+            uUseMatcap: {value: !!matcapMap && kindKey === 'hair'}, uUseSiwa: {value: !!siwaMap && kindKey === 'cloth'},
+            uUseIlm: {value: !!ilmMap && kindKey === 'cloth'},
+            uKind: {value: HB_TOON_KINDS[kindKey]},
+            uBaseColor: {value: srgb(colors._BaseColor, [1, 1, 1])},
+            uColorMax: {value: srgb(colors._ColorMaxR ?? colors._ColorMax, [0.85, 0.85, 0.85])},
+            uColorMin: {value: srgb(colors._ColorMinR ?? colors._ColorMin, [0.7, 0.7, 0.7])},
+            uPartColor: {value: srgb(colors._PartColor, [1, 1, 1])},
+            uRampColor: {value: srgb(colors._RampColor, [0.7, 0.7, 0.75])},
+            uHighlight: {value: srgb(colors._PaintHighlightDayColor, [1, 1, 1])},
+            uSiwaColor: {value: srgb(colors._SiwaColor, [0.2, 0.13, 0.15])},
+            uRimColor: {value: srgb(colors._RimLightColor, [0.55, 0.7, 0.95])},
+            // Camera-space key direction approximates the game's fixed frontal
+            // character light and stays flattering while orbiting.
+            uLightDir: {value: new THREE.Vector3(-0.24, 0.58, 0.78).normalize()},
+            uLayerSiwa: {value: Number.isFinite(floats._LayerSiwa) ? floats._LayerSiwa : 1},
+            uDenierMul: {value: Number.isFinite(floats._DenierMul) ? floats._DenierMul : 4},
+            uDenierPow: {value: Number.isFinite(floats._DenierPow) ? floats._DenierPow : 1},
+            uAlphaCutoff: {value: oldMat.alphaTest > 0 ? oldMat.alphaTest : (floats._Cutoff || 0.35)},
+            uAlphaMode: {value: usesAlphaTexture ? alphaMode : 0},
+          },
+          vertexShader: HB_TOON_VERTEX,
+          fragmentShader: HB_TOON_FRAGMENT,
+          // The GLB's BLEND flag marks translucent overlay meshes, but their
+          // alpha channel also carries cutout details. Rendering them as
+          // transparent caused front/back sorting artifacts (e.g. pale blue
+          // sleeves on 101010) instead of the game's crisp layered silhouette.
+          transparent: false,
+          depthWrite: true,
+          side: THREE.DoubleSide,
+        });
+        built.set(cacheKey, shaderMat);
+      }
+      if(Array.isArray(mesh.material)) mesh.material = mesh.material.map(m => m === oldMat ? shaderMat : m);
+      else mesh.material = shaderMat;
+      const kind = data.kind;
+      if(kind !== 'eyes' && kind !== 'eyebrow' && kind !== 'simplelit' && resolution){
+        hbAddOutline(THREE, mesh, shaderMat, resolution);
+      }
+    }
+  }
+}
+
+function disposeHandbook3d(){
+  hb3dToken++;
+  if(hb3dViewer){
+    hb3dViewer.observer?.disconnect();
+    hb3dViewer.controls?.dispose();
+    hb3dViewer.scene?.traverse?.(node=>{
+      if(node.geometry) node.geometry.dispose();
+      const materials = Array.isArray(node.material) ? node.material : (node.material ? [node.material] : []);
+      for(const material of materials){
+        for(const key of ['uMap','uRampMap','uMatcapMap','uSiwaMap','uIlmMap']){
+          const texture = material.uniforms?.[key]?.value;
+          if(texture?.dispose) texture.dispose();
+        }
+        material.dispose?.();
+      }
+    });
+    hb3dViewer.renderer?.dispose();
+    hb3dViewer.renderer?.domElement?.remove();
+    hb3dViewer = null;
+  }
+  hb3dWrap.replaceChildren();
+}
+
+async function loadHandbook3d(model){
+  disposeHandbook3d();
+  if(!model) return;
+  const token = ++hb3dToken;
+  hbLoading.textContent = '加载 3D 模型…';
+  hbLoading.classList.add('on');
+  try{
+    await loadThreeRuntime();
+    if(token !== hb3dToken) return;
+    const THREE = window.THREE;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, .01, 100);
+    camera.position.set(0, 1.45, 3.7);
+    const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(hb3dWrap.clientWidth || 1, hb3dWrap.clientHeight || 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    hb3dWrap.replaceChildren(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x293a5d,2.1));
+    const key = new THREE.DirectionalLight(0xfff0df,3.1); key.position.set(-3,5,4); scene.add(key);
+    const fill = new THREE.DirectionalLight(0x8ebcff,1.4); fill.position.set(4,2,-4); scene.add(fill);
+    const controls = new THREE.OrbitControls(camera,renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = .075;
+    controls.target.set(0,1.0,0); controls.minDistance = 1.4; controls.maxDistance = 7;
+    controls.minPolarAngle = .12; controls.maxPolarAngle = Math.PI * .88;
+    controls.update();
+    const resolution = {value: new THREE.Vector2(hb3dWrap.clientWidth || 1, hb3dWrap.clientHeight || 1)};
+    hb3dViewer = {scene,camera,renderer,controls,frame:0,resize:null,resolution};
+    const resize = () => {
+      if(!hb3dViewer || token !== hb3dToken) return;
+      const width = hb3dWrap.clientWidth, height = hb3dWrap.clientHeight;
+      if(!width || !height) return;
+      camera.aspect = width/height; camera.updateProjectionMatrix(); renderer.setSize(width,height);
+      resolution.value.set(width, height);
+    };
+    hb3dViewer.resize = resize;
+    hb3dViewer.observer = new ResizeObserver(resize); hb3dViewer.observer.observe(hb3dWrap);
+    const loader = new THREE.GLTFLoader();
+    // 带版本参数，避免浏览器启发式缓存命中旧 GLB（v 取 GLB 的字节数 / mtime）。
+    const glbUrl = new URL('../data/' + localPath(model.file) + '?v=' + encodeURIComponent(model.mtime || model.bytes || '1'), location.href).href;
+    await new Promise((resolve,reject)=>loader.load(glbUrl, async result=>{
+      if(token !== hb3dToken) return resolve();
+      try{
+        const character = result.scene;
+        await prepareHandbook3dMaterials(THREE, result, resolution);
+        if(token !== hb3dToken) return resolve();
+        const bounds = new THREE.Box3().setFromObject(character);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        character.position.sub(center);
+        character.position.y += size.y * .48;
+        scene.add(character);
+        controls.target.set(0,size.y * .47,0);
+        camera.position.set(0,size.y * .9,size.y * 2.45);
+        controls.minDistance = size.y * 1.05; controls.maxDistance = size.y * 4.8;
+        controls.update(); resize();
+        const animate = () => {
+          if(!hb3dViewer || token !== hb3dToken) return;
+          hb3dViewer.frame = requestAnimationFrame(animate);
+          controls.update(); renderer.render(scene,camera);
+        };
+        animate(); hbLoading.classList.remove('on'); resolve();
+      }catch(error){ reject(error); }
+    },undefined,reject));
+  }catch(error){
+    if(token === hb3dToken){ hbLoading.textContent = `3D 模型加载失败：${error.message}`; }
+  }
+}
+
+function disposeHandbookPlayer(){
+  hbPlayerToken++;
+  if(hbPlayer){ try{ hbPlayer.dispose(); }catch(_){} hbPlayer = null; }
+  hbCanvasWrap.replaceChildren();
+  hbLoading.classList.remove('on');
+}
+
+async function loadHandbookModel(model){
+  disposeHandbookPlayer();
+  if(!model) return;
+  const token = ++hbPlayerToken;
+  hbLoading.textContent = '加载模型…';
+  hbLoading.classList.add('on');
+  // 等舞台可见再加载，保证布局尺寸正确
+  await new Promise(r => requestAnimationFrame(r));
+  await loadSpineRuntime();
+  if(token !== hbPlayerToken) return;
+  const base = '../data/spine/' + model.directory.split('/').map(encodeURIComponent).join('/') + '/';
+  try{
+    const skeletonURL = new URL(base + encodeURIComponent(model.stem + '.skel'), location.href);
+    const atlasURL = new URL(base + encodeURIComponent(model.stem + '.atlas'), location.href);
+    const skeletonResponse = await fetch(skeletonURL);
+    if(!skeletonResponse.ok) throw new Error('骨骼文件读取失败');
+    const bytes = await skeletonResponse.arrayBuffer();
+    if(token !== hbPlayerToken) return;
+    const dataURI = await blobToDataURL(new Blob([bytes]));
+    if(token !== hbPlayerToken) return;
+    const key = `hb-${model.id}-${model.stem}`;
+    if(!window.spine?.SpinePlayer) throw new Error('Spine 4.2 Player 未加载');
+    // SpinePlayer 挂到容器里，由其内部创建 canvas
+    hbPlayer = new spine.SpinePlayer(hbCanvasWrap.id, {
+      skelUrl:key, rawDataURIs:{[key]:dataURI}, atlasUrl:atlasURL.href,
+      premultipliedAlpha:true, alpha:true, backgroundColor:'#00000000',
+      mipmaps:true, showControls:false, showLoading:false, preserveDrawingBuffer:true,
+      scale:Number(model.atlas_scale)||1,
+      success:player=>{
+        if(token !== hbPlayerToken) return;
+        const animations = player.animationState.data.skeletonData.animations.map(a => a.name);
+        if(animations.length){
+          const idle = animations.find(n => /idle/i.test(n)) || animations[0];
+          player.setAnimation(idle, true); player.play();
+        }
+        hbLoading.classList.remove('on');
+      },
+      error:(_p,message)=>{ if(token === hbPlayerToken){ hbLoading.textContent = `加载失败：${message || '未知错误'}`; } }
+    });
+  }catch(error){ if(token === hbPlayerToken) hbLoading.textContent = `加载失败：${error.message}`; }
+}
+
 loadItems().catch(() => {
   status.textContent = '未找到本地资源清单。请先运行 azur_promilia/scripts/extract_assets.py，再刷新页面。';
 });
