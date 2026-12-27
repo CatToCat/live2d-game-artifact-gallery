@@ -16,15 +16,15 @@
 | `c303` | 產品12 / Product 12 | R | MISSILIS | III |
 | `c307` | 產品23 / Product 23 | R | MISSILIS | II |
 | `c020` | 德爾塔 / Delta | SR | ELYSION | II |
-| `c034` | Quiry: Blind Rudolph / Quiry: Blind Rudolph | SSR | ELYSION | III |
+| `c034` | 基里：眼花魯道夫 / Quiry: Blind Rudolph | SSR | ELYSION | III |
 | `c300` | 士兵E.G. / Soldier EG | R | ELYSION | III |
 | `c301` | 士兵F.A. / Soldier FA | R | ELYSION | II |
 | `c306` | 士兵O.W. / Soldier OW | R | ELYSION | I |
-| `c530` | Sky / Sky | SSR | ELYSION | I |
+| `c530` | 思凱 / Sky | SSR | ELYSION | I |
 | `c060` | 貝洛塔 / Belorta | SR | TETRA | II |
 | `c061` | 米卡 / Mica | SR | TETRA | I |
 | `c193` | 尼夫 / Neve | SR | TETRA | III |
 | `c304` | iDoll花 / iDoll Flower | R | TETRA | I |
 | `c305` | iDoll海 / iDoll Ocean | R | TETRA | I |
 | `c308` | iDoll太陽 / iDoll Sun | R | TETRA | III |
-| `c522` | Bready: Santa Stollen / Bready: Santa Stollen | SSR | TETRA | II |
+| `c522` | 布蕾德：聖誕蛋糕 / Bready: Santa Stollen | SSR | TETRA | II |

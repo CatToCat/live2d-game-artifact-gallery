@@ -32,7 +32,7 @@ python -m pip install -r requirements.txt
 
 ```bash
 python update_all.py            # 一键增量更新全部三个游戏
-python update_all.py --push     # 更新并自动 git commit & push
+python update_all.py --push     # 更新并自动 commit & push 到当前分支
 python update_all.py --full     # 全量更新
 ```
 
@@ -48,8 +48,8 @@ python azur_lane/scripts/update.py --skip-meta # 跳过社区元数据更新
 
 当前记录：
 
-- **立绘**：6301 张（按皮肤分组，3254 个皮肤组）
-- **Live2D**：276 个模型，支持动作选择、平移、缩放和视线跟随。
+- **立绘**：6342 张（按皮肤分组，3270 个皮肤组）
+- **Live2D**：279 个模型，支持动作选择、平移、缩放和视线跟随。
 - **角色图鉴**：915 名角色（按游戏图鉴顺序与分类/筛选），点击台词播放官方语音并触发对应 Live2D 动作。语音转码需 `ffmpeg`，全量约 2 GB；`--skip-voice` 可跳过。
 - 列表卡片读 `azur_lane/data/thumbs/` 下的 WebP 缩略图（更新时自动生成，也可单独运行 `python azur_lane/scripts/gen_thumbs.py`）；缺缩略图时回落原图。
 

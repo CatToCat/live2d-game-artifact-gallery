@@ -68,4 +68,11 @@ python -m http.server 8000 --bind 127.0.0.1
 - [azurpromilia-downloader](https://github.com/mengdehong/azurpromilia-downloader) 关注客户端下载和官方索引，不提供角色级图鉴。
 - [UnityPy](https://github.com/K0lb3/UnityPy) 用于读取本地 UnityFS、Sprite 与纹理。蛮啾签名及密钥与标准 UnityCN 不同；本地样本已验证，但游戏更新后可能改变。
 
+### 角色图鉴 3D 模型（MToon）
+
+- `python azur_promilia/scripts/extract_handbook_models.py --ids 101003`（省略 `--ids` 则导出全部 24 名角色与 4 套已有源资源的换装）从本地 Unity 包导出静态 GLB 到 `data/models/`，更新 `data/model_manifest.json`。导出时会自动调用 `bake_mtoon_models.py`。
+- `bake_mtoon_models.py` 把游戏材质里的头发分区色、丝袜 Denier 遮罩、ILM 等一次性烘焙进普通反照率贴图，并写入标准 VRM MToon 扩展 `VRMC_materials_mtoon`（`shadeColorFactor`、`shadingToonyFactor`、`matcapTexture`、`outlineWidthMode` 等）。脚本幂等，也能单独对已有原始 GLB 重跑：`python azur_promilia/scripts/bake_mtoon_models.py`。
+- 前端直接使用开源库 [`@pixiv/three-vrm-materials-mtoon`](https://github.com/pixiv/three-vrm) v3.7.0（MIT，已放入 `shared/vendor/three-vrm-materials-mtoon/`）配合官方 `GLTFLoader` 渲染，不再维护自定义着色器。后续只需更新 GLB（带 `VRMC_materials_mtoon` 扩展即可）或重跑导出脚本，无需改网页 shader。
+- 现状：GLB 为静态绑定姿态，没有骨骼动画与表情；图鉴中的「2D 动态」使用 Spine 4.2，「2D 立绘」为静态原画；缺少 3D 模型或立绘的换装（如 `109002 p1`）会自动回退到可用模式。
+
 当前 85 套完整 Spine 资源可在画廊中逐套播放；页面会按完整角色编号或资源名显示。875 张普通图片资源仍包含 UI 图标与界面裁切图，不应误认为完整角色立绘。Cubism 模型与动作、以及 3D 模型各需独立恢复管线。

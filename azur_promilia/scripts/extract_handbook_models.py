@@ -33,6 +33,7 @@ import UnityPy
 from UnityPy.helpers.MeshHelper import MeshHandler
 
 import config as C
+from bake_mtoon_models import convert_glb_file
 from extract_assets import configure, split_parts
 
 
@@ -779,6 +780,7 @@ def export_character(
     *,
     unit: str | None = None,
     costume: str = "default",
+    ui_pose: Any | None = None,
 ) -> dict[str, Any]:
     _, entries = get_prefab_parts(game, hero_id, by_path, bundle_cache, unit)
     builder = GLBBuilder()
@@ -828,6 +830,15 @@ def export_character(
 
             positions = np.asarray(handler.m_Vertices, dtype=np.float32)
             normals = np.asarray(handler.m_Normals, dtype=np.float32) if handler.m_Normals else np.zeros_like(positions)
+            if ui_pose is not None:
+                # 角色详情页 Timeline 姿势（例如 anim_109002@UIDetail）：在 Unity 坐标系里
+                # 用动画骨骼矩阵 + bindpose 做线性混合蒙皮，再走下面的 X 镜像与绕序修正。
+                posed_positions, posed_normals = ui_pose.skin(
+                    asset_file, renderer, mesh, handler,
+                    positions.astype(np.float64), normals.astype(np.float64),
+                )
+                positions = posed_positions.astype(np.float32)
+                normals = posed_normals.astype(np.float32)
             # Unity is left-handed; mirror X and reverse each triangle to retain outward winding.
             positions[:, 0] *= -1
             normals[:, 0] *= -1
@@ -928,8 +939,12 @@ def export_character(
     # 换装若缺少关键贴图（例如本机未安装对应增量包），不导出残缺 3D，让前端回退到 2D。
     if missing_textures and costume != "default":
         raise ValueError("missing textures: " + ", ".join(missing_textures))
-    model_path = output / hero_id / f"{costume}.glb"
+    filename = f"{costume}_ui.glb" if ui_pose is not None else f"{costume}.glb"
+    model_path = output / hero_id / filename
     builder.save(model_path)
+    # 将游戏材质参数烘焙为标准 VRM MToon 扩展（VRMC_materials_mtoon）与普通反照率贴图，
+    # 运行时只使用 @pixiv/three-vrm-materials-mtoon，不再维护自定义 shader。
+    convert_glb_file(model_path)
     stat = model_path.stat()
     description: dict[str, Any] = {
         "id": hero_id,
@@ -940,8 +955,11 @@ def export_character(
         "textures": len(builder.textures),
         "bytes": stat.st_size,
         "mtime": int(stat.st_mtime),
-        "pose": "bind",
+        "pose": "bind" if ui_pose is None else "ui",
     }
+    if ui_pose is not None:
+        description["uiAnimation"] = ui_pose.name
+        description["uiClip"] = ui_pose.clip_path
     if missing_textures:
         description["missingTextures"] = missing_textures
     return description
