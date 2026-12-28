@@ -1,10 +1,12 @@
 """Bake the game's character-detail (UI Detail) pose onto the exported meshes.
 
-The in-game character page renders a real-time Timeline: the character plays the
-``anim_<id>@UIDetail.anim`` clip (compressed muscle clip, generic bindings) in a
-3D UI scene. This module samples that clip at the start of its idle loop and
-deforms the SkinnedMeshRenderer geometry with the exact bind poses, so the
-handbook can show the same pose without running Unity.
+The in-game character page renders a real-time Timeline: the character plays a
+compressed muscle clip (``anim_<id>@UIDetail.anim``, or for the outfit showcase
+``anim_<id>@UIclothing_show_weapon_idle.anim``) in a 3D UI scene. This module
+samples such a clip at a given time and deforms the SkinnedMeshRenderer geometry
+with the exact bind poses, so the handbook can show the same pose without
+running Unity. Weapon clips work the same way: their animated root
+(``Global``) is composed with the character's ``RightHandWeapon`` bone.
 
 Only reads game bundles, never modifies them.
 """
@@ -17,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from extract_assets import split_parts
+from extract_assets import split_parts  # noqa: F401  (re-exported for callers/tests)
 
 
 def _quat_matrix(q: np.ndarray) -> np.ndarray:
@@ -64,14 +66,62 @@ def _curve_span(binding: dict[str, Any]) -> int:
     return 1
 
 
-class UIPose:
-    """Decoded UIDetail clip + per-part skeleton solver."""
+def path_hash(path: str) -> int:
+    return zlib.crc32(path.encode("utf-8")) & 0xFFFFFFFF
 
-    def __init__(
-        self,
-        clip_tree: dict[str, Any],
-        clip_path: str,
-    ) -> None:
+
+def transform_rigid(matrix: np.ndarray, positions: np.ndarray, normals: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Apply one 4x4 rigid (or affine) transform to positions and normals."""
+    out_positions = positions @ matrix[:3, :3].T + matrix[:3, 3]
+    out_normals = normals @ matrix[:3, :3].T
+    lengths = np.linalg.norm(out_normals, axis=1, keepdims=True)
+    out_normals = np.divide(out_normals, lengths, out=np.zeros_like(out_normals), where=lengths > 1e-8)
+    return out_positions, out_normals
+
+
+class _Skeleton:
+    """Transforms of one serialized FBX import part, keyed by object path id."""
+
+    def __init__(self, asset_file: Any) -> None:
+        self.local: dict[int, tuple[tuple[float, float, float], tuple[float, float, float, float], tuple[float, float, float]]] = {}
+        self.parents: dict[int, int | None] = {}
+        self.names: dict[int, str] = {}
+        self.by_relative: dict[str, int] = {}
+        self.relative: dict[int, str] = {}
+        for object_id, obj in asset_file.objects.items():
+            if obj.type.name != "Transform":
+                continue
+            transform = obj.read()
+            game_object = transform.m_GameObject.deref().read()
+            self.names[object_id] = game_object.m_Name
+            self.parents[object_id] = transform.m_Father.path_id if transform.m_Father else None
+            p = transform.m_LocalPosition
+            q = transform.m_LocalRotation
+            s = transform.m_LocalScale
+            self.local[object_id] = ((p.x, p.y, p.z), (q.x, q.y, q.z, q.w), (s.x, s.y, s.z))
+
+        def full_path(object_id: int) -> str:
+            parts: list[str] = []
+            current: int | None = object_id
+            seen: set[int] = set()
+            while current in self.names and current not in seen:
+                seen.add(current)
+                parts.append(self.names[current])
+                current = self.parents.get(current)
+            return "/".join(reversed(parts))
+
+        for object_id in self.names:
+            segments = full_path(object_id).split("/")
+            # Drop the FBX file root name; clips bind paths from "Global/...".
+            relative = "/".join(segments[1:]) if len(segments) > 1 else segments[0]
+            self.relative[object_id] = relative
+            self.by_relative[relative] = object_id
+
+
+class UIPose:
+    """Decoded muscle clip + per-part skeleton solver."""
+
+    def __init__(self, clip_tree: dict[str, Any], clip_path: str) -> None:
         self.clip_path = clip_path
         self.tree = clip_tree
         self.name = clip_tree.get("m_Name", "")
@@ -88,8 +138,11 @@ class UIPose:
             total += _curve_span(binding)
         self.total_curves = total
         self.stream_frames = self._parse_streamed(clip["m_StreamedClip"]["data"])
-        self._part_cache: dict[str, tuple[dict[int, np.ndarray], dict[int, str]]] = {}
+        self._values: list[float] | None = None
+        self._skeletons: dict[str, _Skeleton] = {}
         self._hash_to_path: dict[int, str] = {}
+        self._channel_cache: dict[str, dict[str, dict[int, np.ndarray]]] = {}
+        self._world_cache: dict[str, dict[int, np.ndarray]] = {}
 
     # -- clip decoding -------------------------------------------------
     def _parse_streamed(self, raw: list[int]) -> list[tuple[float, dict[int, tuple[float, float, float, float]]]]:
@@ -162,49 +215,22 @@ class UIPose:
         return values
 
     # -- skeleton / skinning -------------------------------------------
-    def _index_part(self, asset_file: Any) -> tuple[dict[int, np.ndarray], dict[int, str]]:
-        key = getattr(asset_file, "name", str(id(asset_file)))
-        cached = self._part_cache.get(key)
+    def _skeleton(self, asset_file: Any) -> tuple[str, _Skeleton]:
+        key = str(getattr(asset_file, "name", id(asset_file)))
+        skeleton = self._skeletons.get(key)
+        if skeleton is None:
+            skeleton = _Skeleton(asset_file)
+            self._skeletons[key] = skeleton
+            for relative in skeleton.relative.values():
+                self._hash_to_path[path_hash(relative)] = relative
+        return key, skeleton
+
+    def _channels(self, key: str, skeleton: _Skeleton) -> dict[str, dict[int, np.ndarray]]:
+        cached = self._channel_cache.get(key)
         if cached is not None:
             return cached
-        parents: dict[int, int | None] = {}
-        names: dict[int, str] = {}
-        local: dict[int, tuple[tuple[float, float, float], tuple[float, float, float, float], tuple[float, float, float]]] = {}
-        for object_id, obj in asset_file.objects.items():
-            if obj.type.name != "Transform":
-                continue
-            transform = obj.read()
-            game_object = transform.m_GameObject.deref().read()
-            names[object_id] = game_object.m_Name
-            parents[object_id] = transform.m_Father.path_id if transform.m_Father else None
-            p = transform.m_LocalPosition
-            q = transform.m_LocalRotation
-            s = transform.m_LocalScale
-            local[object_id] = ((p.x, p.y, p.z), (q.x, q.y, q.z, q.w), (s.x, s.y, s.z))
-        paths: dict[int, str] = {}
-
-        def path_of(object_id: int) -> str:
-            if object_id in paths:
-                return paths[object_id]
-            parts: list[str] = []
-            current: int | None = object_id
-            while current in names:
-                parts.append(names[current])
-                current = parents.get(current)
-            path = "/".join(reversed(parts))
-            paths[object_id] = path
-            return path
-
-        for object_id in names:
-            full_path = path_of(object_id)
-            segments = full_path.split("/")
-            # Drop the FBX file root name; the clip binds paths from "Global/...".
-            relative = "/".join(segments[1:]) if len(segments) > 1 else full_path
-            self._hash_to_path[zlib.crc32(relative.encode("utf-8")) & 0xFFFFFFFF] = relative
-        self._part_cache[key] = (local, parents, names, paths)
-        return self._part_cache[key]
-
-    def _animation_channels(self, values: list[float]) -> dict[str, dict[int, np.ndarray]]:
+        if self._values is None:
+            raise RuntimeError("sample() / prepare() must be called first")
         channels: dict[str, dict[int, np.ndarray]] = {}
         for binding, start in zip(self.bindings, self.curve_starts):
             if binding.get("typeID") != 4:
@@ -213,25 +239,26 @@ class UIPose:
             if not path:
                 continue
             span = _curve_span(binding)
-            channels.setdefault(path, {})[binding["attribute"]] = np.asarray(values[start:start + span], dtype=np.float64)
+            channels.setdefault(path, {})[int(binding["attribute"])] = np.asarray(
+                self._values[start:start + span], dtype=np.float64
+            )
+        self._channel_cache[key] = channels
         return channels
 
-    def _world_matrices(self, asset_file: Any, channels: dict[str, dict[int, np.ndarray]]) -> tuple[dict[int, np.ndarray], dict[int, str]]:
-        # _index_part returns 4 items; keep compatibility with the cached tuple.
-        local, parents, names, paths = self._part_cache[getattr(asset_file, "name", str(id(asset_file)))]
+    def _world(self, key: str, skeleton: _Skeleton, channels: dict[str, dict[int, np.ndarray]]) -> dict[int, np.ndarray]:
+        cached = self._world_cache.get(key)
+        if cached is not None:
+            return cached
         world: dict[int, np.ndarray] = {}
 
         def world_of(object_id: int) -> np.ndarray:
             if object_id in world:
                 return world[object_id]
-            full_path = paths.get(object_id, "")
-            segments = full_path.split("/")
-            relative = "/".join(segments[1:]) if len(segments) > 1 else full_path
-            position, rotation, scale = local.get(object_id, ((0, 0, 0), (0, 0, 0, 1), (1, 1, 1)))
+            position, rotation, scale = skeleton.local.get(object_id, ((0, 0, 0), (0, 0, 0, 1), (1, 1, 1)))
             position = np.asarray(position, dtype=np.float64)
             rotation = np.asarray(rotation, dtype=np.float64)
             scale = np.asarray(scale, dtype=np.float64)
-            anim = channels.get(relative)
+            anim = channels.get(skeleton.relative.get(object_id, ""))
             euler = None
             if anim:
                 if 1 in anim:
@@ -243,15 +270,56 @@ class UIPose:
                 if 4 in anim:
                     euler = anim[4]
             matrix = _trs_matrix(position, rotation, scale, euler)
-            parent = parents.get(object_id)
-            if parent in names:
+            parent = skeleton.parents.get(object_id)
+            if parent in skeleton.names:
                 matrix = world_of(parent) @ matrix
             world[object_id] = matrix
             return matrix
 
-        for object_id in names:
+        for object_id in skeleton.names:
             world_of(object_id)
-        return world, names
+        self._world_cache[key] = world
+        return world
+
+    def has_bone(self, asset_file: Any, relative_path: str) -> bool:
+        _, skeleton = self._skeleton(asset_file)
+        return relative_path in skeleton.by_relative
+
+    def bone_matrix(self, asset_file: Any, relative_path: str) -> np.ndarray:
+        """World matrix (Unity coordinates) of one skeleton node at the sampled time."""
+        if self._values is None:
+            raise RuntimeError("sample() / prepare() must be called first")
+        key, skeleton = self._skeleton(asset_file)
+        object_id = skeleton.by_relative.get(relative_path)
+        if object_id is None:
+            raise KeyError(relative_path)
+        world = self._world(key, skeleton, self._channels(key, skeleton))
+        return world[object_id]
+
+    def local_channel_matrix(self, path: str) -> np.ndarray | None:
+        """T*R*S animated on one node path (ignoring parents), or None when unbound.
+
+        Weapon clips animate their own ``Global`` root (and ribbon children);
+        composing ``Global`` with the character's hand bone reproduces the
+        in-game weapon attachment without building the weapon skeleton.
+        """
+        if self._values is None:
+            raise RuntimeError("sample() / prepare() must be called first")
+        target = path_hash(path)
+        channels: dict[int, np.ndarray] = {}
+        for binding, start in zip(self.bindings, self.curve_starts):
+            if binding.get("typeID") != 4 or binding.get("path") != target:
+                continue
+            span = _curve_span(binding)
+            channels[int(binding["attribute"])] = np.asarray(self._values[start:start + span], dtype=np.float64)
+        if not channels:
+            return None
+        return _trs_matrix(
+            channels.get(1, np.zeros(3, dtype=np.float64)),
+            channels.get(2, np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)),
+            channels.get(3, np.ones(3, dtype=np.float64)),
+            channels.get(4),
+        )
 
     def skin(
         self,
@@ -263,12 +331,10 @@ class UIPose:
         normals: np.ndarray,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Deform bind-pose vertices/normals (Unity coordinates) by the sampled clip."""
-        self._index_part(asset_file)
-        if not hasattr(self, "_values"):
-            raise RuntimeError("sample() must be called first")
-        values = self._values
-        channels = self._animation_channels(values)
-        world, _ = self._world_matrices(asset_file, channels)
+        if self._values is None:
+            raise RuntimeError("sample() / prepare() must be called first")
+        key, skeleton = self._skeleton(asset_file)
+        world = self._world(key, skeleton, self._channels(key, skeleton))
         bone_ptrs = list(getattr(renderer, "m_Bones", []) or [])
         bind_poses = list(getattr(mesh, "m_BindPose", []) or [])
         if not bone_ptrs or not bind_poses:
@@ -284,17 +350,16 @@ class UIPose:
         )
         bone_indices = getattr(handler, "m_BoneIndices", None)
         bone_weights = getattr(handler, "m_BoneWeights", None)
-        if not bone_indices or not bone_weights:
+        indices = np.asarray(bone_indices, dtype=np.int64) if bone_indices is not None else np.zeros((0, 4), dtype=np.int64)
+        weights = np.asarray(bone_weights, dtype=np.float64) if bone_weights is not None else np.zeros((0, 4), dtype=np.float64)
+        if not weights.size or not np.any(weights):
             # Rigid meshes without skin weights (eyes / eyebrows): follow the first bone.
-            matrix = skin_matrices[0]
-            out_positions = positions @ matrix[:3, :3].T + matrix[:3, 3]
-            out_normals = normals @ matrix[:3, :3].T
-            lengths = np.linalg.norm(out_normals, axis=1, keepdims=True)
-            out_normals = np.divide(out_normals, lengths, out=np.zeros_like(out_normals), where=lengths > 1e-8)
-            return out_positions, out_normals
+            return transform_rigid(skin_matrices[0], positions, normals)
+        if indices.ndim == 1:
+            indices = indices.reshape(-1, 4)
+        if weights.ndim == 1:
+            weights = weights.reshape(-1, 4)
 
-        indices = np.asarray(bone_indices, dtype=np.int64)
-        weights = np.asarray(bone_weights, dtype=np.float64)
         homogeneous = np.concatenate([positions, np.ones((len(positions), 1), dtype=np.float64)], axis=1)
         out_positions = np.zeros_like(positions, dtype=np.float64)
         out_normals = np.zeros_like(normals, dtype=np.float64)
@@ -306,15 +371,17 @@ class UIPose:
             out_positions += slot_weights * np.einsum("nij,nj->ni", matrices, homogeneous)[:, :3]
             out_normals += slot_weights * np.einsum("nij,nj->ni", matrices[:, :3, :3], normals)
         lengths = np.linalg.norm(out_normals, axis=1, keepdims=True)
-        out_normals = np.divide(out_normals, lengths, out=out_normals, where=lengths > 1e-8)
+        out_normals = np.divide(out_normals, lengths, out=np.zeros_like(out_normals), where=lengths > 1e-8)
         return out_positions, out_normals
 
     def prepare(self, target_time: float = 0.0) -> None:
         self._values = self.sample(target_time)
+        self._channel_cache.clear()
+        self._world_cache.clear()
 
 
-def _find_clip_container(by_path: dict[str, list[dict[str, Any]]], anim_id: str) -> str:
-    wanted = f"/cinematic/{anim_id.lower()}/base/anim_{anim_id.lower()}@uidetail.anim"
+def _find_clip_container(by_path: dict[str, list[dict[str, Any]]], anim_id: str, clip_name: str) -> str:
+    wanted = f"/cinematic/{anim_id.lower()}/base/anim_{anim_id.lower()}@{clip_name.lower()}.anim"
     for lower_path, records in by_path.items():
         if not lower_path.endswith(wanted):
             continue
@@ -322,7 +389,33 @@ def _find_clip_container(by_path: dict[str, list[dict[str, Any]]], anim_id: str)
             for container in record.get("container", []):
                 if container.lower() == lower_path:
                     return container
-    raise FileNotFoundError(f"UIDetail animation clip not found: anim_{anim_id}@UIDetail.anim")
+    raise FileNotFoundError(f"UI animation clip not found: anim_{anim_id}@{clip_name}.anim")
+
+
+def load_pose_clip(
+    game: Path,
+    by_path: dict[str, list[dict[str, Any]]],
+    cache: dict[tuple[str, str], Any],
+    clip_path: str,
+    *,
+    target_time: float = 0.0,
+) -> UIPose:
+    """Decode one AnimationClip container and sample it at target_time."""
+    from extract_handbook_models import bundle_environment, find_asset_record
+
+    record = find_asset_record(by_path, clip_path)
+    if not record:
+        raise FileNotFoundError(clip_path)
+    env = bundle_environment(game, record, cache)
+    ptr = env.container.container_dict.get(clip_path)
+    if not ptr:
+        ptr = next((value for key, value in env.container.container_dict.items() if key.lower() == clip_path.lower()), None)
+    if not ptr:
+        raise FileNotFoundError(clip_path)
+    tree = ptr.deref().read_typetree()
+    pose = UIPose(tree, clip_path)
+    pose.prepare(target_time)
+    return pose
 
 
 def load_ui_pose(
@@ -331,22 +424,10 @@ def load_ui_pose(
     cache: dict[tuple[str, str], Any],
     unit: str,
     *,
+    clip_name: str = "UIDetail",
     target_time: float = 0.0,
 ) -> UIPose:
-    """Load ``anim_<unit suffix>@UIDetail.anim`` and sample it at target_time."""
-    from extract_handbook_models import bundle_environment, find_asset_record
-
+    """Load ``anim_<unit id>@<clip_name>.anim`` (default UIDetail) at target_time."""
     anim_id = unit.split("_", 2)[2]
-    clip_path = _find_clip_container(by_path, anim_id)
-    record = find_asset_record(by_path, clip_path)
-    if not record:
-        raise FileNotFoundError(clip_path)
-    env = bundle_environment(game, record, cache)
-    ptr = env.container.container_dict.get(clip_path)
-    if not ptr:
-        raise FileNotFoundError(clip_path)
-    obj = ptr.deref()
-    tree = obj.read_typetree()
-    pose = UIPose(tree, clip_path)
-    pose.prepare(target_time)
-    return pose
+    clip_path = _find_clip_container(by_path, anim_id, clip_name)
+    return load_pose_clip(game, by_path, cache, clip_path, target_time=target_time)

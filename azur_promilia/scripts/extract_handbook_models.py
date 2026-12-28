@@ -14,7 +14,9 @@ Example:
       python azur_promilia/scripts/extract_handbook_models.py
 
 Use ``--ids 104001`` to refresh a single character (and its costume) while
-keeping the manifest limited to the refreshed models.
+keeping the manifest limited to the refreshed models. Use ``--pose`` to export
+the verified in-game character-page poses (``default_ui.glb``, with the held
+weapon when configured) alongside the bind-pose models in the manifest.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ from UnityPy.helpers.MeshHelper import MeshHandler
 import config as C
 from bake_mtoon_models import convert_glb_file
 from extract_assets import configure, split_parts
+from ui_pose import load_pose_clip, load_ui_pose, transform_rigid
 
 
 HERO_UNITS = {
@@ -70,6 +73,37 @@ COSTUME_UNITS = {
     "104001": {"p1": "1_06_104001_p1"},
     "107003": {"p1": "1_02_107003_p1"},
     "109002": {"p1": "1_04_109002_p1"},
+}
+
+# 角色详情页（游戏内“角色”页）默认姿势——均与实机截图逐项核对过：
+# - 109002 夏儿：装备初始长枪，播放装扮待机 UIclothing_show_weapon_idle（img2 装扮页与
+#   img3 角色页一致）。武器的 anim_weapon_battle_10900201@UIclothing_show_weapon_idle
+#   只动画化自身 Global/飘带节点，这里把 Global 叠加到角色 RightHandWeapon 骨骼上；
+#   yaw 0.0 是正面视角。
+# - 112001 姬瑟贝露：播放 UIDetail（叠手站姿，img4）；UIDetail 把角色整体转了约 90°，
+#   正面视角 yaw≈1.67。
+# yaw 为查看器相机绕 Y 轴的弧度（three.js 坐标，模型已做 X 镜像）。
+# 其余角色在 bundle 索引里也有 anim_<id>@UIDetail.anim，但正面朝向/骨架/部件 clip
+# 尚未逐个核对，暂不回退为游戏姿势（前端显示 2D）。
+UI_POSE_CONFIGS: dict[str, dict[str, Any]] = {
+    "109002": {
+        "clip": "UIclothing_show_weapon_idle",
+        "yaw": 0.0,
+        "weapon": {
+            "id": "weapon_battle_10900201",
+            "bone": "Global/Hips/LowerBack/Spine/Spine1/RightShoulder/RightArm/RightForeArm/RightHand/RightHandWeapon",
+            "mesh": "Assets/Arts/Character/Weapon/Battle/10900201/Model/fbx_weapon_battle_10900201_lod0.fbx",
+            "meshName": "mesh_weapon_battle_10900201_lod0",
+            "material": "Assets/Arts/Character/Weapon/Battle/10900201/Material/mat_weapon_battle_10900201_lod0.mat",
+            "materialName": "mat_weapon_battle_10900201_lod0",
+            "clip": "Assets/Arts/Character/Weapon/Battle/10900201/Animation/anim_weapon_battle_10900201@UIclothing_show_weapon_idle.anim",
+            "root": "Global",
+        },
+    },
+    "112001": {
+        "clip": "UIDetail",
+        "yaw": 1.67,
+    },
 }
 
 # Exact diffuse maps used by the verified 104001 default recipe. Other part
@@ -771,6 +805,137 @@ class GLBBuilder:
             output.write(binary)
 
 
+def load_weapon_mesh(env: Any, mesh_name: str) -> Any:
+    """Find one weapon Mesh by name inside a multi-part bundle environment."""
+    for obj in env.objects:
+        if obj.type.name != "Mesh":
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:
+            continue
+        if tree.get("m_Name") == mesh_name:
+            return obj.read()
+    raise ValueError(f"Weapon mesh not found in bundle: {mesh_name}")
+
+
+def add_weapon_to_builder(
+    builder: GLBBuilder,
+    game: Path,
+    by_path: dict[str, list[dict[str, Any]]],
+    cache: dict[tuple[str, str], UnityPy.Environment],
+    cfg: dict[str, Any],
+    weapon_pose: Any,
+    hand_matrix: Any,
+    diffuse_cache: dict[str, bytes | None],
+    missing_textures: list[str],
+) -> None:
+    """把武器网格按 ``RightHandWeapon`` 世界矩阵 × 武器 clip 根变换挂进同一 GLB。
+
+    武器 prefab 只有单位阵的根节点与一个 SkinnedMeshRenderer（1 骨、bindpose 为单位阵），
+    武器动画片段只动画化自身根节点 ``Global`` 与飘带子节点，因此游戏内效果等价于
+    把武器顶点用 ``HandWorld @ GlobalClip`` 变换；必须在 convert_glb_file 之前写入原始 GLB。
+    """
+    import numpy as np
+
+    clip_record = find_asset_record(by_path, cfg["clip"])
+    if not clip_record:
+        raise FileNotFoundError(cfg["clip"])
+    mesh = load_weapon_mesh(bundle_environment(game, clip_record, cache), cfg["meshName"])
+    handler = MeshHandler(mesh)
+    handler.process()
+    if not handler.m_Vertices:
+        raise ValueError(f"Weapon mesh has no vertices: {cfg['meshName']}")
+    positions = np.asarray(handler.m_Vertices, dtype=np.float64)
+    normals = np.asarray(handler.m_Normals, dtype=np.float64) if handler.m_Normals else np.zeros_like(positions)
+    root = weapon_pose.local_channel_matrix(cfg.get("root", "Global"))
+    if root is None:
+        root = np.eye(4, dtype=np.float64)
+    posed_positions, posed_normals = transform_rigid(hand_matrix @ root, positions, normals)
+    positions = posed_positions.astype(np.float32)
+    normals = posed_normals.astype(np.float32)
+    # 与角色网格一致：Unity 左手系 -> three.js 右手系，三角形绕序与 UV V 同步翻转。
+    positions[:, 0] *= -1
+    normals[:, 0] *= -1
+    if handler.m_UV0:
+        uvs = np.asarray(handler.m_UV0, dtype=np.float32)[:, :2].copy()
+        uvs[:, 1] = 1.0 - uvs[:, 1]
+    else:
+        uvs = np.zeros((len(positions), 2), dtype=np.float32)
+    triangles = [triangle for submesh in handler.get_triangles() for triangle in submesh]
+    indices = np.asarray([index for tri in triangles for index in (tri[2], tri[1], tri[0])], dtype=np.uint32)
+    if not len(indices):
+        raise ValueError(f"Weapon mesh has no triangles: {cfg['meshName']}")
+
+    material_path = cfg["material"]
+    material_record = find_asset_record(by_path, material_path)
+    if not material_record:
+        raise FileNotFoundError(material_path)
+    material_env = bundle_environment(game, material_record, cache)
+    ptr = material_env.container.container_dict.get(material_path)
+    if ptr is None:
+        lowered = material_path.lower()
+        ptr = next((value for key, value in material_env.container.container_dict.items() if key.lower() == lowered), None)
+    if ptr is None:
+        raise ValueError(f"Weapon material container missing: {material_path}")
+    material_obj = ptr.deref()
+    material_tree = material_obj.read_typetree()
+    material_name = material_tree.get("m_Name") or cfg.get("materialName") or Path(material_path).stem
+    shader_names = shader_name_map(game, by_path, cache)
+    shader_name = shader_names.get(material_tree.get("m_Shader", {}).get("m_PathID"), "")
+
+    tex_envs = dict(material_tree.get("m_SavedProperties", {}).get("m_TexEnvs", []))
+    diffuse_pptr = tex_envs.get("_DiffuseMap", {}).get("m_Texture")
+    candidates = texture_candidate_paths_for_material(material_name, cfg["meshName"], by_path, {})
+    texture_path: str | None = None
+    texture_obj = None
+    if diffuse_pptr:
+        texture_path, texture_obj, _ = resolve_material_texture(
+            game, diffuse_pptr, material_obj, candidates, by_path, cache
+        )
+    if texture_obj is None and candidates:
+        first = load_texture_object(game, candidates[0], by_path, cache)
+        if first is not None:
+            texture_path, texture_obj = candidates[0], first
+
+    texture = None
+    if texture_obj is not None:
+        texture_key = f"{texture_obj.assets_file.name}:{texture_obj.path_id}"
+        if texture_key not in diffuse_cache:
+            try:
+                diffuse_cache[texture_key] = png_bytes_from_image(texture_obj.read().image)
+            except Exception:
+                diffuse_cache[texture_key] = None
+        texture_data = diffuse_cache[texture_key]
+        if texture_data:
+            if texture_key in builder.texture_cache:
+                texture = builder.texture_cache[texture_key]
+            else:
+                texture = builder.add_texture(texture_data, Path(texture_path).stem if texture_path else cfg["meshName"])
+                builder.texture_cache[texture_key] = texture
+    if texture is None:
+        missing_textures.append(material_name)
+
+    extras = build_toon_extras(
+        game, material_tree, material_obj, shader_name, texture_obj, texture_path,
+        by_path, cache,
+        add_texture=lambda png, name: builder.add_shared_texture(name, png, name),
+    )
+    keywords = set(material_tree.get("m_ValidKeywords") or [])
+    floats = dict(material_tree.get("m_SavedProperties", {}).get("m_Floats", []))
+    alpha_mode = None
+    alpha_cutoff = None
+    if "Transparent" in shader_name:
+        alpha_mode = "BLEND"
+    if "_ALPHATEST_ON" in keywords or "SimpleAlphaTest" in shader_name:
+        alpha_mode = "MASK"
+        alpha_cutoff = float(floats.get("_Cutoff", 0.5))
+    material = builder.add_material(
+        material_name, texture, extras=extras, alpha_mode=alpha_mode, alpha_cutoff=alpha_cutoff,
+    )
+    builder.add_primitive(f"{cfg['id']} / {cfg['meshName']}", positions, normals, uvs, indices, material)
+
+
 def export_character(
     hero_id: str,
     game: Path,
@@ -781,6 +946,9 @@ def export_character(
     unit: str | None = None,
     costume: str = "default",
     ui_pose: Any | None = None,
+    ui_yaw: float | None = None,
+    weapon_cfg: dict[str, Any] | None = None,
+    weapon_pose: Any | None = None,
 ) -> dict[str, Any]:
     _, entries = get_prefab_parts(game, hero_id, by_path, bundle_cache, unit)
     builder = GLBBuilder()
@@ -791,6 +959,7 @@ def export_character(
     part_map: dict[str, dict[str, Any]] = {}
     for entry in entries:
         part_map[entry["partName"]] = entry
+    hand_matrix = None
 
     for part_name, entry in sorted(part_map.items()):
         # Shadow proxy is not part of the visible character silhouette.
@@ -805,6 +974,10 @@ def export_character(
         if not ptr:
             continue
         asset_file = ptr.deref().assets_file
+        if ui_pose is not None and weapon_cfg and weapon_pose is not None and hand_matrix is None:
+            bone_path = weapon_cfg["bone"]
+            if ui_pose.has_bone(asset_file, bone_path):
+                hand_matrix = ui_pose.bone_matrix(asset_file, bone_path)
         expected_renderers = {r.get("name") for r in entry.get("renderers", []) if r.get("name")}
         renderers = []
         for obj in asset_file.objects.values():
@@ -936,6 +1109,16 @@ def export_character(
 
     if not builder.meshes:
         raise ValueError(f"No renderable parts exported for {hero_id}")
+    weapon_added = False
+    if ui_pose is not None and weapon_cfg and weapon_pose is not None:
+        if hand_matrix is None:
+            raise ValueError(f"Weapon bone not found in character skeleton: {weapon_cfg['bone']}")
+        add_weapon_to_builder(
+            builder, game, by_path, bundle_cache, weapon_cfg, weapon_pose,
+            hand_matrix, diffuse_cache, missing_textures,
+        )
+        weapon_added = True
+        extracted_parts.append(weapon_cfg["id"])
     # 换装若缺少关键贴图（例如本机未安装对应增量包），不导出残缺 3D，让前端回退到 2D。
     if missing_textures and costume != "default":
         raise ValueError("missing textures: " + ", ".join(missing_textures))
@@ -960,6 +1143,14 @@ def export_character(
     if ui_pose is not None:
         description["uiAnimation"] = ui_pose.name
         description["uiClip"] = ui_pose.clip_path
+        if ui_yaw is not None:
+            description["uiYaw"] = ui_yaw
+        if weapon_added and weapon_cfg and weapon_pose is not None:
+            description["weapon"] = {
+                "id": weapon_cfg["id"],
+                "animation": weapon_pose.name,
+                "clip": weapon_cfg["clip"],
+            }
     if missing_textures:
         description["missingTextures"] = missing_textures
     return description
@@ -971,6 +1162,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--index", type=Path, default=C.DATA_DIR / "bundle_index.jsonl", help="bundle_index.jsonl")
     parser.add_argument("--output", type=Path, default=C.DATA_DIR / "models", help="GLB 输出目录")
     parser.add_argument("--ids", nargs="+", default=list(HERO_UNITS), help="待导出的角色 ID（默认全部 24 名）")
+    parser.add_argument(
+        "--pose",
+        action="store_true",
+        help="导出游戏内角色页姿势模型（<costume>_ui.glb，仅处理 UI_POSE_CONFIGS 中已核对姿势的角色）",
+    )
     args = parser.parse_args(argv)
     if not args.game:
         parser.error("请使用 --game 或设置 AZUR_PROMILIA_GAME")
@@ -992,8 +1188,18 @@ def main(argv: list[str] | None = None) -> int:
             existing_models = json.loads(manifest_path.read_text(encoding="utf-8")).get("models", [])
         except (OSError, json.JSONDecodeError):
             existing_models = []
-    # Keep models for IDs not being refreshed; replace the requested IDs incrementally.
-    models = [model for model in existing_models if model.get("id") not in requested_ids]
+    # Keep models for IDs not being refreshed; replace only the requested pose kind incrementally,
+    # so bind-pose (default.glb) and UI-pose (default_ui.glb) manifest entries coexist.
+    if args.pose:
+        models = [
+            model for model in existing_models
+            if not (model.get("id") in requested_ids and model.get("pose") == "ui")
+        ]
+    else:
+        models = [
+            model for model in existing_models
+            if not (model.get("id") in requested_ids and model.get("pose") != "ui")
+        ]
 
     def write_manifest() -> None:
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1005,15 +1211,39 @@ def main(argv: list[str] | None = None) -> int:
     failures: list[tuple[str, str, str]] = []
     skipped: list[tuple[str, str, str]] = []
     jobs: list[tuple[str, str, str]] = []
-    for hero_id in args.ids:
-        jobs.append((hero_id, HERO_UNITS[hero_id], "default"))
-        for costume, unit in COSTUME_UNITS.get(hero_id, {}).items():
-            jobs.append((hero_id, unit, costume))
+    if args.pose:
+        for hero_id in args.ids:
+            if hero_id not in UI_POSE_CONFIGS:
+                print(f"[SKIP] {hero_id}: 尚未核对游戏内角色页姿势", flush=True)
+                continue
+            jobs.append((hero_id, HERO_UNITS[hero_id], "default"))
+    else:
+        for hero_id in args.ids:
+            jobs.append((hero_id, HERO_UNITS[hero_id], "default"))
+            for costume, unit in COSTUME_UNITS.get(hero_id, {}).items():
+                jobs.append((hero_id, unit, costume))
     print(f"Exporting {len(jobs)} model(s) for {len(requested_ids)} character(s)", flush=True)
     for hero_id, unit, costume in jobs:
         try:
             print(f"[START] {hero_id} {costume}", flush=True)
-            model = export_character(hero_id, game, by_path, bundle_cache, output, unit=unit, costume=costume)
+            if args.pose:
+                cfg = UI_POSE_CONFIGS[hero_id]
+                target_time = float(cfg.get("time", 0.0))
+                pose = load_ui_pose(
+                    game, by_path, bundle_cache, unit, clip_name=cfg["clip"], target_time=target_time
+                )
+                weapon_cfg = cfg.get("weapon")
+                weapon_pose = None
+                if weapon_cfg:
+                    weapon_pose = load_pose_clip(
+                        game, by_path, bundle_cache, weapon_cfg["clip"], target_time=target_time
+                    )
+                model = export_character(
+                    hero_id, game, by_path, bundle_cache, output, unit=unit, costume=costume,
+                    ui_pose=pose, ui_yaw=cfg.get("yaw"), weapon_cfg=weapon_cfg, weapon_pose=weapon_pose,
+                )
+            else:
+                model = export_character(hero_id, game, by_path, bundle_cache, output, unit=unit, costume=costume)
         except Exception as error:
             if costume == "default":
                 failures.append((hero_id, costume, str(error)))
@@ -1025,7 +1255,7 @@ def main(argv: list[str] | None = None) -> int:
         models.append(model)
         note = f"; missing textures: {', '.join(model['missingTextures'])}" if model.get("missingTextures") else ""
         write_manifest()
-        print(f"[OK] {hero_id} {costume}: {model['meshCount']} meshes, {model['textures']} textures -> {output / hero_id / (costume + '.glb')}{note}", flush=True)
+        print(f"[OK] {hero_id} {costume} ({model['pose']}): {model['meshCount']} meshes, {model['textures']} textures -> {output / hero_id / Path(model['file']).name}{note}", flush=True)
     print(f"Manifest: {manifest_path} ({len(models)} model(s))")
     if skipped:
         print(f"{len(skipped)} 个换装 3D 未导出（2D 不受影响）：", file=sys.stderr)

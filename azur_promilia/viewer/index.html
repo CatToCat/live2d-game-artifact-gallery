@@ -220,13 +220,14 @@
           <p class="hb-sub" id="hb-en"></p>
         </div>
         <div class="hb-side-block">
-          <div class="hb-side-head"><span>显示模式</span><small>DISPLAY · <b id="hb-mode-current">3D</b></small></div>
+          <div class="hb-side-head"><span>显示模式</span><small>DISPLAY · <b id="hb-mode-current">游戏姿势</b></small></div>
           <div class="hb-modebar" role="group" aria-label="显示模式">
-            <button id="hb-m-3d" type="button" aria-pressed="true">3D 立绘</button>
+            <button id="hb-m-game" type="button" aria-pressed="true">游戏姿势</button>
+            <button id="hb-m-3d" type="button" aria-pressed="false">3D</button>
             <button id="hb-m-l2d" type="button" aria-pressed="false">2D 动态</button>
             <button id="hb-m-static" type="button" aria-pressed="false">2D 立绘</button>
           </div>
-          <p class="hb-view-help" id="hb-view-help">拖动旋转 · 滚轮缩放 · 双击复位</p>
+          <p class="hb-view-help" id="hb-view-help">游戏内角色页姿势 · 拖动旋转 · 滚轮缩放 · 双击复位</p>
         </div>
         <div class="hb-side-block">
           <div class="hb-side-head"><span>角色装扮</span><small>COSTUME · <b id="hb-costume-count">01</b></small></div>
@@ -594,6 +595,7 @@ const hbCostumes = document.querySelector('#hb-costumes');
 const hbCostumeCount = document.querySelector('#hb-costume-count');
 const hbCostumeName = document.querySelector('#hb-costume-name');
 const hbCostumeDesc = document.querySelector('#hb-costume-desc');
+const hbMGame = document.querySelector('#hb-m-game');
 const hbM3d = document.querySelector('#hb-m-3d');
 const hbML2d = document.querySelector('#hb-m-l2d');
 const hbMStatic = document.querySelector('#hb-m-static');
@@ -633,16 +635,23 @@ const COSTUME_DEFS = {
   '109002': {suffix:'p1', model:'spi_hero_clothing_109002_p1'},
 };
 
-let hbBuilt = false, hbCur = null, hbCostumeIdx = 0, hbMode = '3d', hbPinnedMode = null;
+let hbBuilt = false, hbCur = null, hbCostumeIdx = 0, hbMode = 'game', hbPinnedMode = null;
 let hbStageStale = false, hbStageKey = '';
 let hbPlayer = null, hbPlayerToken = 0;
 let hbThreeRuntime = null, hb3dViewer = null, hb3dToken = 0;
 const hbModelsById = new Map();   // id -> 默认 Spine 模型
 const hbArtById = new Map();      // id -> 默认 2D 立绘 item
 const hbArtBySuffix = new Map();  // id + suffix -> 换装 2D 立绘 item
-const hb3dModelsById = new Map();       // id -> exported default 3D GLB
+const hbUiModelsById = new Map();       // id -> 游戏角色页姿势 GLB（pose === 'ui'）
+const hb3dModelsById = new Map();       // id -> exported default 3D bind-pose GLB
 const hb3dModelsBySuffix = new Map();   // id|costume suffix -> exported costume 3D GLB
 const hbPaintView = {x:0, y:0, s:1};
+
+// 默认「游戏姿势」模式只使用已核对游戏内角色页动作的 *_ui.glb（目前 109002 / 112001）；
+// 未导出的角色/换装回退 2D，原静态 T 姿态 GLB 仅在用户显式选择「3D」时显示。
+function hbUiModelFor(id, costumeIdx){
+  return costumeIdx === 0 ? (hbUiModelsById.get(id) || null) : null;
+}
 
 function hb3dModelFor(id, costumeIdx){
   if(costumeIdx === 0) return hb3dModelsById.get(id) || null;
@@ -687,13 +696,16 @@ function hbCostumeCardArtDefault(id){
 function hbCostumeMeta(id, costumeIdx){
   const cd = COSTUME_DEFS[id];
   const has3d = Boolean(hb3dModelFor(id, costumeIdx));
+  const hasGame = Boolean(hbUiModelFor(id, costumeIdx));
   if(costumeIdx === 0 || !cd){
     return {
       tab: '默认',
       name: '默认装扮',
-      desc: has3d
-        ? '初始立绘与 3D 模型，可在右侧切换 3D 立绘、2D 动态与 2D 立绘。'
-        : '初始立绘与 2D 动态模型，当前版本暂无 3D 模型。',
+      desc: hasGame
+        ? `游戏内角色页实时 3D 姿势${has3d ? '，可在右侧切换游戏姿势、3D、2D 动态与 2D 立绘。' : '，可在右侧切换 2D 动态与 2D 立绘。'}`
+        : has3d
+          ? '初始立绘与 3D 模型，可在右侧切换 3D、2D 动态与 2D 立绘。'
+          : '初始立绘与 2D 动态模型，当前版本暂无游戏内姿势与 3D 模型。',
     };
   }
   const artId = hbArtId(id, costumeIdx);
@@ -748,6 +760,7 @@ function buildHandbook(){
   hbRoster.replaceChildren(frag);
   hbCount.textContent = String(HANDBOOK.length).padStart(2, '0');
   // 模式切换
+  hbMGame.addEventListener('click', () => setHandbookMode('game'));
   hbM3d.addEventListener('click', () => setHandbookMode('3d'));
   hbML2d.addEventListener('click', () => setHandbookMode('l2d'));
   hbMStatic.addEventListener('click', () => setHandbookMode('static'));
@@ -788,7 +801,12 @@ async function loadHandbook3dManifest(){
     const manifest = await response.json();
     for(const model of manifest.models || []){
       if(!model.id || !model.file) continue;
-      if(!model.costume || model.costume === 'default') hb3dModelsById.set(model.id, model);
+      const isDefaultCostume = !model.costume || model.costume === 'default';
+      if(model.pose === 'ui'){
+        if(isDefaultCostume) hbUiModelsById.set(model.id, model);
+        continue;
+      }
+      if(isDefaultCostume) hb3dModelsById.set(model.id, model);
       else hb3dModelsBySuffix.set(model.id + '|' + model.costume, model);
     }
     if(hbCur && currentView === 'handbook'){
@@ -877,13 +895,15 @@ function updateHandbookCostumeMeta(){
 
 function resolveHandbookMode(){
   if(hbPinnedMode && handbookModeAvailable(hbPinnedMode)) return hbPinnedMode;
-  for(const mode of ['3d','l2d','static']) if(handbookModeAvailable(mode)) return mode;
+  // 默认优先游戏内角色页姿势；没有 *_ui.glb 的角色/换装回退 2D（静态 T 姿态 3D 只在显式选择时出现）。
+  for(const mode of ['game','l2d','static']) if(handbookModeAvailable(mode)) return mode;
   return 'static';
 }
 
 function handbookModeAvailable(mode){
   const cd = COSTUME_DEFS[hbCur];
   const spineModel = hbCostumeIdx === 0 ? hbModelsById.get(hbCur) : (cd ? spineModels.find(x => x.stem === cd.model) : null);
+  if(mode === 'game') return Boolean(hbUiModelFor(hbCur, hbCostumeIdx));
   if(mode === '3d') return Boolean(hb3dModelFor(hbCur, hbCostumeIdx));
   if(mode === 'l2d') return Boolean(spineModel);
   if(mode === 'static') return Boolean(hbCostumeArt(hbCur, hbCostumeIdx));
@@ -891,7 +911,7 @@ function handbookModeAvailable(mode){
 }
 
 function updateHandbookModes(){
-  const buttons = [[hbM3d,'3d'],[hbML2d,'l2d'],[hbMStatic,'static']];
+  const buttons = [[hbMGame,'game'],[hbM3d,'3d'],[hbML2d,'l2d'],[hbMStatic,'static']];
   for(const [button,mode] of buttons){
     const available = handbookModeAvailable(mode);
     button.setAttribute('aria-pressed', String(hbMode === mode));
@@ -911,21 +931,27 @@ function syncHandbookStage(){
   const cd = COSTUME_DEFS[hbCur];
   const spineModel = hbCostumeIdx === 0 ? hbModelsById.get(hbCur) : (cd ? spineModels.find(x => x.stem === cd.model) : null);
   updateHandbookModes();
-  hbModeCurrent.textContent = hbMode === '3d' ? '3D' : hbMode === 'l2d' ? '2D 动态' : '2D 立绘';
-  hbViewHelp.textContent = hbMode === '3d'
-    ? '拖动旋转 · 滚轮缩放 · 双击复位'
-    : hbMode === 'l2d'
-      ? 'Spine 2D 骨骼动画 · 自动播放待机动作'
-      : '拖动平移 · 滚轮缩放 · 双击复位';
+  hbModeCurrent.textContent = hbMode === 'game' ? '游戏姿势' : hbMode === '3d' ? '3D' : hbMode === 'l2d' ? '2D 动态' : '2D 立绘';
+  hbViewHelp.textContent = hbMode === 'game'
+    ? '游戏内角色页姿势 · 拖动旋转 · 滚轮缩放 · 双击复位'
+    : hbMode === '3d'
+      ? '拖动旋转 · 滚轮缩放 · 双击复位'
+      : hbMode === 'l2d'
+        ? 'Spine 2D 骨骼动画 · 自动播放待机动作'
+        : '拖动平移 · 滚轮缩放 · 双击复位';
   hbPaint.classList.toggle('on', hbMode === 'static');
   hbCanvasWrap.classList.toggle('on', hbMode === 'l2d');
-  hb3dWrap.classList.toggle('on', hbMode === '3d');
+  hb3dWrap.classList.toggle('on', hbMode === '3d' || hbMode === 'game');
   const stageKey = `${hbMode}|${hbCur}|${hbCostumeIdx}`;
   if(stageKey === hbStageKey) return;
   hbStageKey = stageKey;
-  if(hbMode === '3d'){
+  if(hbMode === '3d' || hbMode === 'game'){
     disposeHandbookPlayer();
-    loadHandbook3d(hb3dModelFor(hbCur, hbCostumeIdx));
+    const model = hbMode === 'game' ? hbUiModelFor(hbCur, hbCostumeIdx) : hb3dModelFor(hbCur, hbCostumeIdx);
+    loadHandbook3d(model, {
+      mode: hbMode,
+      yaw: hbMode === 'game' && model && typeof model.uiYaw === 'number' && Number.isFinite(model.uiYaw) ? model.uiYaw : 0.10,
+    });
   }else{
     disposeHandbook3d();
     if(hbMode === 'l2d') loadHandbookModel(spineModel);
@@ -991,11 +1017,11 @@ function disposeHandbook3d(){
   hbLoading.classList.remove('on');
 }
 
-async function loadHandbook3d(model){
+async function loadHandbook3d(model, options = {}){
   disposeHandbook3d();
   if(!model) return;
   const token = ++hb3dToken;
-  hbLoading.textContent = '加载 3D 模型…';
+  hbLoading.textContent = options.mode === 'game' ? '加载游戏姿势…' : '加载 3D 模型…';
   hbLoading.classList.add('on');
   try{
     await loadThreeRuntime();
@@ -1057,11 +1083,14 @@ async function loadHandbook3d(model){
         const width = Math.max(size.x, size.z, height * 0.35);
         const fov = camera.fov * Math.PI / 180;
         const aspect = Math.max((hb3dWrap.clientWidth || 1) / (hb3dWrap.clientHeight || 1), 0.35);
+        // 游戏姿势常持长武器，横向多留一点余量避免武器尖端被裁掉。
         const fitHeight = (height * 1.12 / 2) / Math.tan(fov / 2);
-        const fitWidth = (width * 1.1 / 2) / (Math.tan(fov / 2) * aspect);
+        const fitWidth = (width * (options.mode === 'game' ? 1.32 : 1.1) / 2) / (Math.tan(fov / 2) * aspect);
         const dist = Math.max(fitHeight, fitWidth);
         const target = new THREE.Vector3(0, -height * 0.02, 0);
-        const yaw = 0.10;
+        // 游戏姿势按 manifest 的 uiYaw 对准游戏角色页正面（109002≈0、112001≈1.67），
+        // 静态 3D 模型保持原来的微侧视角。
+        const yaw = options.mode === 'game' && Number.isFinite(options.yaw) ? options.yaw : 0.10;
         const home = new THREE.Vector3(Math.sin(yaw) * dist, height * 0.16, Math.cos(yaw) * dist);
         // 标准 MeshBasicMaterial + CanvasTexture 的脚底接触阴影，不涉及自定义 shader。
         const shadowCanvas = document.createElement('canvas'); shadowCanvas.width = shadowCanvas.height = 128;
